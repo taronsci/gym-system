@@ -5,4 +5,5 @@ public class Trainer extends User{
     int userId;
 
     Training currentTraining;
+    TrainingType trainingType;
 }

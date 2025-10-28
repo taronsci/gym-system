@@ -12,5 +12,5 @@ public class Training {
     LocalDateTime trainingDate;
     Duration trainingDuration;
 
-//    TrainingType.TrainingTypeName trainingTypeName;
+//    TrainingType trainingType;
 }

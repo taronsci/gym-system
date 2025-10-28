@@ -1,6 +1,7 @@
 package com.gym.spring_core.dao;
 
-import com.gym.spring_core.storage.InMemoryStorage;
+import com.gym.spring_core.model.Trainer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -8,9 +9,10 @@ import java.util.Map;
 @Component
 public class TrainerDAO {
 
-    private final Map<String, Object> trainerMap;
+    private Map<String, Trainer> trainerStorage;
 
-    public TrainerDAO(InMemoryStorage storage) {
-        this.trainerMap = storage.getNamespace("trainer");
+    @Autowired
+    public void setTrainerStorage(Map<String, Trainer> storage) {
+        this.trainerStorage = storage;
     }
 }
