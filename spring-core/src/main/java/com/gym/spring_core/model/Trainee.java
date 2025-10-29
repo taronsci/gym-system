@@ -1,12 +1,17 @@
 package com.gym.spring_core.model;
 
 
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDate;
 
+@Getter
+@Setter
 public class Trainee extends User{
     LocalDate dayOfBirth;
     String address;
-    int userId;
+    long userId;
 
     Training currentTraining;
 }
