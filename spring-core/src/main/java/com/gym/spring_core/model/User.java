@@ -1,5 +1,6 @@
 package com.gym.spring_core.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,5 +11,6 @@ public class User {
     String lastName;
     String username;
     String password;
+    @JsonProperty("isActive")
     boolean isActive;
 }

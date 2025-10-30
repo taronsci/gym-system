@@ -1,18 +1,17 @@
 package com.gym.spring_core.dto;
 
 import com.gym.spring_core.model.Specialization;
-import com.gym.spring_core.model.Training;
 import com.gym.spring_core.model.TrainingType;
 
 import java.time.LocalDate;
 
 public record UserDTO (
-    int userId,
+    Long userId,
 
     String firstName,
     String lastName,
 
-    Training training, //this doesn't make sense
+    Boolean isActive,
 
     //for trainee
     LocalDate dayOfBirth,

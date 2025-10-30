@@ -1,0 +1,98 @@
+{
+  "trainees": [
+    {
+      "userId": 1,
+      "firstName": "Alice",
+      "lastName": "Smith",
+      "username": "Alice.Smith",
+      "password": "pass123",
+      "isActive": true,
+      "dayOfBirth": "1990-04-15",
+      "address": "123 Main St",
+      "currentTraining": null
+    },
+    {
+      "userId": 2,
+      "firstName": "Bob",
+      "lastName": "Johnson",
+      "username": "Bob.Johnson",
+      "password": "pass123",
+      "isActive": true,
+      "dayOfBirth": "1985-09-20",
+      "address": "456 Oak Ave",
+      "currentTraining": null
+    },
+    {
+      "userId": 3,
+      "firstName": "Carol",
+      "lastName": "Davis",
+      "username": "Carol.Davis",
+      "password": "pass123",
+      "isActive": true,
+      "dayOfBirth": "1992-01-10",
+      "address": "789 Pine Rd",
+      "currentTraining": null
+    }
+  ],
+  "trainers": [
+    {
+      "userId": 101,
+      "firstName": "David",
+      "lastName": "Miller",
+      "username": "David.Miller",
+      "password": "pass123",
+      "isActive": true,
+      "specialization": "BODYBUILDING",
+      "currentTraining": null,
+      "trainingType": "STRENGTH"
+    },
+    {
+      "userId": 102,
+      "firstName": "Eva",
+      "lastName": "Wilson",
+      "username": "Eva.Wilson",
+      "password": "pass123",
+      "isActive": true,
+      "specialization": "NUTRITION",
+      "currentTraining": null,
+      "trainingType": "CARDIO"
+    },
+    {
+      "userId": 103,
+      "firstName": "Frank",
+      "lastName": "Taylor",
+      "username": "Frank.Taylor",
+      "password": "pass123",
+      "isActive": true,
+      "specialization": "GENERAL",
+      "currentTraining": null,
+      "trainingType": "ENDURANCE"
+    }
+  ],
+  "trainings": [
+    {
+      "traineeId": 1,
+      "trainerId": 101,
+      "trainingName": "Weightlifting Basics",
+      "trainingType": "STRENGTH",
+      "trainingDate": "2025-11-30T10:00:00",
+      "trainingDuration": "PT1H30M"
+    },
+    {
+      "traineeId": 2,
+      "trainerId": 102,
+      "trainingName": "Nutrition Plan",
+      "trainingType": "CARDIO",
+      "trainingDate": "2025-11-30T12:00:00",
+      "trainingDuration": "PT1H"
+    },
+    {
+      "traineeId": 3,
+      "trainerId": 103,
+      "trainingName": "General Fitness",
+      "trainingType": "ENDURANCE",
+      "trainingDate": "2025-11-30T14:00:00",
+      "trainingDuration": "PT2H"
+    }
+  ]
+}

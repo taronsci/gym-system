@@ -1,11 +1,13 @@
 package com.gym.spring_core.model;
 
+import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 
 @Setter
+@Getter
 public class Training {
     long traineeId;
     long trainerId;
@@ -14,5 +16,4 @@ public class Training {
     TrainingType trainingType;
     LocalDateTime trainingDate;
     Duration trainingDuration;
-
 }

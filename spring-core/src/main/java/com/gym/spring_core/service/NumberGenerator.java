@@ -24,4 +24,6 @@ public class NumberGenerator {
                 .mapToObj(i -> String.valueOf(characters.charAt(i)))
                 .collect(Collectors.joining());
     }
+
+
 }

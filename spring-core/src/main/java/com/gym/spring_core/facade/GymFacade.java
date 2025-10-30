@@ -27,33 +27,33 @@ public class GymFacade {
     }
 
     //trainee
-    public void createTrainee(UserDTO userDTO) {
-        traineeService.createTrainee(userDTO);
+    public Long createTrainee(UserDTO userDTO) {
+        return traineeService.createTrainee(userDTO);
     }
 
-    public boolean updateTrainee(String username, UserDTO userDTO) {
-        return traineeService.updateTrainee(username,userDTO);
+    public boolean updateTrainee(Long userId, UserDTO userDTO) {
+        return traineeService.updateTrainee(userId,userDTO);
     }
 
-    public long deleteTrainee(String username) {
-        return traineeService.deleteTrainee(username);
+    public Optional<String> deleteTrainee(Long userId) {
+        return traineeService.deleteTrainee(userId);
     }
 
-    public Optional<Trainee> selectTrainee(String username) {
-        return traineeService.selectTrainee(username);
+    public Optional<Trainee> selectTrainee(Long userId) {
+        return traineeService.selectTrainee(userId);
     }
 
     //trainer
-    public void createTrainer(UserDTO userDTO) {
-        trainerService.createTrainer(userDTO);
+    public Long createTrainer(UserDTO userDTO) {
+        return trainerService.createTrainer(userDTO);
     }
 
-    public boolean updateTrainer(String username, UserDTO userDTO) {
-        return trainerService.updateTrainer(username,userDTO);
+    public boolean updateTrainer(Long userId, UserDTO userDTO) {
+        return trainerService.updateTrainer(userId, userDTO);
     }
 
-    public Optional<Trainer> selectTrainer(String username) {
-        return trainerService.selectTrainer(username);
+    public Optional<Trainer> selectTrainer(Long userId) {
+        return trainerService.selectTrainer(userId);
     }
 
     //training
@@ -61,10 +61,7 @@ public class GymFacade {
         trainingService.createTraining(trainingDTO);
     }
 
-    public Optional<Training> selectTraining() {
-//        return trainerService.selectTrainer();
-        return Optional.empty();
+    public Optional<Training> selectTraining(long trainerId, long traineeId) {
+        return trainingService.selectTraining(trainerId, traineeId);
     }
-
-
 }
