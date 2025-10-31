@@ -2,9 +2,7 @@ package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TraineeDAO;
 import com.gym.spring_core.dto.UserDTO;
-import com.gym.spring_core.model.Specialization;
 import com.gym.spring_core.model.Trainee;
-import com.gym.spring_core.model.TrainingType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -12,6 +10,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,7 +36,7 @@ class TraineeServiceTest {
         traineeService = new TraineeService(traineeDAO);
         traineeService.setGenerator(numberGenerator);
 
-        when(numberGenerator.generateId()).thenReturn(1L);
+        when(numberGenerator.generateId()).thenReturn(1L, 2L);
         when(numberGenerator.generatePassword()).thenReturn("pass123");
     }
 
@@ -133,6 +133,49 @@ class TraineeServiceTest {
 
         assertTrue(username.isPresent());
         assertEquals("John.Doe", username.get());
+    }
+
+
+    @Test
+    void createTrainee_ShouldGenerateUniqueUsernames() {
+        Map<Long, Trainee> testStorage = new HashMap<>();
+
+        when(traineeDAO.getAllTrainees()).thenAnswer(invocation -> new HashMap<>(testStorage));
+
+        doAnswer(invocation -> {
+            Trainee t = invocation.getArgument(0);
+            testStorage.put(t.getUserId(), t);
+            return null;
+        }).when(traineeDAO).addTrainee(any(Trainee.class));
+
+        UserDTO dto1 = new UserDTO(
+                null,
+                "John",
+                "Doe",
+                true,
+                LocalDate.of(1990, 1, 1),
+                "123 Street",
+                null,
+                null);
+        Long id1 = traineeService.createTrainee(dto1);
+        assertEquals(1L, id1);
+
+        UserDTO dto2 = new UserDTO(null,
+                "John",
+                "Doe",
+                true,
+                LocalDate.of(1990, 1, 1),
+                "123 Street",
+                null,
+                null);
+        Long id2 = traineeService.createTrainee(dto2);
+        assertEquals(2L, id2);
+
+        Trainee first = testStorage.get(1L);
+        Trainee second = testStorage.get(2L);
+
+        assertEquals("John.Doe", first.getUsername());
+        assertEquals("John.Doe1", second.getUsername());
     }
 
 }

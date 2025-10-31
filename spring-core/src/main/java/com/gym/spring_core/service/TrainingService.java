@@ -6,11 +6,13 @@ import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.dao.TrainingDAO;
 import com.gym.spring_core.dto.TrainingDTO;
 import com.gym.spring_core.model.Training;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class TrainingService {
     private TrainingDAO trainingDAO;
@@ -25,6 +27,8 @@ public class TrainingService {
     }
 
     public void createTraining(TrainingDTO trainingDTO){
+        log.info("Creating training with name = {} ", trainingDTO.trainingName());
+
         Training newTraining = new Training();
         newTraining.setTraineeId(trainingDTO.traineeId());
         newTraining.setTrainerId(trainingDTO.trainerId());
@@ -38,11 +42,15 @@ public class TrainingService {
 
         traineeDAO.setTraining(trainingDTO.traineeId(), newTraining);
         trainerDAO.setTraining(trainingDTO.trainerId(), newTraining);
+        log.info("Created training with name = {} ", trainingDTO.trainingName());
 
         trainingDAO.addTraining(newTraining);
+        log.debug("Training added to storage with trainerId = {} and traineeId = {}", trainingDTO.trainerId(), trainingDTO.traineeId());
+
     }
 
     public Optional<Training> selectTraining(long trainerId, long traineeId) {
+        log.info("Selecting training with trainerId = {} and traineeId = {}", trainerId, traineeId);
         Pair<Long> id = new Pair<>(trainerId, traineeId);
         return trainingDAO.getTraining(id);
     }

@@ -8,16 +8,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import com.gym.spring_core.dto.UserDTO;
 import com.gym.spring_core.model.Specialization;
-
 import org.junit.jupiter.api.Test;
-
-
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -40,8 +37,7 @@ public class TrainerServiceTest {
         trainerService = new TrainerService(trainerDAO);
         trainerService.setGenerator(numberGenerator);
 
-        // mock deterministic values
-        when(numberGenerator.generateId()).thenReturn(1L);
+        when(numberGenerator.generateId()).thenReturn(1L, 2L);
         when(numberGenerator.generatePassword()).thenReturn("pass123");
     }
 
@@ -62,7 +58,6 @@ public class TrainerServiceTest {
 
         assertEquals(1L, id);
 
-        // verify that DAO was called
         verify(trainerDAO).addTrainer(any(Trainer.class));
     }
 
@@ -98,5 +93,46 @@ public class TrainerServiceTest {
 
         verify(trainerDAO).updateTrainer(1L, existing);
     }
+    @Test
+    void createTrainee_ShouldGenerateUniqueUsernames() {
+        Map<Long, Trainer> testStorage = new HashMap<>();
 
+        when(trainerDAO.getAllTrainers()).thenAnswer(invocation -> new HashMap<>(testStorage));
+
+        doAnswer(invocation -> {
+            Trainer t = invocation.getArgument(0);
+            testStorage.put(t.getUserId(), t);
+            return null;
+        }).when(trainerDAO).addTrainer(any(Trainer.class));
+
+        UserDTO dto1 = new UserDTO(
+                null,
+                "John",
+                "Doe",
+                true,
+                null,
+                null,
+                Specialization.PHYSICAL_THERAPY,
+                null);
+        Long id1 = trainerService.createTrainer(dto1);
+        assertEquals(1L, id1);
+
+        UserDTO dto2 = new UserDTO(
+                null,
+                "John",
+                "Doe",
+                true,
+                null,
+                null,
+                Specialization.GENERAL,
+                null);
+        Long id2 = trainerService.createTrainer(dto2);
+        assertEquals(2L, id2);
+
+        Trainer first = testStorage.get(1L);
+        Trainer second = testStorage.get(2L);
+
+        assertEquals("John.Doe", first.getUsername());
+        assertEquals("John.Doe1", second.getUsername());
+    }
 }

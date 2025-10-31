@@ -1,5 +1,6 @@
 package com.gym.spring_core.service;
 
+import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 import java.util.Random;
@@ -10,13 +11,15 @@ import java.util.stream.Collectors;
 public class NumberGenerator {
     private final AtomicLong idCounter= new AtomicLong(0);
 
+    @Getter
+    private final String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
     public long generateId(){
         return idCounter.incrementAndGet();
     }
 
     public String generatePassword(){
         int length = 10;
-        String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
         Random r = new Random();
 
@@ -24,6 +27,5 @@ public class NumberGenerator {
                 .mapToObj(i -> String.valueOf(characters.charAt(i)))
                 .collect(Collectors.joining());
     }
-
 
 }

@@ -5,6 +5,7 @@ import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -19,6 +20,7 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Component
 public class StorageInitializer {
 
@@ -39,7 +41,7 @@ public class StorageInitializer {
 
     @PostConstruct
     public void init() throws IOException {
-
+        log.info("Reading from file {}", dataFilePath);
         try (InputStream is = getClass().getClassLoader().getResourceAsStream(dataFilePath)){
             if (is == null) {
                 throw new FileNotFoundException("Resource not found: "+ dataFilePath);
@@ -47,7 +49,7 @@ public class StorageInitializer {
 
             JsonNode root = objectMapper.readTree(is);
 
-            // Trainers
+            log.debug("Reading Trainers from {}", dataFilePath);
             List<Trainer> trainerList = objectMapper.convertValue(
                     root.get("trainers"),
                     new TypeReference<>() {
@@ -56,7 +58,7 @@ public class StorageInitializer {
                 trainerStorage.put(t.getUserId(), t);
             }
 
-            // Trainees
+            log.debug("Reading Trainees from {}", dataFilePath);
             List<Trainee> traineeList = objectMapper.convertValue(
                     root.get("trainees"),
                     new TypeReference<>() {});
@@ -64,7 +66,7 @@ public class StorageInitializer {
                 traineeStorage.put(tr.getUserId(), tr);
             }
 
-            // Trainings
+            log.debug("Reading Trainings from {}", dataFilePath);
             List<Training> trainingList = objectMapper.convertValue(
                     root.get("trainings"),
                     new TypeReference<>() {});
@@ -79,12 +81,13 @@ public class StorageInitializer {
                         .filter(t -> t.getUserId() == trn.getTraineeId())
                         .findFirst().orElse(null);
 
-                if (trainer != null) trainer.setCurrentTraining(trn);
-                if (trainee != null) trainee.setCurrentTraining(trn);
+                if (trainer != null)
+                    trainer.setCurrentTraining(trn);
+                if (trainee != null)
+                    trainee.setCurrentTraining(trn);
             }
 
         }catch(IOException e){
-            e.printStackTrace();
             throw new RuntimeException("Failed to initialize storage", e);
         }
     }
