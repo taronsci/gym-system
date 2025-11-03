@@ -1,7 +1,9 @@
 package com.gym.spring_core.facade;
 
+import com.gym.spring_core.dao.Pair;
+import com.gym.spring_core.dto.TraineeDTO;
+import com.gym.spring_core.dto.TrainerDTO;
 import com.gym.spring_core.dto.TrainingDTO;
-import com.gym.spring_core.dto.UserDTO;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -27,41 +29,41 @@ public class GymFacade {
     }
 
     //trainee
-    public Long createTrainee(UserDTO userDTO) {
-        return traineeService.createTrainee(userDTO);
+    public Long createTrainee(TraineeDTO traineeDTO) {
+        return traineeService.createTrainee(traineeDTO);
     }
 
-    public boolean updateTrainee(Long userId, UserDTO userDTO) {
-        return traineeService.updateTrainee(userId,userDTO);
+    public boolean updateTrainee(Long userId, TraineeDTO traineeDTO) {
+        return traineeService.updateTrainee(userId, traineeDTO);
     }
 
     public Optional<String> deleteTrainee(Long userId) {
         return traineeService.deleteTrainee(userId);
     }
 
-    public Optional<Trainee> selectTrainee(Long userId) {
-        return traineeService.selectTrainee(userId);
+    public Optional<Trainee> getTrainee(Long userId) {
+        return traineeService.getTrainee(userId);
     }
 
     //trainer
-    public Long createTrainer(UserDTO userDTO) {
-        return trainerService.createTrainer(userDTO);
+    public Long createTrainer(TrainerDTO trainerDTO) {
+        return trainerService.createTrainer(trainerDTO);
     }
 
-    public boolean updateTrainer(Long userId, UserDTO userDTO) {
-        return trainerService.updateTrainer(userId, userDTO);
+    public boolean updateTrainer(Long userId, TrainerDTO trainerDTO) {
+        return trainerService.updateTrainer(userId, trainerDTO);
     }
 
-    public Optional<Trainer> selectTrainer(Long userId) {
-        return trainerService.selectTrainer(userId);
+    public Optional<Trainer> getTrainer(Long userId) {
+        return trainerService.getTrainer(userId);
     }
 
     //training
-    public void createTraining(TrainingDTO trainingDTO) {
-        trainingService.createTraining(trainingDTO);
+    public Optional<Pair<Long>> createTraining(TrainingDTO trainingDTO) {
+        return trainingService.createTraining(trainingDTO);
     }
 
-    public Optional<Training> selectTraining(long trainerId, long traineeId) {
-        return trainingService.selectTraining(trainerId, traineeId);
+    public Optional<Training> getTraining(long trainerId, long traineeId) {
+        return trainingService.getTraining(trainerId, traineeId);
     }
 }

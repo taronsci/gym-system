@@ -12,7 +12,7 @@ import java.util.Optional;
 @Component
 public class TrainingDAO {
 
-    private Map<Pair<Long>,Training> trainingStorage;
+    private Map<Pair<Long>, Training> trainingStorage;
 
     @Autowired
     public void setTrainingStorage(Map<Pair<Long>, Training> storage) {
@@ -20,13 +20,13 @@ public class TrainingDAO {
     }
 
     public void addTraining(Training training){
-        log.debug("Adding training with trainerId: {} and traineeId: {} ",training.getTrainerId(), training.getTraineeId());
+        log.debug("Adding training with trainerId: {} and traineeId: {} ", training.getTrainerId(), training.getTraineeId());
         Pair<Long> id = new Pair<>(training.getTrainerId(), training.getTraineeId());
         trainingStorage.put(id, training);
     }
 
     public Optional<Training> getTraining(Pair<Long> id){
-        log.debug("Getting training with trainerId: {} and traineeId: {} ",id.trainerId(), id.traineeId());
+        log.debug("Getting training with trainerId: {} and traineeId: {} ", id.trainerId(), id.traineeId());
         return Optional.ofNullable(trainingStorage.get(id));
     }
 }

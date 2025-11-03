@@ -11,13 +11,5 @@ public record UserDTO (
     String firstName,
     String lastName,
 
-    Boolean isActive,
-
-    //for trainee
-    LocalDate dayOfBirth,
-    String address,
-
-    //for trainer
-    Specialization specialization,
-    TrainingType trainingType
+    Boolean isActive
 ){}

@@ -5,7 +5,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class Trainer extends User{
+public class Trainer extends User {
     Specialization specialization;
     long userId;
 

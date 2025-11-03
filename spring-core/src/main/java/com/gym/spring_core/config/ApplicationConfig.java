@@ -40,5 +40,4 @@ public class ApplicationConfig {
         mapper.registerModule(new JavaTimeModule());
         return mapper;
     }
-
 }

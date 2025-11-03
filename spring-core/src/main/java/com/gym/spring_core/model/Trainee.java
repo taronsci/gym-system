@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 @Getter
 @Setter
-public class Trainee extends User{
+public class Trainee extends User {
     LocalDate dayOfBirth;
     String address;
     long userId;

@@ -4,6 +4,7 @@ import com.gym.spring_core.dao.Pair;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
+import com.gym.spring_core.service.NumberGenerator;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,12 +20,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Component
 public class StorageInitializer {
 
-    @Value("${data.file.path}")
     private String dataFilePath;
 
     @Autowired
@@ -39,13 +40,20 @@ public class StorageInitializer {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private NumberGenerator numberGenerator;
+
+    @Autowired
+    public StorageInitializer(@Value("${data.file.path}") String path){
+        dataFilePath = path;
+    }
+
     @PostConstruct
-    public void init() throws IOException {
+    public void init() {
         log.info("Reading from file {}", dataFilePath);
-        try (InputStream is = getClass().getClassLoader().getResourceAsStream(dataFilePath)){
-            if (is == null) {
-                throw new FileNotFoundException("Resource not found: "+ dataFilePath);
-            }
+        try(InputStream is = Optional.ofNullable(
+                getClass().getClassLoader().getResourceAsStream(dataFilePath))
+                .orElseThrow(() -> new FileNotFoundException("Resource not found: "+ dataFilePath))){
 
             JsonNode root = objectMapper.readTree(is);
 
@@ -54,17 +62,19 @@ public class StorageInitializer {
                     root.get("trainers"),
                     new TypeReference<>() {
                     });
-            for (Trainer t : trainerList) {
+            trainerList.forEach(t -> {
                 trainerStorage.put(t.getUserId(), t);
-            }
+                numberGenerator.generateId();
+            });
 
             log.debug("Reading Trainees from {}", dataFilePath);
             List<Trainee> traineeList = objectMapper.convertValue(
                     root.get("trainees"),
                     new TypeReference<>() {});
-            for (Trainee tr : traineeList) {
-                traineeStorage.put(tr.getUserId(), tr);
-            }
+            traineeList.forEach(t -> {
+                traineeStorage.put(t.getUserId(), t);
+                numberGenerator.generateId();
+            });
 
             log.debug("Reading Trainings from {}", dataFilePath);
             List<Training> trainingList = objectMapper.convertValue(

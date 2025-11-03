@@ -1,12 +1,14 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dto.UserDTO;
+import com.gym.spring_core.dto.TraineeDTO;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.User;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.NoSuchElementException;
 import java.util.Optional;
 
 @Slf4j
@@ -15,6 +17,7 @@ public class TraineeService {
 
     private TraineeDAO traineeDAO;
     private NumberGenerator numberGenerator;
+    private UsernameGenerator usernameGenerator;
 
     @Autowired
     public TraineeService(TraineeDAO traineeDAO){
@@ -22,27 +25,33 @@ public class TraineeService {
     }
 
     @Autowired
-    public void setGenerator(NumberGenerator numberGenerator) {
+    public void setNumberGenerator(NumberGenerator numberGenerator) {
         this.numberGenerator = numberGenerator;
     }
 
-    public Long createTrainee(UserDTO userDTO){
-        log.info("Creating trainee: {} {}", userDTO.firstName(), userDTO.lastName());
+    @Autowired
+    public void setUsernameGenerator(UsernameGenerator usernameGenerator) {
+        this.usernameGenerator = usernameGenerator;
+    }
+
+    public Long createTrainee(TraineeDTO traineeDTO) {
+        String firstName = traineeDTO.userDTO().firstName();
+        String lastName = traineeDTO.userDTO().lastName();
+        log.info("Creating trainee: {} {}", firstName, lastName);
 
         Trainee newTrainee = new Trainee();
         long id = numberGenerator.generateId();
 
         newTrainee.setUserId(id);
-        newTrainee.setFirstName(userDTO.firstName());
-        newTrainee.setLastName(userDTO.lastName());
+        newTrainee.setFirstName(firstName);
+        newTrainee.setLastName(lastName);
 
         newTrainee.setPassword(numberGenerator.generatePassword());
-        newTrainee.setDayOfBirth(userDTO.dayOfBirth());
-        newTrainee.setAddress(userDTO.address());
+        newTrainee.setDayOfBirth(traineeDTO.dayOfBirth());
+        newTrainee.setAddress(traineeDTO.address());
         newTrainee.setActive(true);
 
-        String username = calculateUsername(id, userDTO.firstName(), userDTO.lastName());
-
+        String username = usernameGenerator.calculateUsername(id, firstName, lastName, () -> traineeDAO.getAllTrainees().values(), Trainee::getUserId, Trainee::getUsername);
         newTrainee.setUsername(username);
         log.info("Created trainee with username: {} ", username);
 
@@ -52,10 +61,10 @@ public class TraineeService {
         return newTrainee.getUserId();
     }
 
-    public boolean updateTrainee(Long userId, UserDTO userDTO) {
+    public boolean updateTrainee(Long userId, TraineeDTO traineeDTO) {
         log.info("Updating trainee with id: {}", userId);
 
-        Optional<Trainee> profile = selectTrainee(userId);
+        Optional<Trainee> profile = getTrainee(userId);
         if(profile.isEmpty()) {
             log.info("Trainee with id = {} was not found in storage.", userId);
             return false;
@@ -64,18 +73,21 @@ public class TraineeService {
         Trainee tr = profile.get();
         log.debug("Trainee was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
-        if(userDTO.address() != null)
-            tr.setAddress(userDTO.address());
-        if(userDTO.lastName() != null)
-            tr.setLastName(userDTO.lastName());
-        if(userDTO.firstName() != null)
-            tr.setFirstName(userDTO.firstName());
+        Optional.ofNullable(traineeDTO.address())
+                .ifPresent(tr::setAddress);
+        Optional.ofNullable(traineeDTO.userDTO().lastName())
+                .ifPresent(tr::setLastName);
+        Optional.ofNullable(traineeDTO.userDTO().firstName())
+                .ifPresent(tr::setFirstName);
 
-        tr.setUsername(calculateUsername(userId, tr.getFirstName(), tr.getLastName()));
+        log.debug("Trainee was found in storage: firstname = {} lastname = {}", tr.getFirstName(), tr.getLastName());
+
+        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName(), () -> traineeDAO.getAllTrainees().values(), Trainee::getUserId, Trainee::getUsername);
+        tr.setUsername(username);
         log.debug("Trainee username was set to: username = {}", tr.getUsername());
 
-        if(userDTO.isActive() != null)
-            tr.setActive(userDTO.isActive());
+        Optional.ofNullable(traineeDTO.userDTO().isActive())
+                .ifPresent(tr::setActive);
 
         log.debug("Trainee was successfully updated with: id= {} username = {} active status = {}",
                 tr.getUserId(),
@@ -90,10 +102,9 @@ public class TraineeService {
 
     public Optional<String> deleteTrainee(Long userId) {
         log.info("Deleting trainee with id: {}", userId);
-        Optional<Trainee> profile = selectTrainee(userId);
+        Optional<Trainee> profile = getTrainee(userId);
         if(profile.isEmpty()) {
-            log.info("Trainee with id = {} was not found in storage.", userId);
-            return Optional.empty();
+            throw new NoSuchElementException("Trainee with id " + userId + " was not found in storage.");
         }
 
         Optional<String> ans = Optional.of(traineeDAO.removeTrainee(userId).getUsername());
@@ -103,50 +114,13 @@ public class TraineeService {
     }
 
     Optional<String> getUsername(Long userId){
-        Optional<Trainee> profile = selectTrainee(userId);
+        Optional<Trainee> profile = getTrainee(userId);
         return profile.map(User::getUsername);
     }
 
-    public Optional<Trainee> selectTrainee(Long userId) {
+    public Optional<Trainee> getTrainee(Long userId) {
         log.info("Selecting trainee with id: {}", userId);
          return traineeDAO.getTrainee(userId);
     }
 
-    String calculateUsername(Long userId, String firstName, String lastName){
-        log.debug("Calculating username of trainee with id = {} first name = {} last name = {}", userId,firstName, lastName);
-
-        if(firstName == null) {
-            log.warn("First name shouldn't be null for username calculation for Trainee with id {}",userId);
-            firstName = "";
-        }if(lastName == null) {
-            log.warn("Last name shouldn't be null for username calculation for Trainee with id {}",userId);
-            lastName = "";
-        }
-
-        String baseUsername = firstName + "." + lastName;
-        String username = baseUsername;
-        int i = 1;
-
-        while (true) {
-            boolean exists = false;
-
-            for (Trainee existing : traineeDAO.getAllTrainees().values()) {
-                if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
-                    exists = true;
-                    break;
-                }
-            }
-
-            if (!exists) {
-                break;
-            }
-
-            username = baseUsername + i;
-            i++;
-        }
-
-        log.debug("Calculated username of trainee with id = {} first name = {} last name = {} is {}", userId,firstName, lastName, username);
-
-        return username;
-    }
 }

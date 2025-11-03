@@ -15,6 +15,7 @@ import java.util.Optional;
 @Slf4j
 @Service
 public class TrainingService {
+
     private TrainingDAO trainingDAO;
     private TrainerDAO trainerDAO;
     private TraineeDAO traineeDAO;
@@ -26,30 +27,43 @@ public class TrainingService {
         this.traineeDAO = traineeDAO;
     }
 
-    public void createTraining(TrainingDTO trainingDTO){
+    public Optional<Pair<Long>> createTraining(TrainingDTO trainingDTO){
         log.info("Creating training with name = {} ", trainingDTO.trainingName());
 
+        Long trainerId = trainingDTO.trainerId();
+        Long traineeId = trainingDTO.traineeId();
+
+        if(trainerDAO.getTrainer(trainerId).isEmpty()){
+            log.info("There is no Trainer with id = {} ", trainerId);
+            return Optional.empty();
+        }
+        if(traineeDAO.getTrainee(traineeId).isEmpty()){
+            log.info("There is no Trainee with id = {} ", traineeId);
+            return Optional.empty();
+        }
+
         Training newTraining = new Training();
-        newTraining.setTraineeId(trainingDTO.traineeId());
-        newTraining.setTrainerId(trainingDTO.trainerId());
+        newTraining.setTraineeId(traineeId);
+        newTraining.setTrainerId(trainerId);
         newTraining.setTrainingName(trainingDTO.trainingName());
 
-        if(trainingDTO.trainingType() != null)
-            newTraining.setTrainingType(trainingDTO.trainingType());
+        Optional.ofNullable(trainingDTO.trainingType())
+                .ifPresent(newTraining::setTrainingType);
 
         newTraining.setTrainingDate(trainingDTO.trainingDate());
         newTraining.setTrainingDuration(trainingDTO.trainingDuration());
 
-        traineeDAO.setTraining(trainingDTO.traineeId(), newTraining);
-        trainerDAO.setTraining(trainingDTO.trainerId(), newTraining);
+        traineeDAO.setTraining(traineeId, newTraining);
+        trainerDAO.setTraining(trainerId, newTraining);
         log.info("Created training with name = {} ", trainingDTO.trainingName());
 
         trainingDAO.addTraining(newTraining);
         log.debug("Training added to storage with trainerId = {} and traineeId = {}", trainingDTO.trainerId(), trainingDTO.traineeId());
 
+        return Optional.of(new Pair<>(trainerId, traineeId));
     }
 
-    public Optional<Training> selectTraining(long trainerId, long traineeId) {
+    public Optional<Training> getTraining(long trainerId, long traineeId) {
         log.info("Selecting training with trainerId = {} and traineeId = {}", trainerId, traineeId);
         Pair<Long> id = new Pair<>(trainerId, traineeId);
         return trainingDAO.getTraining(id);

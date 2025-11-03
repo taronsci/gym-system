@@ -1,8 +1,7 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.dto.UserDTO;
-import com.gym.spring_core.model.Trainee;
+import com.gym.spring_core.dto.TrainerDTO;
 import com.gym.spring_core.model.Trainer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,8 +12,10 @@ import java.util.Optional;
 @Slf4j
 @Service
 public class TrainerService {
+
     private TrainerDAO trainerDAO;
     private NumberGenerator numberGenerator;
+    private UsernameGenerator usernameGenerator;
 
     @Autowired
     public TrainerService(TrainerDAO trainerDAO){
@@ -22,26 +23,33 @@ public class TrainerService {
     }
 
     @Autowired
-    public void setGenerator(NumberGenerator idGenerator) {
-        this.numberGenerator = idGenerator;
+    public void setNumberGenerator(NumberGenerator numberGenerator) {
+        this.numberGenerator = numberGenerator;
     }
 
-    public Long createTrainer(UserDTO userDTO){
-        log.info("Creating trainer: {} {}", userDTO.firstName(), userDTO.lastName());
+    @Autowired
+    public void setUsernameGenerator(UsernameGenerator usernameGenerator) {
+        this.usernameGenerator = usernameGenerator;
+    }
+
+    public Long createTrainer(TrainerDTO trainerDTO){
+        String firstName = trainerDTO.userDTO().firstName();
+        String lastName = trainerDTO.userDTO().lastName();
+        log.info("Creating trainer: {} {}", firstName, lastName);
 
         Trainer newTrainer = new Trainer();
 
         long id = numberGenerator.generateId();
 
         newTrainer.setUserId(id);
-        newTrainer.setFirstName(userDTO.firstName());
-        newTrainer.setLastName(userDTO.lastName());
-        newTrainer.setSpecialization(userDTO.specialization());
+        newTrainer.setFirstName(firstName);
+        newTrainer.setLastName(lastName);
+        newTrainer.setSpecialization(trainerDTO.specialization());
         newTrainer.setActive(true);
 
         newTrainer.setPassword(numberGenerator.generatePassword());
 
-        String username = calculateUsername(id, userDTO.firstName(),userDTO.lastName());
+        String username = usernameGenerator.calculateUsername(id, firstName, lastName, () -> trainerDAO.getAllTrainers().values(), Trainer::getUserId, Trainer::getUsername);
         newTrainer.setUsername(username);
         log.info("Created trainer with username: {} ", username);
 
@@ -51,10 +59,10 @@ public class TrainerService {
         return newTrainer.getUserId();
     }
 
-    public boolean updateTrainer(Long userId, UserDTO userDTO) {
+    public boolean updateTrainer(Long userId, TrainerDTO trainerDTO) {
         log.info("Updating trainer with id: {}", userId);
 
-        Optional<Trainer> profile = selectTrainer(userId);
+        Optional<Trainer> profile = getTrainer(userId);
         if(profile.isEmpty()) {
             log.info("Trainer with id = {} was not found in storage.", userId);
             return false;
@@ -63,22 +71,23 @@ public class TrainerService {
         Trainer tr = profile.get();
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
-        if(userDTO.specialization() != null)
-            tr.setSpecialization(userDTO.specialization());
-        if(userDTO.lastName() != null)
-            tr.setLastName(userDTO.lastName());
-        if(userDTO.firstName() != null)
-            tr.setFirstName(userDTO.firstName());
+        Optional.ofNullable(trainerDTO.specialization())
+                .ifPresent(tr::setSpecialization);
+        Optional.ofNullable(trainerDTO.userDTO().lastName())
+                .ifPresent(tr::setLastName);
+        Optional.ofNullable(trainerDTO.userDTO().firstName())
+                .ifPresent(tr::setFirstName);
 
-        tr.setUsername(calculateUsername(userId, tr.getFirstName(), tr.getLastName()));
+        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName(), () -> trainerDAO.getAllTrainers().values(), Trainer::getUserId, Trainer::getUsername);
+        tr.setUsername(username);
         log.debug("Trainer username was set to: username = {}", tr.getUsername());
 
-        if(userDTO.isActive() != null)
-            tr.setActive(userDTO.isActive());
-        if(userDTO.trainingType() != null)
-            tr.setTrainingType(userDTO.trainingType());
+        Optional.ofNullable(trainerDTO.userDTO().isActive())
+                .ifPresent(tr::setActive);
+        Optional.ofNullable(trainerDTO.trainingType())
+                .ifPresent(tr::setTrainingType);
 
-        log.debug("Trainee was successfully updated with: id= {} username = {} active status = {}",
+        log.debug("Trainee was successfully updated with: id = {} username = {} active status = {}",
                 tr.getUserId(),
                 tr.getUsername(),
                 tr.isActive());
@@ -88,46 +97,8 @@ public class TrainerService {
         return true;
     }
 
-    public Optional<Trainer> selectTrainer(Long userId) {
+    public Optional<Trainer> getTrainer(Long userId) {
         log.info("Selecting trainer with id: {}", userId);
         return trainerDAO.getTrainer(userId);
-    }
-
-    String calculateUsername(Long userId, String firstName, String lastName){
-        log.debug("Calculating username of trainer with id = {} first name = {} last name = {}", userId,firstName, lastName);
-
-        if(firstName == null) {
-            log.warn("First name shouldn't be null for username calculation for Trainer with id {}",userId);
-            firstName = "";
-        }if(lastName == null) {
-            log.warn("Last name shouldn't be null for username calculation for Trainer with id {}",userId);
-            lastName = "";
-        }
-
-        String baseUsername = firstName + "." + lastName;
-        String username = baseUsername;
-        int i = 1;
-
-        while (true) {
-            boolean exists = false;
-
-            for (Trainer existing : trainerDAO.getAllTrainers().values()) {
-                if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
-                    exists = true;
-                    break;
-                }
-            }
-
-            if (!exists) {
-                break;
-            }
-
-            username = baseUsername + i;
-            i++;
-        }
-
-        log.debug("Calculated username of trainer with id = {} first name = {} last name = {} is {}", userId,firstName, lastName, username);
-
-        return username;
     }
 }
