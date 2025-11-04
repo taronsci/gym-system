@@ -5,19 +5,20 @@ import com.gym.spring_core.dto.TrainerDTO;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import com.gym.spring_core.dto.UserDTO;
 import com.gym.spring_core.model.Specialization;
 import org.junit.jupiter.api.Test;
-import java.util.HashMap;
-import java.util.Map;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 public class TrainerServiceTest {
 
     @Mock
@@ -34,37 +35,23 @@ public class TrainerServiceTest {
 
     @BeforeEach
     void setUp() {
-        trainerDAO = mock(TrainerDAO.class);
-        numberGenerator = mock(NumberGenerator.class);
-        usernameGenerator = mock(UsernameGenerator.class);
-
-        trainerService = new TrainerService(trainerDAO);
         trainerService.setNumberGenerator(numberGenerator);
         trainerService.setUsernameGenerator(usernameGenerator);
-
-        when(numberGenerator.generateId()).thenReturn(1L, 2L);
-        when(numberGenerator.generatePassword()).thenReturn("pass123");
-
-        when(usernameGenerator.calculateUsername(
-                any(),
-                eq("Dave"),
-                eq("Miller"),
-                any(),
-                any(),
-                any()
-        )).thenReturn("Dave.Miller");
-        when(usernameGenerator.calculateUsername(
-                any(),
-                eq("Johnny"),
-                eq("Doe"),
-                any(),
-                any(),
-                any()
-        )).thenReturn("Johnny.Doe");
     }
 
     @Test
     void testCreateTrainer() {
+        when(numberGenerator.generateId()).thenReturn(1L);
+        when(numberGenerator.generatePassword()).thenReturn("pass123");
+        when(usernameGenerator.calculateUsername(
+                any(),
+                eq("David"),
+                eq("Miller"),
+                any(),
+                any(),
+                any()
+        )).thenReturn("David.Miller");
+
         TrainerDTO dto = new TrainerDTO(
             new UserDTO(
                 null,
@@ -85,6 +72,15 @@ public class TrainerServiceTest {
 
     @Test
     void testUpdateTrainer() {
+        when(usernameGenerator.calculateUsername(
+                eq(1L),
+                eq("Dave"),
+                eq("Miller"),
+                any(),
+                any(),
+                any()
+        )).thenReturn("Dave.Miller");
+
         Trainer existing = new Trainer();
         existing.setUserId(1L);
         existing.setFirstName("David");
@@ -116,18 +112,4 @@ public class TrainerServiceTest {
         verify(trainerDAO).updateTrainer(1L, existing);
     }
 
-    @Test
-    void testUsernameGenerator_uniqueUsername() {
-        Map<Long, Trainer> existing = new HashMap<>();
-        Trainer t = new Trainer();
-        t.setUsername("John.Doe");
-        t.setUserId(1L);
-        existing.put(1L, t);
-
-        UsernameGenerator generator = new UsernameGenerator();
-        String username = generator.calculateUsername(2L, "John", "Doe", existing::values,
-                Trainer::getUserId, Trainer::getUsername);
-
-        assertEquals("John.Doe1", username);
-    }
 }

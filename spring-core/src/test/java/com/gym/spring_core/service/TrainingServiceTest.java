@@ -4,9 +4,10 @@ import com.gym.spring_core.dao.TraineeDAO;
 import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.dao.TrainingDAO;
 import com.gym.spring_core.dto.TrainingDTO;
+import com.gym.spring_core.model.Trainee;
+import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
 import com.gym.spring_core.model.TrainingType;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -34,29 +35,39 @@ public class TrainingServiceTest {
 
     private TrainingDTO trainingDTO;
 
-    @BeforeEach
-    void setUp() {
-        trainingDTO = new TrainingDTO(
-                101L,                                  // traineeId
-                202L,                                  // trainerId
-                "Morning Session",                     // trainingName
-                TrainingType.CARDIO,                   // trainingType (example enum value)
-                LocalDateTime.of(2025, 10, 31, 9, 0),  // trainingDate
-                Duration.ofMinutes(60)                 // trainingDuration
-        );
-    }
-
     @Test
-    void createTraining_ShouldPopulateAndCallDAOsCorrectly() {
-        // Act
+    void testTrainingCreation() {
+        trainingDTO = new TrainingDTO(
+                101L,
+                202L,
+                "Morning Session",
+                TrainingType.CARDIO,
+                LocalDateTime.of(2025, 10, 31, 9, 0),
+                Duration.ofMinutes(60)
+        );
+
+        Trainer existingTrainer = new Trainer();
+        existingTrainer.setUserId(101L);
+        existingTrainer.setFirstName("John");
+        existingTrainer.setLastName("Doe");
+        existingTrainer.setUsername("John.Doe");
+        existingTrainer.setActive(true);
+        when(trainerDAO.getTrainer(101L)).thenReturn(Optional.of(existingTrainer));
+
+        Trainee existingTrainee = new Trainee();
+        existingTrainee.setUserId(202L);
+        existingTrainee.setFirstName("John");
+        existingTrainee.setLastName("Doe");
+        existingTrainee.setUsername("John.Doe");
+        existingTrainee.setActive(true);
+        when(traineeDAO.getTrainee(202L)).thenReturn(Optional.of(existingTrainee));
+
         trainingService.createTraining(trainingDTO);
 
-        // Assert
-        // Capture the Training object passed to DAOs
         ArgumentCaptor<Training> trainingCaptor = ArgumentCaptor.forClass(Training.class);
         verify(traineeDAO).setTraining(eq(trainingDTO.traineeId()), trainingCaptor.capture());
-        verify(trainerDAO).setTraining(eq(trainingDTO.trainerId()), any(Training.class));
-        verify(trainingDAO).addTraining(any(Training.class));
+        verify(trainerDAO).setTraining(eq(trainingDTO.trainerId()), trainingCaptor.capture());
+        verify(trainingDAO).addTraining(trainingCaptor.capture());
 
         Training capturedTraining = trainingCaptor.getValue();
 
@@ -66,27 +77,28 @@ public class TrainingServiceTest {
         assertEquals(trainingDTO.trainingDate(), capturedTraining.getTrainingDate());
         assertEquals(trainingDTO.trainerId(), capturedTraining.getTrainerId());
         assertEquals(trainingDTO.traineeId(), capturedTraining.getTraineeId());
-
-        // Verify method call counts
-        verify(traineeDAO, times(1)).setTraining(anyLong(), any(Training.class));
-        verify(trainerDAO, times(1)).setTraining(anyLong(), any(Training.class));
-        verify(trainingDAO, times(1)).addTraining(any(Training.class));
     }
 
     @Test
-    void selectTraining_ShouldReturnTraining_WhenFound() {
-        // Arrange
+    void testGetTrainingFound() {
+        trainingDTO = new TrainingDTO(
+                101L,
+                202L,
+                "Morning Session",
+                TrainingType.CARDIO,
+                LocalDateTime.of(2025, 10, 31, 9, 0),
+                Duration.ofMinutes(60)
+        );
+
         long trainerId = 10L;
         long traineeId = 20L;
         Training mockTraining = new Training();
         Pair<Long> id = new Pair<>(trainerId, traineeId);
 
-        when(trainingDAO.getTraining(any(Pair.class))).thenReturn(Optional.of(mockTraining));
+        when(trainingDAO.getTraining(id)).thenReturn(Optional.of(mockTraining));
 
-        // Act
-        Optional<Training> result = trainingService.selectTraining(trainerId, traineeId);
+        Optional<Training> result = trainingService.getTraining(trainerId, traineeId);
 
-        // Assert
         assertTrue(result.isPresent());
         assertEquals(mockTraining, result.get());
 
@@ -99,16 +111,13 @@ public class TrainingServiceTest {
     }
 
     @Test
-    void selectTraining_ShouldReturnEmpty_WhenNotFound() {
-        // Arrange
+    void testGetTrainingNotFound() {
         long trainerId = 99L;
         long traineeId = 100L;
         when(trainingDAO.getTraining(any())).thenReturn(Optional.empty());
 
-        // Act
-        Optional<Training> result = trainingService.selectTraining(trainerId, traineeId);
+        Optional<Training> result = trainingService.getTraining(trainerId, traineeId);
 
-        // Assert
         assertTrue(result.isEmpty());
         verify(trainingDAO, times(1)).getTraining(any(Pair.class));
     }

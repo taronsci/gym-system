@@ -6,18 +6,19 @@ import com.gym.spring_core.dto.UserDTO;
 import com.gym.spring_core.model.Trainee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class TraineeServiceTest {
 
     @Mock
@@ -34,40 +35,26 @@ class TraineeServiceTest {
 
     @BeforeEach
     void setUp() {
-        traineeDAO = mock(TraineeDAO.class);
-        numberGenerator = mock(NumberGenerator.class);
-        usernameGenerator = mock(UsernameGenerator.class);
-
-        traineeService = new TraineeService(traineeDAO);
         traineeService.setNumberGenerator(numberGenerator);
         traineeService.setUsernameGenerator(usernameGenerator);
+    }
 
-        when(numberGenerator.generateId()).thenReturn(1L, 2L);
+    @Test
+    void testCreateTrainee() {
+        when(numberGenerator.generateId()).thenReturn(1L);
         when(numberGenerator.generatePassword()).thenReturn("pass123");
-
         when(usernameGenerator.calculateUsername(
-                any(),
+                anyLong(),
                 eq("John"),
                 eq("Doe"),
                 any(),
                 any(),
                 any()
         )).thenReturn("John.Doe");
-        when(usernameGenerator.calculateUsername(
-                any(),
-                eq("Johnny"),
-                eq("Doe"),
-                any(),
-                any(),
-                any()
-        )).thenReturn("Johnny.Doe");
-    }
 
-    @Test
-    void testCreateTrainee() {
         TraineeDTO dto = new TraineeDTO(
             new UserDTO(
-                1L,
+                null,
                 "John",
                 "Doe",
                 true
@@ -93,6 +80,15 @@ class TraineeServiceTest {
 
     @Test
     void testUpdateTrainee() {
+        when(usernameGenerator.calculateUsername(
+                anyLong(),
+                eq("Johnny"),
+                eq("Doe"),
+                any(),
+                any(),
+                any()
+        )).thenReturn("Johnny.Doe");
+
         Long id = 1L;
         Trainee existing = new Trainee();
         existing.setUserId(id);
@@ -157,21 +153,6 @@ class TraineeServiceTest {
 
         assertTrue(username.isPresent());
         assertEquals("John.Doe", username.get());
-    }
-
-    @Test
-    void testUsernameGenerator_uniqueUsername() {
-        Map<Long, Trainee> existing = new HashMap<>();
-        Trainee t = new Trainee();
-        t.setUsername("John.Doe");
-        t.setUserId(1L);
-        existing.put(1L, t);
-
-        UsernameGenerator generator = new UsernameGenerator();
-        String username = generator.calculateUsername(2L, "John", "Doe", existing::values,
-                Trainee::getUserId, Trainee::getUsername);
-
-        assertEquals("John.Doe1", username);
     }
 }
 

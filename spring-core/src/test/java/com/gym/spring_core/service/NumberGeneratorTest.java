@@ -14,7 +14,7 @@ public class NumberGeneratorTest {
     }
 
     @Test
-    void generateId_ShouldIncrementSequentially() {
+    void testIdIncrementsSequentially() {
         long firstId = numberGenerator.generateId();
         long secondId = numberGenerator.generateId();
 
@@ -22,20 +22,19 @@ public class NumberGeneratorTest {
     }
 
     @Test
-    void generatePassword_ShouldReturnRandomStringOfValidCharacters() {
+    void testGeneratePasswordReturnsStringOfValidCharacters() {
         String password = numberGenerator.generatePassword();
 
         assertNotNull(password);
         assertEquals(10, password.length());
 
         String allowed = numberGenerator.getCharacters();
-        for (char c : password.toCharArray()) {
-            assertTrue(allowed.indexOf(c) >= 0, "Invalid character in password: " + c);
-        }
+
+        assertTrue(password.chars().allMatch(c -> allowed.indexOf(c) >= 0),"Invalid character in password");
     }
 
     @Test
-    void generatePassword_ShouldUsuallyProduceDifferentValues() {
+    void testGeneratePasswordRandomness() {
         String pass1 = numberGenerator.generatePassword();
         String pass2 = numberGenerator.generatePassword();
 

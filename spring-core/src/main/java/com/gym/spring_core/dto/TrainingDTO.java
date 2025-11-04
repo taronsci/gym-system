@@ -6,8 +6,8 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 
 public record TrainingDTO (
-    long traineeId,
     long trainerId,
+    long traineeId,
 
     String trainingName,
     TrainingType trainingType,
