@@ -1,7 +1,7 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dto.TraineeDTO;
+import com.gym.spring_core.dto.TraineeData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.User;
 import lombok.extern.slf4j.Slf4j;
@@ -20,7 +20,7 @@ public class TraineeService {
     private UsernameGenerator usernameGenerator;
 
     @Autowired
-    public TraineeService(TraineeDAO traineeDAO){
+    public TraineeService(TraineeDAO traineeDAO) {
         this.traineeDAO = traineeDAO;
     }
 
@@ -34,9 +34,9 @@ public class TraineeService {
         this.usernameGenerator = usernameGenerator;
     }
 
-    public Long createTrainee(TraineeDTO traineeDTO) {
-        String firstName = traineeDTO.userDTO().firstName();
-        String lastName = traineeDTO.userDTO().lastName();
+    public Long createTrainee(TraineeData traineeData) {
+        String firstName = traineeData.userData().firstName();
+        String lastName = traineeData.userData().lastName();
         log.info("Creating trainee: {} {}", firstName, lastName);
 
         Trainee newTrainee = new Trainee();
@@ -47,11 +47,11 @@ public class TraineeService {
         newTrainee.setLastName(lastName);
 
         newTrainee.setPassword(numberGenerator.generatePassword());
-        newTrainee.setDayOfBirth(traineeDTO.dayOfBirth());
-        newTrainee.setAddress(traineeDTO.address());
+        newTrainee.setDayOfBirth(traineeData.dayOfBirth());
+        newTrainee.setAddress(traineeData.address());
         newTrainee.setActive(true);
 
-        String username = usernameGenerator.calculateUsername(id, firstName, lastName, () -> traineeDAO.getAllTrainees().values(), Trainee::getUserId, Trainee::getUsername);
+        String username = usernameGenerator.calculateUsername(id, firstName, lastName);
         newTrainee.setUsername(username);
         log.info("Created trainee with username: {} ", username);
 
@@ -61,11 +61,11 @@ public class TraineeService {
         return newTrainee.getUserId();
     }
 
-    public boolean updateTrainee(Long userId, TraineeDTO traineeDTO) {
+    public boolean updateTrainee(Long userId, TraineeData traineeData) {
         log.info("Updating trainee with id: {}", userId);
 
         Optional<Trainee> profile = getTrainee(userId);
-        if(profile.isEmpty()) {
+        if (profile.isEmpty()) {
             log.info("Trainee with id = {} was not found in storage.", userId);
             return false;
         }
@@ -73,20 +73,20 @@ public class TraineeService {
         Trainee tr = profile.get();
         log.debug("Trainee was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
-        Optional.ofNullable(traineeDTO.address())
+        Optional.ofNullable(traineeData.address())
                 .ifPresent(tr::setAddress);
-        Optional.ofNullable(traineeDTO.userDTO().lastName())
+        Optional.ofNullable(traineeData.userData().lastName())
                 .ifPresent(tr::setLastName);
-        Optional.ofNullable(traineeDTO.userDTO().firstName())
+        Optional.ofNullable(traineeData.userData().firstName())
                 .ifPresent(tr::setFirstName);
 
         log.debug("Trainee was found in storage: firstname = {} lastname = {}", tr.getFirstName(), tr.getLastName());
 
-        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName(), () -> traineeDAO.getAllTrainees().values(), Trainee::getUserId, Trainee::getUsername);
+        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName());
         tr.setUsername(username);
         log.debug("Trainee username was set to: username = {}", tr.getUsername());
 
-        Optional.ofNullable(traineeDTO.userDTO().isActive())
+        Optional.ofNullable(traineeData.userData().isActive())
                 .ifPresent(tr::setActive);
 
         log.debug("Trainee was successfully updated with: id= {} username = {} active status = {}",
@@ -102,25 +102,23 @@ public class TraineeService {
 
     public Optional<String> deleteTrainee(Long userId) {
         log.info("Deleting trainee with id: {}", userId);
-        Optional<Trainee> profile = getTrainee(userId);
-        if(profile.isEmpty()) {
-            throw new NoSuchElementException("Trainee with id " + userId + " was not found in storage.");
-        }
+        getTrainee(userId)
+                .orElseThrow(() -> new NoSuchElementException("Trainee with id " + userId + " was not found in storage."));
 
-        Optional<String> ans = Optional.of(traineeDAO.removeTrainee(userId).getUsername());
-        log.debug("Trainee successfully deleted from storage with id {} and username {}", userId, ans.get());
+        String username = traineeDAO.removeTrainee(userId).getUsername();
+        log.debug("Trainee successfully deleted from storage with id {} and username {}", userId, username);
 
-        return ans;
+        return Optional.of(username);
     }
 
-    Optional<String> getUsername(Long userId){
+    Optional<String> getUsername(Long userId) {
         Optional<Trainee> profile = getTrainee(userId);
         return profile.map(User::getUsername);
     }
 
     public Optional<Trainee> getTrainee(Long userId) {
         log.info("Selecting trainee with id: {}", userId);
-         return traineeDAO.getTrainee(userId);
+        return traineeDAO.getTrainee(userId);
     }
 
 }

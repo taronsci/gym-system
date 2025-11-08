@@ -10,12 +10,17 @@ import java.util.stream.Collectors;
 @Component
 public class NumberGenerator {
     private final AtomicLong idCounter= new AtomicLong(0);
+    private final AtomicLong trainingIdCounter= new AtomicLong(0);
 
     @Getter
     private final String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     public long generateId(){
         return idCounter.incrementAndGet();
+    }
+
+    public long generateTrainingId(){
+        return trainingIdCounter.incrementAndGet();
     }
 
     public String generatePassword(){

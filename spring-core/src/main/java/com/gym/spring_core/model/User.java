@@ -6,7 +6,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public abstract class User {
+public class User {
     String firstName;
     String lastName;
     String username;

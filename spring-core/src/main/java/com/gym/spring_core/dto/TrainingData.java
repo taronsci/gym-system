@@ -5,7 +5,9 @@ import com.gym.spring_core.model.TrainingType;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
-public record TrainingDTO (
+public record TrainingData(
+    long trainingId,
+
     long trainerId,
     long traineeId,
 

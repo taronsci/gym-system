@@ -71,6 +71,7 @@
   ],
   "trainings": [
     {
+      "trainingId": 1,
       "traineeId": 1,
       "trainerId": 101,
       "trainingName": "Weightlifting Basics",
@@ -79,6 +80,7 @@
       "trainingDuration": "PT1H30M"
     },
     {
+      "trainingId": 2,
       "traineeId": 2,
       "trainerId": 102,
       "trainingName": "Nutrition Plan",
@@ -87,6 +89,7 @@
       "trainingDuration": "PT1H"
     },
     {
+      "trainingId": 3,
       "traineeId": 3,
       "trainerId": 103,
       "trainingName": "General Fitness",

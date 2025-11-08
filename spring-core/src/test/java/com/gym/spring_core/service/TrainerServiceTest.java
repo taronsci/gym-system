@@ -1,14 +1,14 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.dto.TrainerDTO;
+import com.gym.spring_core.dto.TrainerData;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import com.gym.spring_core.dto.UserDTO;
+import com.gym.spring_core.dto.UserData;
 import com.gym.spring_core.model.Specialization;
 import org.junit.jupiter.api.Test;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -46,14 +46,11 @@ public class TrainerServiceTest {
         when(usernameGenerator.calculateUsername(
                 any(),
                 eq("David"),
-                eq("Miller"),
-                any(),
-                any(),
-                any()
+                eq("Miller")
         )).thenReturn("David.Miller");
 
-        TrainerDTO dto = new TrainerDTO(
-            new UserDTO(
+        TrainerData dto = new TrainerData(
+            new UserData(
                 null,
                 "David",
                 "Miller",
@@ -75,10 +72,7 @@ public class TrainerServiceTest {
         when(usernameGenerator.calculateUsername(
                 eq(1L),
                 eq("Dave"),
-                eq("Miller"),
-                any(),
-                any(),
-                any()
+                eq("Miller")
         )).thenReturn("Dave.Miller");
 
         Trainer existing = new Trainer();
@@ -90,8 +84,8 @@ public class TrainerServiceTest {
 
         when(trainerDAO.getTrainer(1L)).thenReturn(Optional.of(existing));
 
-        TrainerDTO dto = new TrainerDTO(
-            new UserDTO(
+        TrainerData dto = new TrainerData(
+            new UserData(
                 null,
                 "Dave",
                 "Miller",

@@ -2,7 +2,6 @@ package com.gym.spring_core.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.gym.spring_core.dao.Pair;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -30,7 +29,7 @@ public class ApplicationConfig {
     }
 
     @Bean
-    public Map<Pair<Long>, Training> trainingStorage(){
+    public Map<Long, Training> trainingStorage(){
         return new HashMap<>();
     }
 

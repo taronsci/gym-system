@@ -9,6 +9,8 @@ import java.time.LocalDateTime;
 @Setter
 @Getter
 public class Training {
+    long trainingId;
+
     long traineeId;
     long trainerId;
 

@@ -1,8 +1,8 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dto.TraineeDTO;
-import com.gym.spring_core.dto.UserDTO;
+import com.gym.spring_core.dto.TraineeData;
+import com.gym.spring_core.dto.UserData;
 import com.gym.spring_core.model.Trainee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,14 +46,11 @@ class TraineeServiceTest {
         when(usernameGenerator.calculateUsername(
                 anyLong(),
                 eq("John"),
-                eq("Doe"),
-                any(),
-                any(),
-                any()
+                eq("Doe")
         )).thenReturn("John.Doe");
 
-        TraineeDTO dto = new TraineeDTO(
-            new UserDTO(
+        TraineeData dto = new TraineeData(
+            new UserData(
                 null,
                 "John",
                 "Doe",
@@ -83,10 +80,7 @@ class TraineeServiceTest {
         when(usernameGenerator.calculateUsername(
                 anyLong(),
                 eq("Johnny"),
-                eq("Doe"),
-                any(),
-                any(),
-                any()
+                eq("Doe")
         )).thenReturn("Johnny.Doe");
 
         Long id = 1L;
@@ -100,8 +94,8 @@ class TraineeServiceTest {
 
         when(traineeDAO.getTrainee(id)).thenReturn(Optional.of(existing));
 
-        TraineeDTO dto = new TraineeDTO(
-            new UserDTO(
+        TraineeData dto = new TraineeData(
+            new UserData(
                 null,
                 "Johnny",
                 null,

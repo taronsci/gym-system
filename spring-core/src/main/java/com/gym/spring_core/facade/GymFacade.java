@@ -1,9 +1,8 @@
 package com.gym.spring_core.facade;
 
-import com.gym.spring_core.dao.Pair;
-import com.gym.spring_core.dto.TraineeDTO;
-import com.gym.spring_core.dto.TrainerDTO;
-import com.gym.spring_core.dto.TrainingDTO;
+import com.gym.spring_core.dto.TraineeData;
+import com.gym.spring_core.dto.TrainerData;
+import com.gym.spring_core.dto.TrainingData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -22,19 +21,19 @@ public class GymFacade {
     private final TrainerService trainerService;
 
     @Autowired
-    public GymFacade(TrainingService trainingService, TraineeService traineeService, TrainerService trainerService){
+    public GymFacade(TrainingService trainingService, TraineeService traineeService, TrainerService trainerService) {
         this.traineeService = traineeService;
         this.trainingService = trainingService;
         this.trainerService = trainerService;
     }
 
     //trainee
-    public Long createTrainee(TraineeDTO traineeDTO) {
-        return traineeService.createTrainee(traineeDTO);
+    public Long createTrainee(TraineeData traineeData) {
+        return traineeService.createTrainee(traineeData);
     }
 
-    public boolean updateTrainee(Long userId, TraineeDTO traineeDTO) {
-        return traineeService.updateTrainee(userId, traineeDTO);
+    public boolean updateTrainee(Long userId, TraineeData traineeData) {
+        return traineeService.updateTrainee(userId, traineeData);
     }
 
     public Optional<String> deleteTrainee(Long userId) {
@@ -46,12 +45,12 @@ public class GymFacade {
     }
 
     //trainer
-    public Long createTrainer(TrainerDTO trainerDTO) {
-        return trainerService.createTrainer(trainerDTO);
+    public Long createTrainer(TrainerData trainerData) {
+        return trainerService.createTrainer(trainerData);
     }
 
-    public boolean updateTrainer(Long userId, TrainerDTO trainerDTO) {
-        return trainerService.updateTrainer(userId, trainerDTO);
+    public boolean updateTrainer(Long userId, TrainerData trainerData) {
+        return trainerService.updateTrainer(userId, trainerData);
     }
 
     public Optional<Trainer> getTrainer(Long userId) {
@@ -59,11 +58,11 @@ public class GymFacade {
     }
 
     //training
-    public Optional<Pair<Long>> createTraining(TrainingDTO trainingDTO) {
-        return trainingService.createTraining(trainingDTO);
+    public Optional<Long> createTraining(TrainingData trainingData) {
+        return trainingService.createTraining(trainingData);
     }
 
-    public Optional<Training> getTraining(long trainerId, long traineeId) {
-        return trainingService.getTraining(trainerId, traineeId);
+    public Optional<Training> getTraining(Long trainingId) {
+        return trainingService.getTraining(trainingId);
     }
 }

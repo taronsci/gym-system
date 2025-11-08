@@ -1,7 +1,7 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.dto.TrainerDTO;
+import com.gym.spring_core.dto.TrainerData;
 import com.gym.spring_core.model.Trainer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +32,9 @@ public class TrainerService {
         this.usernameGenerator = usernameGenerator;
     }
 
-    public Long createTrainer(TrainerDTO trainerDTO){
-        String firstName = trainerDTO.userDTO().firstName();
-        String lastName = trainerDTO.userDTO().lastName();
+    public Long createTrainer(TrainerData trainerData){
+        String firstName = trainerData.userData().firstName();
+        String lastName = trainerData.userData().lastName();
         log.info("Creating trainer: {} {}", firstName, lastName);
 
         Trainer newTrainer = new Trainer();
@@ -44,12 +44,12 @@ public class TrainerService {
         newTrainer.setUserId(id);
         newTrainer.setFirstName(firstName);
         newTrainer.setLastName(lastName);
-        newTrainer.setSpecialization(trainerDTO.specialization());
+        newTrainer.setSpecialization(trainerData.specialization());
         newTrainer.setActive(true);
 
         newTrainer.setPassword(numberGenerator.generatePassword());
 
-        String username = usernameGenerator.calculateUsername(id, firstName, lastName, () -> trainerDAO.getAllTrainers().values(), Trainer::getUserId, Trainer::getUsername);
+        String username = usernameGenerator.calculateUsername(id, firstName, lastName);
         newTrainer.setUsername(username);
         log.info("Created trainer with username: {} ", username);
 
@@ -59,7 +59,7 @@ public class TrainerService {
         return newTrainer.getUserId();
     }
 
-    public boolean updateTrainer(Long userId, TrainerDTO trainerDTO) {
+    public boolean updateTrainer(Long userId, TrainerData trainerData) {
         log.info("Updating trainer with id: {}", userId);
 
         Optional<Trainer> profile = getTrainer(userId);
@@ -71,20 +71,20 @@ public class TrainerService {
         Trainer tr = profile.get();
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
-        Optional.ofNullable(trainerDTO.specialization())
+        Optional.ofNullable(trainerData.specialization())
                 .ifPresent(tr::setSpecialization);
-        Optional.ofNullable(trainerDTO.userDTO().lastName())
+        Optional.ofNullable(trainerData.userData().lastName())
                 .ifPresent(tr::setLastName);
-        Optional.ofNullable(trainerDTO.userDTO().firstName())
+        Optional.ofNullable(trainerData.userData().firstName())
                 .ifPresent(tr::setFirstName);
 
-        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName(), () -> trainerDAO.getAllTrainers().values(), Trainer::getUserId, Trainer::getUsername);
+        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName());
         tr.setUsername(username);
         log.debug("Trainer username was set to: username = {}", tr.getUsername());
 
-        Optional.ofNullable(trainerDTO.userDTO().isActive())
+        Optional.ofNullable(trainerData.userData().isActive())
                 .ifPresent(tr::setActive);
-        Optional.ofNullable(trainerDTO.trainingType())
+        Optional.ofNullable(trainerData.trainingType())
                 .ifPresent(tr::setTrainingType);
 
         log.debug("Trainee was successfully updated with: id = {} username = {} active status = {}",

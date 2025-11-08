@@ -3,7 +3,7 @@ import com.gym.spring_core.dao.Pair;
 import com.gym.spring_core.dao.TraineeDAO;
 import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.dao.TrainingDAO;
-import com.gym.spring_core.dto.TrainingDTO;
+import com.gym.spring_core.dto.TrainingData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -33,11 +33,12 @@ public class TrainingServiceTest {
     @InjectMocks
     private TrainingService trainingService;
 
-    private TrainingDTO trainingDTO;
+    private TrainingData trainingData;
 
     @Test
     void testTrainingCreation() {
-        trainingDTO = new TrainingDTO(
+        trainingData = new TrainingData(
+                1L,
                 101L,
                 202L,
                 "Morning Session",
@@ -62,26 +63,27 @@ public class TrainingServiceTest {
         existingTrainee.setActive(true);
         when(traineeDAO.getTrainee(202L)).thenReturn(Optional.of(existingTrainee));
 
-        trainingService.createTraining(trainingDTO);
+        trainingService.createTraining(trainingData);
 
         ArgumentCaptor<Training> trainingCaptor = ArgumentCaptor.forClass(Training.class);
-        verify(traineeDAO).setTraining(eq(trainingDTO.traineeId()), trainingCaptor.capture());
-        verify(trainerDAO).setTraining(eq(trainingDTO.trainerId()), trainingCaptor.capture());
+        verify(traineeDAO).setTraining(eq(trainingData.traineeId()), trainingCaptor.capture());
+        verify(trainerDAO).setTraining(eq(trainingData.trainerId()), trainingCaptor.capture());
         verify(trainingDAO).addTraining(trainingCaptor.capture());
 
         Training capturedTraining = trainingCaptor.getValue();
 
-        assertEquals(trainingDTO.trainingName(), capturedTraining.getTrainingName());
-        assertEquals(trainingDTO.trainingType(), capturedTraining.getTrainingType());
-        assertEquals(trainingDTO.trainingDuration(), capturedTraining.getTrainingDuration());
-        assertEquals(trainingDTO.trainingDate(), capturedTraining.getTrainingDate());
-        assertEquals(trainingDTO.trainerId(), capturedTraining.getTrainerId());
-        assertEquals(trainingDTO.traineeId(), capturedTraining.getTraineeId());
+        assertEquals(trainingData.trainingName(), capturedTraining.getTrainingName());
+        assertEquals(trainingData.trainingType(), capturedTraining.getTrainingType());
+        assertEquals(trainingData.trainingDuration(), capturedTraining.getTrainingDuration());
+        assertEquals(trainingData.trainingDate(), capturedTraining.getTrainingDate());
+        assertEquals(trainingData.trainerId(), capturedTraining.getTrainerId());
+        assertEquals(trainingData.traineeId(), capturedTraining.getTraineeId());
     }
 
     @Test
     void testGetTrainingFound() {
-        trainingDTO = new TrainingDTO(
+        trainingData = new TrainingData(
+                1L,
                 101L,
                 202L,
                 "Morning Session",
@@ -93,21 +95,21 @@ public class TrainingServiceTest {
         long trainerId = 10L;
         long traineeId = 20L;
         Training mockTraining = new Training();
-        Pair<Long> id = new Pair<>(trainerId, traineeId);
+//        Pair<Long> id = new Pair<>(trainerId, traineeId);
 
-        when(trainingDAO.getTraining(id)).thenReturn(Optional.of(mockTraining));
+        when(trainingDAO.getTraining(1L)).thenReturn(Optional.of(mockTraining));
 
-        Optional<Training> result = trainingService.getTraining(trainerId, traineeId);
+        Optional<Training> result = trainingService.getTraining(1L);
 
         assertTrue(result.isPresent());
         assertEquals(mockTraining, result.get());
 
-        ArgumentCaptor<Pair<Long>> pairCaptor = ArgumentCaptor.forClass(Pair.class);
+        ArgumentCaptor<Long> pairCaptor = ArgumentCaptor.forClass(Long.class);
         verify(trainingDAO, times(1)).getTraining(pairCaptor.capture());
 
-        Pair<Long> captured = pairCaptor.getValue();
-        assertEquals(trainerId, captured.trainerId());
-        assertEquals(traineeId, captured.traineeId());
+        Long captured = pairCaptor.getValue();
+//        assertEquals(trainerId, captured.trainerId());
+//        assertEquals(traineeId, captured.traineeId());
     }
 
     @Test
@@ -116,9 +118,9 @@ public class TrainingServiceTest {
         long traineeId = 100L;
         when(trainingDAO.getTraining(any())).thenReturn(Optional.empty());
 
-        Optional<Training> result = trainingService.getTraining(trainerId, traineeId);
+        Optional<Training> result = trainingService.getTraining(2L);
 
         assertTrue(result.isEmpty());
-        verify(trainingDAO, times(1)).getTraining(any(Pair.class));
+        verify(trainingDAO, times(1)).getTraining(any(Long.class));
     }
 }

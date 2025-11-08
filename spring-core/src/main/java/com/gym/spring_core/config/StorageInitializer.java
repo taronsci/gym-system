@@ -1,6 +1,6 @@
 package com.gym.spring_core.config;
 
-import com.gym.spring_core.dao.Pair;
+
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -35,7 +35,7 @@ public class StorageInitializer {
     private Map<Long, Trainee> traineeStorage;
 
     @Autowired
-    private Map<Pair<Long>, Training> trainingStorage;
+    private Map<Long, Training> trainingStorage;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -44,16 +44,16 @@ public class StorageInitializer {
     private NumberGenerator numberGenerator;
 
     @Autowired
-    public StorageInitializer(@Value("${data.file.path}") String path){
+    public StorageInitializer(@Value("${data.file.path}") String path) {
         dataFilePath = path;
     }
 
     @PostConstruct
     public void init() {
         log.info("Reading from file {}", dataFilePath);
-        try(InputStream is = Optional.ofNullable(
-                getClass().getClassLoader().getResourceAsStream(dataFilePath))
-                .orElseThrow(() -> new FileNotFoundException("Resource not found: "+ dataFilePath))){
+        try (InputStream is = Optional.ofNullable(
+                        getClass().getClassLoader().getResourceAsStream(dataFilePath))
+                .orElseThrow(() -> new FileNotFoundException("Resource not found: " + dataFilePath))) {
 
             JsonNode root = objectMapper.readTree(is);
 
@@ -70,7 +70,8 @@ public class StorageInitializer {
             log.debug("Reading Trainees from {}", dataFilePath);
             List<Trainee> traineeList = objectMapper.convertValue(
                     root.get("trainees"),
-                    new TypeReference<>() {});
+                    new TypeReference<>() {
+                    });
             traineeList.forEach(t -> {
                 traineeStorage.put(t.getUserId(), t);
                 numberGenerator.generateId();
@@ -79,10 +80,11 @@ public class StorageInitializer {
             log.debug("Reading Trainings from {}", dataFilePath);
             List<Training> trainingList = objectMapper.convertValue(
                     root.get("trainings"),
-                    new TypeReference<>() {});
+                    new TypeReference<>() {
+                    });
             for (Training trn : trainingList) {
-                Pair<Long> key = new Pair<>(trn.getTrainerId(), trn.getTraineeId());
-                trainingStorage.put(key, trn);
+                trainingStorage.put(trn.getTrainingId(), trn);
+                numberGenerator.generateTrainingId();
 
                 Trainer trainer = trainerStorage.values().stream()
                         .filter(t -> t.getUserId() == trn.getTrainerId())
@@ -97,7 +99,7 @@ public class StorageInitializer {
                     trainee.setCurrentTraining(trn);
             }
 
-        }catch(IOException e){
+        } catch (IOException e) {
             throw new RuntimeException("Failed to initialize storage", e);
         }
     }

@@ -1,17 +1,25 @@
 package com.gym.spring_core.service;
 
+import com.gym.spring_core.dao.TraineeDAO;
+import com.gym.spring_core.dao.TrainerDAO;
+import com.gym.spring_core.model.Trainee;
+import com.gym.spring_core.model.Trainer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.Collection;
-import java.util.function.Function;
-import java.util.function.Supplier;
 
 @Slf4j
 @Component
 public class UsernameGenerator {
 
-    public <T> String calculateUsername(Long userId, String firstName, String lastName, Supplier<Collection<T>> allUsers, Function<T, Long> getUserId, Function<T, String> getUsername) {
+    private TraineeDAO traineeDAO;
+    private TrainerDAO trainerDAO;
+
+    public UsernameGenerator(TraineeDAO traineeDAO, TrainerDAO trainerDAO){
+        this.traineeDAO = traineeDAO;
+        this.trainerDAO = trainerDAO;
+    }
+
+    public <T> String calculateUsername(Long userId, String firstName, String lastName) {
         log.debug("Calculating username of trainee with id = {} first name = {} last name = {}", userId, firstName, lastName);
 
         if(firstName == null) {
@@ -27,10 +35,19 @@ public class UsernameGenerator {
         boolean exists = false;
         while (!exists) {
 
-            for (T existing : allUsers.get()) {
-                if(!getUserId.apply(existing).equals(userId) && getUsername.apply(existing).equals(username)){
+            for (Trainee existing : traineeDAO.getAllTrainees().values()) {
+                if(existing.getUserId() != userId && existing.getUsername().equals(username)){
                     exists = true;
                     break;
+                }
+            }
+
+            if(!exists) {
+                for (Trainer existing : trainerDAO.getAllTrainers().values()) {
+                    if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
+                        exists = true;
+                        break;
+                    }
                 }
             }
 
