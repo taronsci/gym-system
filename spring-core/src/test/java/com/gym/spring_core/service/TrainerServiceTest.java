@@ -1,19 +1,20 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.dto.TrainerData;
+import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import com.gym.spring_core.dto.UserData;
+import com.gym.spring_core.data.UserData;
 import com.gym.spring_core.model.Specialization;
 import org.junit.jupiter.api.Test;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.when;
@@ -50,14 +51,14 @@ public class TrainerServiceTest {
         )).thenReturn("David.Miller");
 
         TrainerData dto = new TrainerData(
-            new UserData(
-                null,
-                "David",
-                "Miller",
-                true
-            ),
-            Specialization.NUTRITION,
-            TrainingType.CARDIO
+                new UserData(
+                        null,
+                        "David",
+                        "Miller",
+                        true
+                ),
+                Specialization.NUTRITION,
+                TrainingType.CARDIO
         );
 
         Long id = trainerService.createTrainer(dto);
@@ -85,19 +86,19 @@ public class TrainerServiceTest {
         when(trainerDAO.getTrainer(1L)).thenReturn(Optional.of(existing));
 
         TrainerData dto = new TrainerData(
-            new UserData(
-                null,
-                "Dave",
-                "Miller",
-                false
-            ),
-            Specialization.STRENGTH_AND_CONDITIONING,
-            TrainingType.STRENGTH
+                new UserData(
+                        null,
+                        "Dave",
+                        "Miller",
+                        false
+                ),
+                Specialization.STRENGTH_AND_CONDITIONING,
+                TrainingType.STRENGTH
         );
 
-        boolean updated = trainerService.updateTrainer(1L, dto);
+        Trainer updated = trainerService.updateTrainer(1L, dto);
 
-        assertTrue(updated);
+        assertEquals("Dave", updated.getFirstName());
         assertEquals("Dave", existing.getFirstName());
         assertEquals("Miller", existing.getLastName());
         assertEquals("Dave.Miller", existing.getUsername());

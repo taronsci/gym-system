@@ -1,13 +1,14 @@
 package com.gym.spring_core.service;
-import com.gym.spring_core.dao.Pair;
+
 import com.gym.spring_core.dao.TraineeDAO;
 import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.dao.TrainingDAO;
-import com.gym.spring_core.dto.TrainingData;
+import com.gym.spring_core.data.TrainingData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
 import com.gym.spring_core.model.TrainingType;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -25,15 +26,25 @@ public class TrainingServiceTest {
 
     @Mock
     private TrainingDAO trainingDAO;
+
     @Mock
     private TrainerDAO trainerDAO;
+
     @Mock
     private TraineeDAO traineeDAO;
+
+    @Mock
+    private NumberGenerator numberGenerator;
 
     @InjectMocks
     private TrainingService trainingService;
 
     private TrainingData trainingData;
+
+    @BeforeEach
+    void setUp() {
+        trainingService.setNumberGenerator(numberGenerator);
+    }
 
     @Test
     void testTrainingCreation() {
@@ -92,10 +103,7 @@ public class TrainingServiceTest {
                 Duration.ofMinutes(60)
         );
 
-        long trainerId = 10L;
-        long traineeId = 20L;
         Training mockTraining = new Training();
-//        Pair<Long> id = new Pair<>(trainerId, traineeId);
 
         when(trainingDAO.getTraining(1L)).thenReturn(Optional.of(mockTraining));
 
@@ -103,13 +111,6 @@ public class TrainingServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals(mockTraining, result.get());
-
-        ArgumentCaptor<Long> pairCaptor = ArgumentCaptor.forClass(Long.class);
-        verify(trainingDAO, times(1)).getTraining(pairCaptor.capture());
-
-        Long captured = pairCaptor.getValue();
-//        assertEquals(trainerId, captured.trainerId());
-//        assertEquals(traineeId, captured.traineeId());
     }
 
     @Test

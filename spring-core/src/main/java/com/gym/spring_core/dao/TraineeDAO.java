@@ -21,27 +21,27 @@ public class TraineeDAO {
         this.traineeStorage = storage;
     }
 
-    public void addTrainee(Trainee user){
-        log.debug("Adding trainee with id: {}",user.getUserId());
+    public void addTrainee(Trainee user) {
+        log.debug("Adding trainee with id: {}", user.getUserId());
         traineeStorage.put(user.getUserId(), user);
     }
 
-    public Trainee removeTrainee(Long userId){
-        log.debug("Removing trainee with id: {}",userId);
+    public Trainee removeTrainee(Long userId) {
+        log.debug("Removing trainee with id: {}", userId);
         return traineeStorage.remove(userId);
     }
 
-    public void updateTrainee(Long userId, Trainee user){
-        log.debug("Updating trainee with id: {}",userId);
+    public void updateTrainee(Long userId, Trainee user) {
+        log.debug("Updating trainee with id: {}", userId);
     }
 
-    public void setTraining(Long userId, Training training){
-        log.debug("Setting Training with name {} to trainee with id: {}",training.getTrainingName(), userId);
+    public void setTraining(Long userId, Training training) {
+        log.debug("Setting Training with name {} to trainee with id: {}", training.getTrainingName(), userId);
         traineeStorage.get(userId).setCurrentTraining(training);
     }
 
-    public Optional<Trainee> getTrainee(Long userId){
-        log.debug("Getting trainee with id: {}",userId);
+    public Optional<Trainee> getTrainee(Long userId) {
+        log.debug("Getting trainee with id: {}", userId);
         return Optional.ofNullable(traineeStorage.get(userId));
     }
 

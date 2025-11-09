@@ -19,17 +19,17 @@ import java.util.Map;
 public class ApplicationConfig {
 
     @Bean
-    public Map<Long, Trainer> trainerStorage(){
+    public Map<Long, Trainer> trainerStorage() {
         return new HashMap<>();
     }
 
     @Bean
-    public Map<Long, Trainee> traineeStorage(){
+    public Map<Long, Trainee> traineeStorage() {
         return new HashMap<>();
     }
 
     @Bean
-    public Map<Long, Training> trainingStorage(){
+    public Map<Long, Training> trainingStorage() {
         return new HashMap<>();
     }
 

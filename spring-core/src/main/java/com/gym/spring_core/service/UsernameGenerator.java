@@ -14,7 +14,7 @@ public class UsernameGenerator {
     private TraineeDAO traineeDAO;
     private TrainerDAO trainerDAO;
 
-    public UsernameGenerator(TraineeDAO traineeDAO, TrainerDAO trainerDAO){
+    public UsernameGenerator(TraineeDAO traineeDAO, TrainerDAO trainerDAO) {
         this.traineeDAO = traineeDAO;
         this.trainerDAO = trainerDAO;
     }
@@ -22,9 +22,10 @@ public class UsernameGenerator {
     public <T> String calculateUsername(Long userId, String firstName, String lastName) {
         log.debug("Calculating username of trainee with id = {} first name = {} last name = {}", userId, firstName, lastName);
 
-        if(firstName == null) {
+        if (firstName == null) {
             throw new IllegalArgumentException("First name shouldn't be null for username calculation");
-        }if(lastName == null) {
+        }
+        if (lastName == null) {
             throw new IllegalArgumentException("Last name shouldn't be null for username calculation");
         }
 
@@ -36,13 +37,13 @@ public class UsernameGenerator {
         while (!exists) {
 
             for (Trainee existing : traineeDAO.getAllTrainees().values()) {
-                if(existing.getUserId() != userId && existing.getUsername().equals(username)){
+                if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
                     exists = true;
                     break;
                 }
             }
 
-            if(!exists) {
+            if (!exists) {
                 for (Trainer existing : trainerDAO.getAllTrainers().values()) {
                     if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
                         exists = true;
@@ -59,7 +60,7 @@ public class UsernameGenerator {
             i++;
         }
 
-        log.debug("Calculated username of trainee with id = {} first name = {} last name = {} is {}", userId,firstName, lastName, username);
+        log.debug("Calculated username of trainee with id = {} first name = {} last name = {} is {}", userId, firstName, lastName, username);
 
         return username;
     }

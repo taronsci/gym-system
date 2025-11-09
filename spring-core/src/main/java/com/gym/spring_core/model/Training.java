@@ -19,7 +19,7 @@ public class Training {
     LocalDateTime trainingDate;
     Duration trainingDuration;
 
-    public String toString(){
+    public String toString() {
         return trainingName + ". Trainer id - " + trainerId + ", Trainee id - " + traineeId;
     }
 }

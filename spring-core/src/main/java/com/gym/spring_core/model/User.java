@@ -14,7 +14,7 @@ public class User {
     @JsonProperty("isActive")
     boolean isActive;
 
-    public String toString(){
+    public String toString() {
         return "User " + username;
     }
 }

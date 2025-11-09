@@ -1,7 +1,7 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dto.TraineeData;
+import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.User;
 import lombok.extern.slf4j.Slf4j;
@@ -61,16 +61,12 @@ public class TraineeService {
         return newTrainee.getUserId();
     }
 
-    public boolean updateTrainee(Long userId, TraineeData traineeData) {
+    public Trainee updateTrainee(Long userId, TraineeData traineeData) {
         log.info("Updating trainee with id: {}", userId);
 
-        Optional<Trainee> profile = getTrainee(userId);
-        if (profile.isEmpty()) {
-            log.info("Trainee with id = {} was not found in storage.", userId);
-            return false;
-        }
+        Trainee tr = getTrainee(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Trainee with id" + userId + " not found"));
 
-        Trainee tr = profile.get();
         log.debug("Trainee was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
         Optional.ofNullable(traineeData.address())
@@ -97,7 +93,7 @@ public class TraineeService {
         traineeDAO.updateTrainee(tr.getUserId(), tr);
         log.debug("Trainee successfully updated in storage with id {} and username {}", tr.getUserId(), tr.getUsername());
 
-        return true;
+        return tr;
     }
 
     public Optional<String> deleteTrainee(Long userId) {

@@ -12,7 +12,7 @@ public class Trainer extends User {
     Training currentTraining;
     TrainingType trainingType;
 
-    public String toString(){
+    public String toString() {
         return super.toString() + " with id " + userId + ". Specialization: " + specialization;
     }
 }

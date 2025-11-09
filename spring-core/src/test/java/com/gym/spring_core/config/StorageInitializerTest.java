@@ -1,6 +1,5 @@
 package com.gym.spring_core.config;
 
-import com.gym.spring_core.dao.Pair;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -33,25 +32,31 @@ public class StorageInitializerTest {
 
     @Test
     public void testSpecificTrainerExists() {
-        assertTrue(trainerStorage.containsKey(101L), "Trainer David.Miller should exist");
+        assertTrue(trainerStorage.containsKey(1L), "Trainer David.Miller should exist");
 
-        Trainer trainer = trainerStorage.get(101L);
+        Trainer trainer = trainerStorage.get(1L);
         assertEquals("David.Miller", trainer.getUsername());
     }
 
     @Test
     public void testSpecificTraineeExists() {
-        assertTrue(traineeStorage.containsKey(2L), "Trainee Bob.Johnson should exist");
+        assertTrue(traineeStorage.containsKey(5L), "Trainee Bob.Johnson should exist");
 
-        Trainee trainee = traineeStorage.get(2L);
+        Trainee trainee = traineeStorage.get(5L);
         assertEquals("Bob.Johnson", trainee.getUsername());
     }
 
-//    @Test
-//    public void testTrainingKeyMapping() {
-////        Pair<Long> key = new Pair<>(103L, 3L);
-//        assertTrue(trainingStorage.containsKey(key), "Training for trainee 3 and trainer 103 should exist");
-//        Training training = trainingStorage.get(key);
-//        assertEquals("General Fitness", training.getTrainingName());
-//    }
+    @Test
+    public void testTrainingKeyMapping() {
+        assertTrue(trainingStorage.containsKey(1L), "Training for trainee 4 and trainer 1 should exist");
+        Training training = trainingStorage.get(1L);
+
+        assertEquals(4L, training.getTraineeId());
+        assertEquals(1L, training.getTrainerId());
+
+        assertEquals("Weightlifting Basics", training.getTrainingName());
+
+        assertEquals(1L, traineeStorage.get(4L).getCurrentTraining().getTrainingId());
+        assertEquals(1L, trainerStorage.get(1L).getCurrentTraining().getTrainingId());
+    }
 }

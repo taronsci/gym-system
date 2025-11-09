@@ -1,8 +1,8 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dto.TraineeData;
-import com.gym.spring_core.dto.UserData;
+import com.gym.spring_core.data.TraineeData;
+import com.gym.spring_core.data.UserData;
 import com.gym.spring_core.model.Trainee;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -50,14 +50,14 @@ class TraineeServiceTest {
         )).thenReturn("John.Doe");
 
         TraineeData dto = new TraineeData(
-            new UserData(
-                null,
-                "John",
-                "Doe",
-                true
-            ),
-            LocalDate.of(1990, 1, 1),
-            "123 Street"
+                new UserData(
+                        null,
+                        "John",
+                        "Doe",
+                        true
+                ),
+                LocalDate.of(1990, 1, 1),
+                "123 Street"
         );
 
         Long id = traineeService.createTrainee(dto);
@@ -95,17 +95,17 @@ class TraineeServiceTest {
         when(traineeDAO.getTrainee(id)).thenReturn(Optional.of(existing));
 
         TraineeData dto = new TraineeData(
-            new UserData(
-                null,
-                "Johnny",
-                null,
-                false
-            ),
-            LocalDate.of(1990, 1, 1),
-            "456 Ave"
+                new UserData(
+                        null,
+                        "Johnny",
+                        null,
+                        false
+                ),
+                LocalDate.of(1990, 1, 1),
+                "456 Ave"
         );
 
-        assertTrue(traineeService.updateTrainee(id, dto));
+        existing = traineeService.updateTrainee(id, dto);
 
         assertEquals(1L, existing.getUserId());
         assertEquals("Johnny", existing.getFirstName());

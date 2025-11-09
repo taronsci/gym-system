@@ -3,7 +3,7 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.dao.TraineeDAO;
 import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.dao.TrainingDAO;
-import com.gym.spring_core.dto.TrainingData;
+import com.gym.spring_core.data.TrainingData;
 import com.gym.spring_core.model.Training;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

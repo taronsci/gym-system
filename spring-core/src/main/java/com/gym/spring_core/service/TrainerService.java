@@ -1,7 +1,7 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.dto.TrainerData;
+import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.model.Trainer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +18,7 @@ public class TrainerService {
     private UsernameGenerator usernameGenerator;
 
     @Autowired
-    public TrainerService(TrainerDAO trainerDAO){
+    public TrainerService(TrainerDAO trainerDAO) {
         this.trainerDAO = trainerDAO;
     }
 
@@ -32,7 +32,7 @@ public class TrainerService {
         this.usernameGenerator = usernameGenerator;
     }
 
-    public Long createTrainer(TrainerData trainerData){
+    public Long createTrainer(TrainerData trainerData) {
         String firstName = trainerData.userData().firstName();
         String lastName = trainerData.userData().lastName();
         log.info("Creating trainer: {} {}", firstName, lastName);
@@ -59,16 +59,12 @@ public class TrainerService {
         return newTrainer.getUserId();
     }
 
-    public boolean updateTrainer(Long userId, TrainerData trainerData) {
+    public Trainer updateTrainer(Long userId, TrainerData trainerData) {
         log.info("Updating trainer with id: {}", userId);
 
-        Optional<Trainer> profile = getTrainer(userId);
-        if(profile.isEmpty()) {
-            log.info("Trainer with id = {} was not found in storage.", userId);
-            return false;
-        }
+        Trainer tr = getTrainer(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Trainer with id " + userId + " not found"));
 
-        Trainer tr = profile.get();
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
         Optional.ofNullable(trainerData.specialization())
@@ -94,7 +90,7 @@ public class TrainerService {
         trainerDAO.updateTrainer(userId, tr);
         log.debug("Trainee successfully updated in storage with id {} and username {}", tr.getUserId(), tr.getUsername());
 
-        return true;
+        return tr;
     }
 
     public Optional<Trainer> getTrainer(Long userId) {

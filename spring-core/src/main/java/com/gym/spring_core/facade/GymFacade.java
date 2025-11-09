@@ -1,8 +1,8 @@
 package com.gym.spring_core.facade;
 
-import com.gym.spring_core.dto.TraineeData;
-import com.gym.spring_core.dto.TrainerData;
-import com.gym.spring_core.dto.TrainingData;
+import com.gym.spring_core.data.TraineeData;
+import com.gym.spring_core.data.TrainerData;
+import com.gym.spring_core.data.TrainingData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -32,7 +32,7 @@ public class GymFacade {
         return traineeService.createTrainee(traineeData);
     }
 
-    public boolean updateTrainee(Long userId, TraineeData traineeData) {
+    public Trainee updateTrainee(Long userId, TraineeData traineeData) {
         return traineeService.updateTrainee(userId, traineeData);
     }
 
@@ -49,7 +49,7 @@ public class GymFacade {
         return trainerService.createTrainer(trainerData);
     }
 
-    public boolean updateTrainer(Long userId, TrainerData trainerData) {
+    public Trainer updateTrainer(Long userId, TrainerData trainerData) {
         return trainerService.updateTrainer(userId, trainerData);
     }
 

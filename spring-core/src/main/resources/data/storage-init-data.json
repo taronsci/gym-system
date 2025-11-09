@@ -1,7 +1,7 @@
 {
   "trainees": [
     {
-      "userId": 1,
+      "userId": null,
       "firstName": "Alice",
       "lastName": "Smith",
       "username": "Alice.Smith",
@@ -12,7 +12,7 @@
       "currentTraining": null
     },
     {
-      "userId": 2,
+      "userId": null,
       "firstName": "Bob",
       "lastName": "Johnson",
       "username": "Bob.Johnson",
@@ -23,7 +23,7 @@
       "currentTraining": null
     },
     {
-      "userId": 3,
+      "userId": null,
       "firstName": "Carol",
       "lastName": "Davis",
       "username": "Carol.Davis",
@@ -36,7 +36,7 @@
   ],
   "trainers": [
     {
-      "userId": 101,
+      "userId": null,
       "firstName": "David",
       "lastName": "Miller",
       "username": "David.Miller",
@@ -47,7 +47,7 @@
       "trainingType": "STRENGTH"
     },
     {
-      "userId": 102,
+      "userId": null,
       "firstName": "Eva",
       "lastName": "Wilson",
       "username": "Eva.Wilson",
@@ -58,7 +58,7 @@
       "trainingType": "CARDIO"
     },
     {
-      "userId": 103,
+      "userId": null,
       "firstName": "Frank",
       "lastName": "Taylor",
       "username": "Frank.Taylor",
@@ -71,27 +71,27 @@
   ],
   "trainings": [
     {
-      "trainingId": 1,
-      "traineeId": 1,
-      "trainerId": 101,
+      "trainingId": null,
+      "traineeId": 4,
+      "trainerId": 1,
       "trainingName": "Weightlifting Basics",
       "trainingType": "STRENGTH",
       "trainingDate": "2025-11-30T10:00:00",
       "trainingDuration": "PT1H30M"
     },
     {
-      "trainingId": 2,
-      "traineeId": 2,
-      "trainerId": 102,
+      "trainingId": null,
+      "traineeId": 5,
+      "trainerId": 2,
       "trainingName": "Nutrition Plan",
       "trainingType": "CARDIO",
       "trainingDate": "2025-11-30T12:00:00",
       "trainingDuration": "PT1H"
     },
     {
-      "trainingId": 3,
-      "traineeId": 3,
-      "trainerId": 103,
+      "trainingId": null,
+      "traineeId": 6,
+      "trainerId": 3,
       "trainingName": "General Fitness",
       "trainingType": "ENDURANCE",
       "trainingDate": "2025-11-30T14:00:00",

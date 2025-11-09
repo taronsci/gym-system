@@ -22,22 +22,22 @@ public class TrainerDAO {
         this.trainerStorage = storage;
     }
 
-    public void addTrainer(Trainer user){
+    public void addTrainer(Trainer user) {
         log.debug("Adding trainer with id: {}", user.getUserId());
         trainerStorage.put(user.getUserId(), user);
     }
 
-    public void updateTrainer(Long userId, Trainer user){
+    public void updateTrainer(Long userId, Trainer user) {
         log.debug("Updating trainer with id: {}", userId);
     }
 
-    public void setTraining(Long userId, Training training){
-        log.debug("Setting Training with name {} to trainer with id: {}",training.getTrainingName(), userId);
+    public void setTraining(Long userId, Training training) {
+        log.debug("Setting Training with name {} to trainer with id: {}", training.getTrainingName(), userId);
         trainerStorage.get(userId).setCurrentTraining(training);
     }
 
-    public Optional<Trainer> getTrainer(Long userId){
-        log.debug("Getting trainer with id: {}",userId);
+    public Optional<Trainer> getTrainer(Long userId) {
+        log.debug("Getting trainer with id: {}", userId);
         return Optional.ofNullable(trainerStorage.get(userId));
     }
 

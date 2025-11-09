@@ -1,6 +1,7 @@
 package com.gym.spring_core.config;
 
 
+import com.gym.spring_core.data.UserDataWrapper;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -10,15 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -43,7 +39,6 @@ public class StorageInitializer {
     @Autowired
     private NumberGenerator numberGenerator;
 
-    @Autowired
     public StorageInitializer(@Value("${data.file.path}") String path) {
         dataFilePath = path;
     }
@@ -51,52 +46,41 @@ public class StorageInitializer {
     @PostConstruct
     public void init() {
         log.info("Reading from file {}", dataFilePath);
-        try (InputStream is = Optional.ofNullable(
-                        getClass().getClassLoader().getResourceAsStream(dataFilePath))
-                .orElseThrow(() -> new FileNotFoundException("Resource not found: " + dataFilePath))) {
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream(dataFilePath)){
 
-            JsonNode root = objectMapper.readTree(is);
+            Optional.ofNullable(is)
+                    .orElseThrow(() -> new FileNotFoundException("Resource not found: " + dataFilePath));
+
+            UserDataWrapper data = objectMapper.readValue(is, UserDataWrapper.class);
 
             log.debug("Reading Trainers from {}", dataFilePath);
-            List<Trainer> trainerList = objectMapper.convertValue(
-                    root.get("trainers"),
-                    new TypeReference<>() {
-                    });
-            trainerList.forEach(t -> {
-                trainerStorage.put(t.getUserId(), t);
-                numberGenerator.generateId();
+            data.getTrainers().forEach(t ->{
+                long id = numberGenerator.generateId();
+                t.setUserId(id);
+                trainerStorage.put(id, t);
             });
 
             log.debug("Reading Trainees from {}", dataFilePath);
-            List<Trainee> traineeList = objectMapper.convertValue(
-                    root.get("trainees"),
-                    new TypeReference<>() {
-                    });
-            traineeList.forEach(t -> {
-                traineeStorage.put(t.getUserId(), t);
-                numberGenerator.generateId();
+            data.getTrainees().forEach(t ->{
+                long id = numberGenerator.generateId();
+                t.setUserId(id);
+                traineeStorage.put(id, t);
             });
 
             log.debug("Reading Trainings from {}", dataFilePath);
-            List<Training> trainingList = objectMapper.convertValue(
-                    root.get("trainings"),
-                    new TypeReference<>() {
-                    });
-            for (Training trn : trainingList) {
-                trainingStorage.put(trn.getTrainingId(), trn);
-                numberGenerator.generateTrainingId();
+            for (Training trn : data.getTrainings()) {
+                long id = numberGenerator.generateTrainingId();
+                trn.setTrainingId(id);
 
-                Trainer trainer = trainerStorage.values().stream()
-                        .filter(t -> t.getUserId() == trn.getTrainerId())
-                        .findFirst().orElse(null);
-                Trainee trainee = traineeStorage.values().stream()
-                        .filter(t -> t.getUserId() == trn.getTraineeId())
-                        .findFirst().orElse(null);
+                Trainer trainer = Optional.ofNullable(trainerStorage.get(trn.getTrainerId()))
+                        .orElseThrow(()-> new IllegalStateException("Trainer with id "+ trn.getTrainerId() + " was not found in storage"));
 
-                if (trainer != null)
-                    trainer.setCurrentTraining(trn);
-                if (trainee != null)
-                    trainee.setCurrentTraining(trn);
+                Trainee trainee = Optional.ofNullable(traineeStorage.get(trn.getTraineeId()))
+                        .orElseThrow(()-> new IllegalStateException("Trainee with id "+ trn.getTraineeId() + " was not found in storage"));
+
+                trainer.setCurrentTraining(trn);
+                trainee.setCurrentTraining(trn);
+                trainingStorage.put(id, trn);
             }
 
         } catch (IOException e) {

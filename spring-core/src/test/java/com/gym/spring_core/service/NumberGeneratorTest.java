@@ -2,6 +2,7 @@ package com.gym.spring_core.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class NumberGeneratorTest {
@@ -30,7 +31,7 @@ public class NumberGeneratorTest {
 
         String allowed = numberGenerator.getCharacters();
 
-        assertTrue(password.chars().allMatch(c -> allowed.indexOf(c) >= 0),"Invalid character in password");
+        assertTrue(password.chars().allMatch(c -> allowed.indexOf(c) >= 0), "Invalid character in password");
     }
 
     @Test
