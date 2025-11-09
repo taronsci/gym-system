@@ -58,7 +58,7 @@ public class GymFacade {
     }
 
     //training
-    public Optional<Long> createTraining(TrainingData trainingData) {
+    public Long createTraining(TrainingData trainingData) {
         return trainingService.createTraining(trainingData);
     }
 

@@ -51,10 +51,9 @@ public class TrainerService {
 
         String username = usernameGenerator.calculateUsername(id, firstName, lastName);
         newTrainer.setUsername(username);
-        log.info("Created trainer with username: {} ", username);
 
+        log.info("Creating Trainer with id {} and username {}", id, username);
         trainerDAO.addTrainer(newTrainer);
-        log.debug("Trainee added to storage with id {} and username {}", id, username);
 
         return newTrainer.getUserId();
     }
@@ -76,7 +75,6 @@ public class TrainerService {
 
         String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName());
         tr.setUsername(username);
-        log.debug("Trainer username was set to: username = {}", tr.getUsername());
 
         Optional.ofNullable(trainerData.userData().isActive())
                 .ifPresent(tr::setActive);
@@ -87,14 +85,15 @@ public class TrainerService {
                 tr.getUserId(),
                 tr.getUsername(),
                 tr.isActive());
+
+        log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
         trainerDAO.updateTrainer(userId, tr);
-        log.debug("Trainee successfully updated in storage with id {} and username {}", tr.getUserId(), tr.getUsername());
 
         return tr;
     }
 
     public Optional<Trainer> getTrainer(Long userId) {
-        log.info("Selecting trainer with id: {}", userId);
+        log.info("Fetching trainer with id: {}", userId);
         return trainerDAO.getTrainer(userId);
     }
 }

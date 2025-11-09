@@ -23,26 +23,28 @@ public class TrainerDAO {
     }
 
     public void addTrainer(Trainer user) {
-        log.debug("Adding trainer with id: {}", user.getUserId());
         trainerStorage.put(user.getUserId(), user);
+        log.info("Stored Trainer with id: {} username: {}", user.getUserId(), user.getUsername());
     }
 
     public void updateTrainer(Long userId, Trainer user) {
-        log.debug("Updating trainer with id: {}", userId);
+        log.info("Updated Trainer with id: {}", userId);
     }
 
     public void setTraining(Long userId, Training training) {
-        log.debug("Setting Training with name {} to trainer with id: {}", training.getTrainingName(), userId);
         trainerStorage.get(userId).setCurrentTraining(training);
+        log.info("Set Training with id {} to Trainer with id: {}", training.getTrainingId(), userId);
     }
 
     public Optional<Trainer> getTrainer(Long userId) {
-        log.debug("Getting trainer with id: {}", userId);
-        return Optional.ofNullable(trainerStorage.get(userId));
+        Optional<Trainer> tr = Optional.ofNullable(trainerStorage.get(userId));
+        log.info("Fetched Trainer from storage with id: {}", userId);
+        return tr;
     }
 
     public Map<Long, Trainer> getAllTrainers() {
-        log.debug("Getting all trainers");
-        return Collections.unmodifiableMap(trainerStorage);
+        Map<Long, Trainer> mp = Collections.unmodifiableMap(trainerStorage);
+        log.info("Fetched all Trainers from storage");
+        return mp;
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -45,44 +46,44 @@ public class StorageInitializer {
 
     @PostConstruct
     public void init() {
-        log.info("Reading from file {}", dataFilePath);
-        try (InputStream is = getClass().getClassLoader().getResourceAsStream(dataFilePath)){
+        log.info("Trying to read from file {}", dataFilePath);
+        try (InputStream is = getClass().getClassLoader().getResourceAsStream(dataFilePath)) {
 
             Optional.ofNullable(is)
                     .orElseThrow(() -> new FileNotFoundException("Resource not found: " + dataFilePath));
 
             UserDataWrapper data = objectMapper.readValue(is, UserDataWrapper.class);
 
-            log.debug("Reading Trainers from {}", dataFilePath);
-            data.getTrainers().forEach(t ->{
+            log.info("Reading Trainers from {}", dataFilePath);
+            data.getTrainers().forEach(t -> {
                 long id = numberGenerator.generateId();
                 t.setUserId(id);
                 trainerStorage.put(id, t);
             });
 
-            log.debug("Reading Trainees from {}", dataFilePath);
-            data.getTrainees().forEach(t ->{
+            log.info("Reading Trainees from {}", dataFilePath);
+            data.getTrainees().forEach(t -> {
                 long id = numberGenerator.generateId();
                 t.setUserId(id);
                 traineeStorage.put(id, t);
             });
 
-            log.debug("Reading Trainings from {}", dataFilePath);
+            log.info("Reading Trainings from {}", dataFilePath);
             for (Training trn : data.getTrainings()) {
                 long id = numberGenerator.generateTrainingId();
                 trn.setTrainingId(id);
 
                 Trainer trainer = Optional.ofNullable(trainerStorage.get(trn.getTrainerId()))
-                        .orElseThrow(()-> new IllegalStateException("Trainer with id "+ trn.getTrainerId() + " was not found in storage"));
+                        .orElseThrow(() -> new IllegalStateException("Trainer with id " + trn.getTrainerId() + " was not found in storage"));
 
                 Trainee trainee = Optional.ofNullable(traineeStorage.get(trn.getTraineeId()))
-                        .orElseThrow(()-> new IllegalStateException("Trainee with id "+ trn.getTraineeId() + " was not found in storage"));
+                        .orElseThrow(() -> new IllegalStateException("Trainee with id " + trn.getTraineeId() + " was not found in storage"));
 
                 trainer.setCurrentTraining(trn);
                 trainee.setCurrentTraining(trn);
                 trainingStorage.put(id, trn);
             }
-
+            log.info("Successfully read data from {}", dataFilePath);
         } catch (IOException e) {
             throw new RuntimeException("Failed to initialize storage", e);
         }

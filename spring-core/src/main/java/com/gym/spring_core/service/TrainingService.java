@@ -31,20 +31,18 @@ public class TrainingService {
         this.numberGenerator = numberGenerator;
     }
 
-    public Optional<Long> createTraining(TrainingData trainingData) {
+    public Long createTraining(TrainingData trainingData) {
         log.info("Creating training with name = {} ", trainingData.trainingName());
 
         Long trainerId = trainingData.trainerId();
         Long traineeId = trainingData.traineeId();
 
-        if (trainerDAO.getTrainer(trainerId).isEmpty()) {
-            log.info("There is no Trainer with id = {} ", trainerId);
-            return Optional.empty();
-        }
-        if (traineeDAO.getTrainee(traineeId).isEmpty()) {
-            log.info("There is no Trainee with id = {} ", traineeId);
-            return Optional.empty();
-        }
+
+        trainerDAO.getTrainer(trainerId)
+                .orElseThrow(() -> new IllegalArgumentException("Trainer with id" + trainerId + " not found"));
+
+        traineeDAO.getTrainee(traineeId)
+                .orElseThrow(() -> new IllegalArgumentException("Trainee with id" + traineeId + " not found"));
 
         Training newTraining = new Training();
 
@@ -63,16 +61,15 @@ public class TrainingService {
 
         traineeDAO.setTraining(traineeId, newTraining);
         trainerDAO.setTraining(trainerId, newTraining);
-        log.info("Created training with name = {} ", trainingData.trainingName());
 
+        log.info("Adding Training with id {} with trainerId = {} and traineeId = {}", id, trainerId, traineeId);
         trainingDAO.addTraining(newTraining);
-        log.debug("Training added to storage with trainerId = {} and traineeId = {}", trainingData.trainerId(), trainingData.traineeId());
 
-        return Optional.of(id);
+        return id;
     }
 
     public Optional<Training> getTraining(long trainingId) {
-        log.info("Selecting training with trainingId = {}", trainingId);
+        log.info("Fetching training with trainingId = {}", trainingId);
         return trainingDAO.getTraining(trainingId);
     }
 }

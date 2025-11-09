@@ -53,10 +53,9 @@ public class TraineeService {
 
         String username = usernameGenerator.calculateUsername(id, firstName, lastName);
         newTrainee.setUsername(username);
-        log.info("Created trainee with username: {} ", username);
 
+        log.info("Creating Trainee with id {} and username {}", id, username);
         traineeDAO.addTrainee(newTrainee);
-        log.debug("Trainee added to storage with id {} and username {}", id, username);
 
         return newTrainee.getUserId();
     }
@@ -76,11 +75,8 @@ public class TraineeService {
         Optional.ofNullable(traineeData.userData().firstName())
                 .ifPresent(tr::setFirstName);
 
-        log.debug("Trainee was found in storage: firstname = {} lastname = {}", tr.getFirstName(), tr.getLastName());
-
         String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName());
         tr.setUsername(username);
-        log.debug("Trainee username was set to: username = {}", tr.getUsername());
 
         Optional.ofNullable(traineeData.userData().isActive())
                 .ifPresent(tr::setActive);
@@ -90,8 +86,8 @@ public class TraineeService {
                 tr.getUsername(),
                 tr.isActive());
 
+        log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
         traineeDAO.updateTrainee(tr.getUserId(), tr);
-        log.debug("Trainee successfully updated in storage with id {} and username {}", tr.getUserId(), tr.getUsername());
 
         return tr;
     }
@@ -102,18 +98,17 @@ public class TraineeService {
                 .orElseThrow(() -> new NoSuchElementException("Trainee with id " + userId + " was not found in storage."));
 
         String username = traineeDAO.removeTrainee(userId).getUsername();
-        log.debug("Trainee successfully deleted from storage with id {} and username {}", userId, username);
 
         return Optional.of(username);
     }
 
-    Optional<String> getUsername(Long userId) {
+    public Optional<String> getUsername(Long userId) {
         Optional<Trainee> profile = getTrainee(userId);
         return profile.map(User::getUsername);
     }
 
     public Optional<Trainee> getTrainee(Long userId) {
-        log.info("Selecting trainee with id: {}", userId);
+        log.info("Fetching trainee with id: {}", userId);
         return traineeDAO.getTrainee(userId);
     }
 

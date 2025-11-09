@@ -19,7 +19,7 @@ public class UsernameGenerator {
         this.trainerDAO = trainerDAO;
     }
 
-    public <T> String calculateUsername(Long userId, String firstName, String lastName) {
+    public String calculateUsername(Long userId, String firstName, String lastName) {
         log.debug("Calculating username of trainee with id = {} first name = {} last name = {}", userId, firstName, lastName);
 
         if (firstName == null) {
@@ -60,7 +60,7 @@ public class UsernameGenerator {
             i++;
         }
 
-        log.debug("Calculated username of trainee with id = {} first name = {} last name = {} is {}", userId, firstName, lastName, username);
+        log.info("Calculated username of trainee with id = {} is {}", userId, username);
 
         return username;
     }

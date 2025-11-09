@@ -22,31 +22,34 @@ public class TraineeDAO {
     }
 
     public void addTrainee(Trainee user) {
-        log.debug("Adding trainee with id: {}", user.getUserId());
         traineeStorage.put(user.getUserId(), user);
+        log.info("Stored Trainee with id: {} username: {}", user.getUserId(), user.getUsername());
     }
 
     public Trainee removeTrainee(Long userId) {
-        log.debug("Removing trainee with id: {}", userId);
-        return traineeStorage.remove(userId);
+        Trainee tr = traineeStorage.remove(userId);
+        log.info("Removed Trainee from storage with id: {} username: {}", userId, tr.getUsername());
+        return tr;
     }
 
     public void updateTrainee(Long userId, Trainee user) {
-        log.debug("Updating trainee with id: {}", userId);
+        log.info("Updated Trainee with id: {}", userId);
     }
 
     public void setTraining(Long userId, Training training) {
-        log.debug("Setting Training with name {} to trainee with id: {}", training.getTrainingName(), userId);
         traineeStorage.get(userId).setCurrentTraining(training);
+        log.info("Set Training with id {} to Trainee with id: {}", training.getTrainingId(), userId);
     }
 
     public Optional<Trainee> getTrainee(Long userId) {
-        log.debug("Getting trainee with id: {}", userId);
-        return Optional.ofNullable(traineeStorage.get(userId));
+        Optional<Trainee> tr = Optional.ofNullable(traineeStorage.get(userId));
+        log.info("Fetched Trainee from storage with id: {}", userId);
+        return tr;
     }
 
     public Map<Long, Trainee> getAllTrainees() {
-        log.debug("Getting all trainees");
-        return Collections.unmodifiableMap(traineeStorage);
+        Map<Long, Trainee> mp = Collections.unmodifiableMap(traineeStorage);
+        log.info("Fetched all Trainees from storage");
+        return mp;
     }
 }
