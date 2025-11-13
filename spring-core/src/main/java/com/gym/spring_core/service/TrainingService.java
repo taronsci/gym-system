@@ -1,29 +1,41 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.dao.TrainingDAO;
+import com.gym.spring_core.auth.AuthContext;
+import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.TrainingData;
-import com.gym.spring_core.model.Training;
+import com.gym.spring_core.model.*;
+import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
+import com.gym.spring_core.repository.TrainingRepository;
+import com.gym.spring_core.repository.TrainingTypeRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
+import java.time.LocalDate;
+import java.util.List;
 
 @Slf4j
 @Service
 public class TrainingService {
 
-    private TrainingDAO trainingDAO;
-    private TrainerDAO trainerDAO;
-    private TraineeDAO traineeDAO;
+    private TraineeRepository traineeRepository;
+    private TrainerRepository trainerRepository;
+    private TrainingTypeRepository trainingTypeRepository;
+    private TrainingRepository trainingRepository;
+
     private NumberGenerator numberGenerator;
 
-    public TrainingService(TrainingDAO trainingDAO, TrainerDAO trainerDAO, TraineeDAO traineeDAO) {
-        this.trainingDAO = trainingDAO;
-        this.trainerDAO = trainerDAO;
-        this.traineeDAO = traineeDAO;
+    public TrainingService(TrainingRepository trainingRepository,
+                           TrainingTypeRepository trainingTypeRepository,
+                           TrainerRepository trainerRepository,
+                           TraineeRepository traineeRepository) {
+        this.traineeRepository = traineeRepository;
+        this.trainerRepository = trainerRepository;
+        this.trainingRepository = trainingRepository;
+        this.trainingTypeRepository = trainingTypeRepository;
     }
 
     @Autowired
@@ -31,45 +43,66 @@ public class TrainingService {
         this.numberGenerator = numberGenerator;
     }
 
-    public Long createTraining(TrainingData trainingData) {
+    @RequiresAuth
+    @Transactional
+    public Long createTraining(TrainingData trainingData, AuthContext authContext) {
         log.info("Creating training with name = {} ", trainingData.trainingName());
 
         Long trainerId = trainingData.trainerId();
         Long traineeId = trainingData.traineeId();
 
-
-        trainerDAO.getTrainer(trainerId)
-                .orElseThrow(() -> new IllegalArgumentException("Trainer with id" + trainerId + " not found"));
-
-        traineeDAO.getTrainee(traineeId)
-                .orElseThrow(() -> new IllegalArgumentException("Trainee with id" + traineeId + " not found"));
+        Trainer trainer = trainerRepository.findById(trainerId)
+                .orElseThrow(() -> new EntityNotFoundException("There is no Trainer with id = " + trainerId));
+        Trainee trainee = traineeRepository.findById(traineeId)
+                .orElseThrow(() -> new EntityNotFoundException("There is no Trainee with id = " + traineeId));
 
         Training newTraining = new Training();
 
         long id = numberGenerator.generateId();
         newTraining.setTrainingId(id);
 
-        newTraining.setTraineeId(traineeId);
-        newTraining.setTrainerId(trainerId);
+        newTraining.setTrainee(trainee);
+        newTraining.setTrainer(trainer);
         newTraining.setTrainingName(trainingData.trainingName());
 
-        Optional.ofNullable(trainingData.trainingType())
-                .ifPresent(newTraining::setTrainingType);
+        TrainingType tp = trainingTypeRepository.findById(trainingData.trainingTypeId())
+                .orElseThrow(() -> new IllegalArgumentException("Training type with id = " + trainingData.trainingTypeId() + " doesn't exist"));
+        newTraining.setTrainingType(tp);
 
         newTraining.setTrainingDate(trainingData.trainingDate());
         newTraining.setTrainingDuration(trainingData.trainingDuration());
 
-        traineeDAO.setTraining(traineeId, newTraining);
-        trainerDAO.setTraining(trainerId, newTraining);
+        trainee.getCurrentTrainings().add(newTraining);
+        trainer.getCurrentTrainings().add(newTraining);
 
         log.info("Adding Training with id {} with trainerId = {} and traineeId = {}", id, trainerId, traineeId);
-        trainingDAO.addTraining(newTraining);
+        trainingRepository.save(newTraining);
 
         return id;
     }
 
-    public Optional<Training> getTraining(long trainingId) {
+    @Transactional(readOnly = true)
+    public Training getTraining(Long trainingId) {
         log.info("Fetching training with trainingId = {}", trainingId);
-        return trainingDAO.getTraining(trainingId);
+        return trainingRepository.findById(trainingId)
+                .orElseThrow(() -> new EntityNotFoundException("There is no Training with id = " + trainingId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Training> getTraineeTrainingsByCriteria(String username,
+                                                        LocalDate fromDate,
+                                                        LocalDate toDate,
+                                                        String traineeName,
+                                                        Specialization trainingTypeName) {
+        return trainingRepository.findTraineeTrainings(username, fromDate, toDate, traineeName, trainingTypeName);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Training> getTrainerTrainingsByCriteria(String username,
+                                                        LocalDate fromDate,
+                                                        LocalDate toDate,
+                                                        String trainerName,
+                                                        Specialization trainingTypeName) {
+        return trainingRepository.findTrainerTrainings(username, fromDate, toDate, trainerName, trainingTypeName);
     }
 }

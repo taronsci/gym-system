@@ -1,17 +1,17 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.model.Trainee;
+
 import com.gym.spring_core.model.Trainer;
+import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -23,20 +23,21 @@ public class UsernameGeneratorTest {
     private UsernameGenerator generator;
 
     @Mock
-    private TraineeDAO traineeDAO;
+    private TraineeRepository traineeRepository;
 
     @Mock
-    private TrainerDAO trainerDAO;
+    private TrainerRepository trainerRepository;
 
     @Test
     void testGivesCorrectFormatUsername() {
-        Map<Long, Trainer> existing = new HashMap<>();
+        List<Trainer> existing = new ArrayList<>();
+
         Trainer t = new Trainer();
         t.setUsername("John.Doe");
         t.setUserId(1L);
-        existing.put(1L, t);
+        existing.add(t);
 
-        when(trainerDAO.getAllTrainers()).thenReturn(existing);
+        when(trainerRepository.findAll()).thenReturn(existing);
 
         String username = generator.calculateUsername(2L, "John", "Doe");
 

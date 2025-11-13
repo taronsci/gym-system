@@ -1,9 +1,9 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
+import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -11,12 +11,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class UsernameGenerator {
 
-    private TraineeDAO traineeDAO;
-    private TrainerDAO trainerDAO;
+    private TraineeRepository traineeRepository;
+    private TrainerRepository trainerRepository;
 
-    public UsernameGenerator(TraineeDAO traineeDAO, TrainerDAO trainerDAO) {
-        this.traineeDAO = traineeDAO;
-        this.trainerDAO = trainerDAO;
+    public UsernameGenerator(TraineeRepository traineeRepository, TrainerRepository trainerRepository) {
+        this.traineeRepository = traineeRepository;
+        this.trainerRepository = trainerRepository;
     }
 
     public String calculateUsername(Long userId, String firstName, String lastName) {
@@ -36,16 +36,16 @@ public class UsernameGenerator {
         boolean exists = false;
         while (!exists) {
 
-            for (Trainee existing : traineeDAO.getAllTrainees().values()) {
-                if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
+            for (Trainee existing : traineeRepository.findAll()) {
+                if (!existing.getUserId().equals(userId) && existing.getUsername().equals(username)) {
                     exists = true;
                     break;
                 }
             }
 
             if (!exists) {
-                for (Trainer existing : trainerDAO.getAllTrainers().values()) {
-                    if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
+                for (Trainer existing : trainerRepository.findAll()) {
+                    if (!existing.getUserId().equals(userId) && existing.getUsername().equals(username)) {
                         exists = true;
                         break;
                     }

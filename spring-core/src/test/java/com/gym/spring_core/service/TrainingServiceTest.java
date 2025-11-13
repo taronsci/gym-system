@@ -1,21 +1,21 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.dao.TrainingDAO;
+import com.gym.spring_core.auth.AuthContext;
+
 import com.gym.spring_core.data.TrainingData;
-import com.gym.spring_core.model.Trainee;
-import com.gym.spring_core.model.Trainer;
-import com.gym.spring_core.model.Training;
-import com.gym.spring_core.model.TrainingType;
+import com.gym.spring_core.model.*;
+import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
+import com.gym.spring_core.repository.TrainingRepository;
+import com.gym.spring_core.repository.TrainingTypeRepository;
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.Duration;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,19 +25,23 @@ import static org.mockito.Mockito.*;
 public class TrainingServiceTest {
 
     @Mock
-    private TrainingDAO trainingDAO;
+    private TrainingRepository trainingRepository;
 
     @Mock
-    private TrainerDAO trainerDAO;
+    private TrainerRepository trainerRepository;
 
     @Mock
-    private TraineeDAO traineeDAO;
+    private TraineeRepository traineeRepository;
+
+    @Mock
+    private TrainingTypeRepository trainingTypeRepository;
 
     @Mock
     private NumberGenerator numberGenerator;
 
     @InjectMocks
     private TrainingService trainingService;
+
 
     private TrainingData trainingData;
 
@@ -53,9 +57,9 @@ public class TrainingServiceTest {
                 101L,
                 202L,
                 "Morning Session",
-                TrainingType.CARDIO,
-                LocalDateTime.of(2025, 10, 31, 9, 0),
-                Duration.ofMinutes(60)
+                1L,
+                LocalDate.of(2025, 10, 31),
+                (short) 60
         );
 
         Trainer existingTrainer = new Trainer();
@@ -63,32 +67,43 @@ public class TrainingServiceTest {
         existingTrainer.setFirstName("John");
         existingTrainer.setLastName("Doe");
         existingTrainer.setUsername("John.Doe");
-        existingTrainer.setActive(true);
-        when(trainerDAO.getTrainer(101L)).thenReturn(Optional.of(existingTrainer));
+        existingTrainer.setIsActive(true);
 
         Trainee existingTrainee = new Trainee();
         existingTrainee.setUserId(202L);
         existingTrainee.setFirstName("John");
         existingTrainee.setLastName("Doe");
         existingTrainee.setUsername("John.Doe");
-        existingTrainee.setActive(true);
-        when(traineeDAO.getTrainee(202L)).thenReturn(Optional.of(existingTrainee));
+        existingTrainee.setPassword("password123");
+        existingTrainee.setIsActive(true);
 
-        trainingService.createTraining(trainingData);
+        TrainingType tt = new TrainingType();
+        tt.setId(1L);
+        tt.setTrainingName(Specialization.GENERAL);
+
+        when(trainerRepository.findById(101L)).thenReturn(Optional.of(existingTrainer));
+        when(traineeRepository.findById(202L)).thenReturn(Optional.of(existingTrainee));
+        when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(tt));
+
+        AuthContext authContext = new AuthContext("John.Doe", "password123");
+        trainingService.createTraining(trainingData, authContext);
 
         ArgumentCaptor<Training> trainingCaptor = ArgumentCaptor.forClass(Training.class);
-        verify(traineeDAO).setTraining(eq(trainingData.traineeId()), trainingCaptor.capture());
-        verify(trainerDAO).setTraining(eq(trainingData.trainerId()), trainingCaptor.capture());
-        verify(trainingDAO).addTraining(trainingCaptor.capture());
-
+        verify(trainingRepository).save(trainingCaptor.capture());
         Training capturedTraining = trainingCaptor.getValue();
 
+        assertEquals(existingTrainee, capturedTraining.getTrainee());
+        assertTrue(existingTrainee.getCurrentTrainings().contains(capturedTraining));
+
+        assertEquals(existingTrainer, capturedTraining.getTrainer());
+        assertTrue(existingTrainer.getCurrentTrainings().contains(capturedTraining));
+
         assertEquals(trainingData.trainingName(), capturedTraining.getTrainingName());
-        assertEquals(trainingData.trainingType(), capturedTraining.getTrainingType());
+        assertEquals(trainingData.trainingTypeId(), capturedTraining.getTrainingType().getId());
         assertEquals(trainingData.trainingDuration(), capturedTraining.getTrainingDuration());
         assertEquals(trainingData.trainingDate(), capturedTraining.getTrainingDate());
-        assertEquals(trainingData.trainerId(), capturedTraining.getTrainerId());
-        assertEquals(trainingData.traineeId(), capturedTraining.getTraineeId());
+        assertEquals(trainingData.trainerId(), capturedTraining.getTrainer().getUserId());
+        assertEquals(trainingData.traineeId(), capturedTraining.getTrainee().getUserId());
     }
 
     @Test
@@ -98,30 +113,28 @@ public class TrainingServiceTest {
                 101L,
                 202L,
                 "Morning Session",
-                TrainingType.CARDIO,
-                LocalDateTime.of(2025, 10, 31, 9, 0),
-                Duration.ofMinutes(60)
+                1L, //TrainingType.CARDIO,
+                LocalDate.of(2025, 10, 31),
+                (short) 60
         );
 
         Training mockTraining = new Training();
 
-        when(trainingDAO.getTraining(1L)).thenReturn(Optional.of(mockTraining));
+        when(trainingRepository.findById(1L)).thenReturn(Optional.of(mockTraining));
 
-        Optional<Training> result = trainingService.getTraining(1L);
+        Training result = trainingService.getTraining(1L);
 
-        assertTrue(result.isPresent());
-        assertEquals(mockTraining, result.get());
+        assertEquals(mockTraining, result);
     }
 
     @Test
     void testGetTrainingNotFound() {
         long trainerId = 99L;
         long traineeId = 100L;
-        when(trainingDAO.getTraining(any())).thenReturn(Optional.empty());
+        when(trainingRepository.findById(any())).thenReturn(Optional.empty());
 
-        Optional<Training> result = trainingService.getTraining(2L);
+        assertThrows(EntityNotFoundException.class, () -> trainingService.getTraining(2L));
 
-        assertTrue(result.isEmpty());
-        verify(trainingDAO, times(1)).getTraining(any(Long.class));
+        verify(trainingRepository, times(1)).findById(any(Long.class));
     }
 }

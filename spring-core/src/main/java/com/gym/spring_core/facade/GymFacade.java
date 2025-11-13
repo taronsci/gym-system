@@ -1,5 +1,6 @@
 package com.gym.spring_core.facade;
 
+import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.data.TrainingData;
@@ -11,8 +12,6 @@ import com.gym.spring_core.service.TrainerService;
 import com.gym.spring_core.service.TrainingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class GymFacade {
@@ -32,16 +31,16 @@ public class GymFacade {
         return traineeService.createTrainee(traineeData);
     }
 
-    public Trainee updateTrainee(Long userId, TraineeData traineeData) {
-        return traineeService.updateTrainee(userId, traineeData);
+    public Trainee updateTrainee(Long userId, TraineeData traineeData, AuthContext authContext) {
+        return traineeService.updateTrainee(userId, traineeData, authContext);
     }
 
-    public Optional<String> deleteTrainee(Long userId) {
-        return traineeService.deleteTrainee(userId);
+    public String deleteTrainee(Long userId, AuthContext authContext) {
+        return traineeService.deleteTraineeById(userId,authContext);
     }
 
-    public Optional<Trainee> getTrainee(Long userId) {
-        return traineeService.getTrainee(userId);
+    public Trainee getTrainee(Long userId, AuthContext authContext) {
+        return traineeService.getTrainee(userId, authContext);
     }
 
     //trainer
@@ -49,20 +48,20 @@ public class GymFacade {
         return trainerService.createTrainer(trainerData);
     }
 
-    public Trainer updateTrainer(Long userId, TrainerData trainerData) {
-        return trainerService.updateTrainer(userId, trainerData);
+    public Trainer updateTrainer(Long userId, TrainerData trainerData, AuthContext authContext) {
+        return trainerService.updateTrainer(userId, trainerData,authContext);
     }
 
-    public Optional<Trainer> getTrainer(Long userId) {
-        return trainerService.getTrainer(userId);
+    public Trainer getTrainer(Long userId, AuthContext authContext) {
+        return trainerService.getTrainer(userId,authContext);
     }
 
     //training
-    public Long createTraining(TrainingData trainingData) {
-        return trainingService.createTraining(trainingData);
+    public Long createTraining(TrainingData trainingData, AuthContext authContext) {
+        return trainingService.createTraining(trainingData, authContext);
     }
 
-    public Optional<Training> getTraining(Long trainingId) {
+    public Training getTraining(Long trainingId) {
         return trainingService.getTraining(trainingId);
     }
 }
