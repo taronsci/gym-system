@@ -1,9 +1,16 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.dao.TrainerDAO;
+import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.data.TrainerData;
+import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -14,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -105,6 +113,32 @@ public class TrainerServiceTest {
         assertFalse(existing.isActive());
 
         verify(trainerDAO).updateTrainer(1L, existing);
+    }
+
+    @Test
+    void testCreateTraineeLastNameNull() {
+        TrainerData trainerData = new TrainerData(
+                new UserData(null,
+                        "Johnny",
+                        null,
+                        true),
+                Specialization.PHYSICAL_THERAPY,
+                TrainingType.STRENGTH
+        );
+
+        Validator validator;
+        try (ValidatorFactory factory = Validation.byDefaultProvider()
+                .configure()
+                .messageInterpolator(new ParameterMessageInterpolator())
+                .buildValidatorFactory()) {
+            validator = factory.getValidator();
+        }
+        Set<ConstraintViolation<TrainerData>> violations = validator.validate(trainerData);
+
+        boolean lastNameInvalid = violations.stream()
+                .anyMatch(v -> v.getPropertyPath().toString().equals("userData.lastName"));
+
+        assertTrue(lastNameInvalid, "Validation should fail because lastName is null");
     }
 
 }
