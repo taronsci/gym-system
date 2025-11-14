@@ -39,10 +39,10 @@ public class TrainingService {
 
 
         trainerDAO.getTrainer(trainerId)
-                .orElseThrow(() -> new IllegalArgumentException("Trainer with id" + trainerId + " not found"));
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Trainer with id %d not found", trainerId)));
 
         traineeDAO.getTrainee(traineeId)
-                .orElseThrow(() -> new IllegalArgumentException("Trainee with id" + traineeId + " not found"));
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Trainee with id %d not found", traineeId)));
 
         Training newTraining = new Training();
 

@@ -16,6 +16,6 @@ public class Trainee extends User {
     Training currentTraining;
 
     public String toString() {
-        return super.toString() + " with id " + userId + ". Address: " + address + "Date of Birth: " + dayOfBirth;
+        return String.format("%s with id %d. Address: %s Date of Birth: %s", super.toString(), userId, address, dayOfBirth);
     }
 }

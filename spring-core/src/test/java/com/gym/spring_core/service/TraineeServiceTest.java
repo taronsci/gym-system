@@ -114,7 +114,7 @@ class TraineeServiceTest {
         assertEquals("456 Ave", existing.getAddress());
         assertFalse(existing.isActive());
 
-        verify(traineeDAO).updateTrainee(id, existing);
+        verify(traineeDAO).updateTrainee(existing);
     }
 
     @Test

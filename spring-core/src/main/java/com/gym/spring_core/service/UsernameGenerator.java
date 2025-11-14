@@ -7,6 +7,8 @@ import com.gym.spring_core.model.Trainer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Slf4j
 @Component
 public class UsernameGenerator {
@@ -22,12 +24,8 @@ public class UsernameGenerator {
     public String calculateUsername(Long userId, String firstName, String lastName) {
         log.debug("Calculating username of trainee with id = {} first name = {} last name = {}", userId, firstName, lastName);
 
-        if (firstName == null) {
-            throw new IllegalArgumentException("First name shouldn't be null for username calculation");
-        }
-        if (lastName == null) {
-            throw new IllegalArgumentException("Last name shouldn't be null for username calculation");
-        }
+        Optional.ofNullable(firstName).orElseThrow(() -> new IllegalArgumentException("First name shouldn't be null for username calculation"));
+        Optional.ofNullable(lastName).orElseThrow(() -> new IllegalArgumentException("Last name shouldn't be null for username calculation"));
 
         String baseUsername = String.join(".", firstName, lastName);
         String username = baseUsername;

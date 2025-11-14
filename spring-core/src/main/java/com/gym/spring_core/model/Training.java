@@ -20,6 +20,6 @@ public class Training {
     Duration trainingDuration;
 
     public String toString() {
-        return trainingName + ". Trainer id - " + trainerId + ", Trainee id - " + traineeId;
+        return String.format("%s. TrainerId = %d, TraineeId = %d", trainingName, trainerId, traineeId);
     }
 }

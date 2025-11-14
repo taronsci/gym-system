@@ -13,6 +13,6 @@ public class Trainer extends User {
     TrainingType trainingType;
 
     public String toString() {
-        return super.toString() + " with id " + userId + ". Specialization: " + specialization;
+        return String.format("%s with id %d. Specialization: %s", super.toString(), userId, specialization);
     }
 }

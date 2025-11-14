@@ -32,8 +32,8 @@ public class TraineeDAO {
         return tr;
     }
 
-    public void updateTrainee(Long userId, Trainee user) {
-        log.info("Updated Trainee with id: {}", userId);
+    public void updateTrainee(Trainee user) {
+        log.info("Updated Trainee with id: {}", user.getUserId());
     }
 
     public void setTraining(Long userId, Training training) {

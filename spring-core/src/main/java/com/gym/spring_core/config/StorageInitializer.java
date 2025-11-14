@@ -24,24 +24,24 @@ import java.util.Optional;
 public class StorageInitializer {
 
     private String dataFilePath;
-
-    @Autowired
     private Map<Long, Trainer> trainerStorage;
-
-    @Autowired
     private Map<Long, Trainee> traineeStorage;
-
-    @Autowired
     private Map<Long, Training> trainingStorage;
-
-    @Autowired
     private ObjectMapper objectMapper;
-
-    @Autowired
     private NumberGenerator numberGenerator;
 
-    public StorageInitializer(@Value("${data.file.path}") String path) {
+    public StorageInitializer(@Value("${data.file.path}") String path,
+                              Map<Long, Training> trainingStorage,
+                              Map<Long, Trainee> traineeStorage,
+                              Map<Long, Trainer> trainerStorage,
+                              ObjectMapper objectMapper,
+                              NumberGenerator numberGenerator) {
         dataFilePath = path;
+        this.trainerStorage = trainerStorage;
+        this.traineeStorage = traineeStorage;
+        this.trainingStorage = trainingStorage;
+        this.objectMapper = objectMapper;
+        this.numberGenerator = numberGenerator;
     }
 
     @PostConstruct
@@ -50,7 +50,7 @@ public class StorageInitializer {
         try (InputStream is = getClass().getClassLoader().getResourceAsStream(dataFilePath)) {
 
             Optional.ofNullable(is)
-                    .orElseThrow(() -> new FileNotFoundException("Resource not found: " + dataFilePath));
+                    .orElseThrow(() -> new FileNotFoundException(String.join(" ", "Resource not found:", dataFilePath)));
 
             UserDataWrapper data = objectMapper.readValue(is, UserDataWrapper.class);
 
@@ -74,10 +74,10 @@ public class StorageInitializer {
                 trn.setTrainingId(id);
 
                 Trainer trainer = Optional.ofNullable(trainerStorage.get(trn.getTrainerId()))
-                        .orElseThrow(() -> new IllegalStateException("Trainer with id " + trn.getTrainerId() + " was not found in storage"));
+                        .orElseThrow(() -> new IllegalStateException(String.format("Trainer with id %d was not found in storage", trn.getTrainerId())));
 
                 Trainee trainee = Optional.ofNullable(traineeStorage.get(trn.getTraineeId()))
-                        .orElseThrow(() -> new IllegalStateException("Trainee with id " + trn.getTraineeId() + " was not found in storage"));
+                        .orElseThrow(() -> new IllegalStateException(String.format("Trainee with id %d was not found in storage", trn.getTraineeId())));
 
                 trainer.setCurrentTraining(trn);
                 trainee.setCurrentTraining(trn);
@@ -85,6 +85,7 @@ public class StorageInitializer {
             }
             log.info("Successfully read data from {}", dataFilePath);
         } catch (IOException e) {
+            log.error("Failed to read data from {}", dataFilePath);
             throw new RuntimeException("Failed to initialize storage", e);
         }
     }

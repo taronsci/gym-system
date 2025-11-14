@@ -62,7 +62,7 @@ public class TrainerService {
         log.info("Updating trainer with id: {}", userId);
 
         Trainer tr = getTrainer(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Trainer with id " + userId + " not found"));
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Trainer with id %d not found", userId)));
 
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 

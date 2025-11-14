@@ -15,6 +15,6 @@ public class User {
     boolean isActive;
 
     public String toString() {
-        return "User " + username;
+        return String.join(" ", "User", username);
     }
 }

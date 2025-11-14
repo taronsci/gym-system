@@ -64,7 +64,7 @@ public class TraineeService {
         log.info("Updating trainee with id: {}", userId);
 
         Trainee tr = getTrainee(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Trainee with id" + userId + " not found"));
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Trainee with id %d not found in storage", userId)));
 
         log.debug("Trainee was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
@@ -87,7 +87,7 @@ public class TraineeService {
                 tr.isActive());
 
         log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
-        traineeDAO.updateTrainee(tr.getUserId(), tr);
+        traineeDAO.updateTrainee(tr);
 
         return tr;
     }
@@ -95,7 +95,7 @@ public class TraineeService {
     public Optional<String> deleteTrainee(Long userId) {
         log.info("Deleting trainee with id: {}", userId);
         getTrainee(userId)
-                .orElseThrow(() -> new NoSuchElementException("Trainee with id " + userId + " was not found in storage."));
+                .orElseThrow(() -> new NoSuchElementException(String.format("Trainee with id %d was not found in storage.", userId)));
 
         String username = traineeDAO.removeTrainee(userId).getUsername();
 
