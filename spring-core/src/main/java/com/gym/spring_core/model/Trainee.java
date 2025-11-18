@@ -22,7 +22,7 @@ public class Trainee extends User {
     @Column
     private String address;
 
-    @OneToMany(mappedBy = "trainee", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @OneToMany(mappedBy = "trainee", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Training> currentTrainings = new ArrayList<>();
 
     @ManyToMany(mappedBy = "trainees")

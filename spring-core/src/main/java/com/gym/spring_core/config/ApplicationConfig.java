@@ -1,21 +1,13 @@
 package com.gym.spring_core.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.gym.spring_core.auth.AuthAspect;
 import com.gym.spring_core.auth.AuthValidator;
-import com.gym.spring_core.model.Trainee;
-import com.gym.spring_core.model.Trainer;
-import com.gym.spring_core.model.Training;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityManagerFactory;
 
 import org.springframework.context.annotation.*;
-import org.springframework.core.env.Environment;
-import org.springframework.beans.factory.annotation.Autowired;
-
-import javax.sql.DataSource;
+import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -26,11 +18,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 
-import java.util.Objects;
-import java.util.Properties;
-
-import java.util.HashMap;
-import java.util.Map;
+import javax.sql.DataSource;
 
 @Configuration
 @EnableAspectJAutoProxy
@@ -40,56 +28,40 @@ import java.util.Map;
 @EnableJpaRepositories(basePackages = "com.gym.spring_core.repository")
 public class ApplicationConfig {
 
-    @Autowired
-    private Environment env;
+    private final DataBaseProperties dataBaseProperties;
 
-    @Bean
-    public Map<Long, Trainer> trainerStorage() {
-        return new HashMap<>();
-    }
-
-    @Bean
-    public Map<Long, Trainee> traineeStorage() {
-        return new HashMap<>();
-    }
-
-    @Bean
-    public Map<Long, Training> trainingStorage() {
-        return new HashMap<>();
-    }
-
-    @Bean
-    public ObjectMapper objectMapper() {
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
-        return mapper;
+    public ApplicationConfig(DataBaseProperties dataBaseProperties){
+        this.dataBaseProperties = dataBaseProperties;
     }
 
     @Bean
     public DataSource dataSource() {
         DriverManagerDataSource ds = new DriverManagerDataSource();
-        ds.setDriverClassName(Objects.requireNonNull(env.getProperty("jdbc.driver")));
-        ds.setUrl(env.getProperty("jdbc.url"));
-        ds.setUsername(env.getProperty("jdbc.username"));
-        ds.setPassword(env.getProperty("jdbc.password"));
-
+        ds.setUrl(dataBaseProperties.getUrl());
+        ds.setUsername(dataBaseProperties.getUsername());
+        ds.setPassword(dataBaseProperties.getPassword());
         return ds;
     }
 
     @Bean
-    public LocalContainerEntityManagerFactoryBean entityManagerFactory() {
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
         LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
-        emf.setDataSource(dataSource());
+        emf.setDataSource(dataSource);
         emf.setPackagesToScan("com.gym.spring_core.model");
         emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
-        Properties props = new Properties();
-        props.put("hibernate.dialect", env.getProperty("hibernate.dialect"));
-        props.put("hibernate.hbm2ddl.auto", env.getProperty("hibernate.hbm2ddl.auto"));
-        props.put("hibernate.show_sql", env.getProperty("hibernate.show_sql"));
+        java.util.Properties props = new java.util.Properties();
+        props.put("hibernate.dialect", dataBaseProperties.getDialect());
+        props.put("hibernate.hbm2ddl.auto", dataBaseProperties.getHbm2ddlAuto());
+        props.put("hibernate.show_sql", dataBaseProperties.getShowSql());
         emf.setJpaProperties(props);
 
         return emf;
+    }
+
+    @Bean
+    public static PropertySourcesPlaceholderConfigurer propertySourcesPlaceholderConfigurer() {
+        return new PropertySourcesPlaceholderConfigurer();
     }
 
     @Bean
