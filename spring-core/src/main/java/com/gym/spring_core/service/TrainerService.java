@@ -116,7 +116,7 @@ public class TrainerService {
     @Transactional(readOnly = true)
     private TrainingType getTrainingType(Specialization specialization) {
         return trainingTypeRepository.findByTrainingName(specialization)
-                .orElseThrow(() -> new EntityNotFoundException("Invalid specialization: " + specialization));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Invalid specialization %s", specialization)));
     }
 
     @RequiresAuth
@@ -124,7 +124,7 @@ public class TrainerService {
     public Trainer getTrainer(Long userId, AuthContext authContext) {
         log.info("Fetching trainer with id: {}", userId);
         return trainerRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("Trainer with id " + userId + " not found"));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with id %d not found", userId)));
     }
 
     @RequiresAuth
@@ -132,15 +132,14 @@ public class TrainerService {
     public Trainer getByUsername(String username, AuthContext authContext) {
         log.info("Fetching Trainer with username: {}", username);
         return trainerRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainer with username = " + username));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with username %s not found", username)));
     }
 
     @RequiresAuth
     @Transactional
     public Trainer changeActive(Long userId, AuthContext authContext) {
         log.info("Changing Trainer status with id = {} ", userId);
-        Trainer trainer = trainerRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainer with id = " + userId));
+        Trainer trainer = getTrainer(userId,authContext);
 
         trainer.setIsActive(!trainer.getIsActive());
         trainerRepository.save(trainer);
@@ -153,8 +152,7 @@ public class TrainerService {
     @Transactional
     public Trainer setPassword(Long userId, String password, AuthContext authContext) {
         log.info("Setting password of Trainer with id = {} ", userId);
-        Trainer trainer = trainerRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainer with id = " + userId));
+        Trainer trainer = getTrainer(userId, authContext);
 
         trainer.setPassword(password);
         trainerRepository.save(trainer);

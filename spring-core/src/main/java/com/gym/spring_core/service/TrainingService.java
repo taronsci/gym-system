@@ -52,9 +52,9 @@ public class TrainingService {
         Long traineeId = trainingData.traineeId();
 
         Trainer trainer = trainerRepository.findById(trainerId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainer with id = " + trainerId));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with id %d not found", trainerId)));
         Trainee trainee = traineeRepository.findById(traineeId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainee with id = " + traineeId));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainee with id %d not found", traineeId)));
 
         Training newTraining = new Training();
 

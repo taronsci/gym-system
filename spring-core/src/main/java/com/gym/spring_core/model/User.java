@@ -33,6 +33,6 @@ public class User {
     private Boolean isActive;
 
     public String toString() {
-        return "User " + username;
+        return String.join(" ", "User", username);
     }
 }

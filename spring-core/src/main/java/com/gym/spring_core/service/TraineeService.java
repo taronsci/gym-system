@@ -140,7 +140,7 @@ public class TraineeService {
     public Trainee getTrainee(Long userId, AuthContext authContext) {
         log.info("Fetching Trainee with id: {}", userId);
         return traineeRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainee with id = " + userId));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainee with id %d not found in storage", userId)));
     }
 
     @RequiresAuth
@@ -168,8 +168,7 @@ public class TraineeService {
     @Transactional
     public Trainee setPassword(Long userId, String password, AuthContext authContext) {
         log.info("Setting password of Trainee with id = {} ", userId);
-        Trainee trainee = traineeRepository.findById(userId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainee with id = " + userId));
+        Trainee trainee = getTrainee(userId, authContext);
 
         trainee.setPassword(password);
         traineeRepository.save(trainee);

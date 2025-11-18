@@ -28,6 +28,6 @@ public class Trainer extends User {
     private List<Trainee> trainees = new ArrayList<>();
 
     public String toString() {
-        return super.toString() + " with id " + getUserId() + ". Specialization: " + trainingType.getTrainingName();
+        return String.format("%s with id %d. Specialization: %s", super.toString(), getUserId(), trainingType.getTrainingName());
     }
 }

@@ -38,6 +38,6 @@ public class Training {
     private Short trainingDuration; // maybe Duration?
 
     public String toString() {
-        return trainingName + ". Trainer id - " + trainer.getUserId() + ", Trainee id - " + trainee.getUserId();
+        return String.format("%s. TrainerId = %d, TraineeId = %d", trainingName, trainer.getUserId(), trainee.getUserId());
     }
 }
