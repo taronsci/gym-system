@@ -40,6 +40,7 @@ public class ApplicationConfig {
         ds.setUrl(dataBaseProperties.getUrl());
         ds.setUsername(dataBaseProperties.getUsername());
         ds.setPassword(dataBaseProperties.getPassword());
+        ds.setDriverClassName(dataBaseProperties.getDriver());
         return ds;
     }
 
