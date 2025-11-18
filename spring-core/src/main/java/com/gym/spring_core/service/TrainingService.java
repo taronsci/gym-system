@@ -66,7 +66,7 @@ public class TrainingService {
         newTraining.setTrainingName(trainingData.trainingName());
 
         TrainingType tp = trainingTypeRepository.findById(trainingData.trainingTypeId())
-                .orElseThrow(() -> new IllegalArgumentException("Training type with id = " + trainingData.trainingTypeId() + " doesn't exist"));
+                .orElseThrow(() -> new IllegalArgumentException(String.format("Training type with id = %d doesn't exist", trainingData.trainingTypeId())));
         newTraining.setTrainingType(tp);
 
         newTraining.setTrainingDate(trainingData.trainingDate());
@@ -85,7 +85,7 @@ public class TrainingService {
     public Training getTraining(Long trainingId) {
         log.info("Fetching training with trainingId = {}", trainingId);
         return trainingRepository.findById(trainingId)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Training with id = " + trainingId));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Training with id %d not found", trainingId)));
     }
 
     @Transactional(readOnly = true)

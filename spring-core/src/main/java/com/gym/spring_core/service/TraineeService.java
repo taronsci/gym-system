@@ -124,7 +124,7 @@ public class TraineeService {
         log.info("Deleting Trainee with username: {}", username);
         int deleted = traineeRepository.deleteByUsername(username);
         if (deleted == 0)
-            throw new EntityNotFoundException("Trainee with username" + username + " not found");
+            throw new EntityNotFoundException(String.format("Trainee with username %s not found in storage", username));
         log.info("Successfully deleted Trainee with username: {}", username);
     }
 
@@ -148,7 +148,7 @@ public class TraineeService {
     public Trainee getByUsername(String username, AuthContext authContext) {
         log.info("Fetching Trainee with username: {}", username);
         return traineeRepository.findByUsername(username)
-                .orElseThrow(() -> new EntityNotFoundException("There is no Trainee with username = " + username));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainee with username %s not found in storage", username)));
     }
 
     @RequiresAuth
