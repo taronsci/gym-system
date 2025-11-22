@@ -31,8 +31,4 @@ public class User {
     @JsonProperty("isActive")
     @Column(nullable = false, name = "is_active")
     private Boolean isActive;
-
-    public String toString() {
-        return String.join(" ", "User", username);
-    }
 }

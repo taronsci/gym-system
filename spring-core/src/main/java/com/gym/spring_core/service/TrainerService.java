@@ -3,6 +3,8 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.TrainerData;
+import com.gym.spring_core.model.Trainer;
+import jakarta.validation.Valid;
 import com.gym.spring_core.model.*;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
@@ -11,6 +13,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -19,6 +22,7 @@ import java.util.Optional;
 
 @Slf4j
 @Service
+@Validated
 public class TrainerService {
 
     private TrainerRepository trainerRepository;
@@ -52,7 +56,7 @@ public class TrainerService {
     }
 
     @Transactional
-    public Long createTrainer(TrainerData trainerData) {
+    public Long createTrainer(@Valid TrainerData trainerData) {
         String firstName = trainerData.userData().firstName();
         String lastName = trainerData.userData().lastName();
         log.info("Creating trainer: {} {}", firstName, lastName);
@@ -80,7 +84,7 @@ public class TrainerService {
 
     @RequiresAuth
     @Transactional
-    public Trainer updateTrainer(Long userId, TrainerData trainerData, AuthContext authContext) {
+    public Trainer updateTrainer(Long userId, @Valid TrainerData trainerData, AuthContext authContext) {
         log.info("Updating trainer with id: {}", userId);
 
         Trainer tr = getTrainer(userId, authContext);

@@ -26,8 +26,4 @@ public class Trainer extends User {
             joinColumns = @JoinColumn(name = "trainer_id"),
             inverseJoinColumns = @JoinColumn(name = "trainee_id"))
     private List<Trainee> trainees = new ArrayList<>();
-
-    public String toString() {
-        return String.format("%s with id %d. Specialization: %s", super.toString(), getUserId(), trainingType.getTrainingName());
-    }
 }

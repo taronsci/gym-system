@@ -27,8 +27,4 @@ public class Trainee extends User {
 
     @ManyToMany(mappedBy = "trainees")
     private List<Trainer> trainers = new ArrayList<>();
-
-    public String toString() {
-        return String.format("%s with id %d. Address: %s Date of Birth: %s", super.toString(), getUserId(), address, dayOfBirth);
-    }
 }

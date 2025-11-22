@@ -36,8 +36,4 @@ public class Training {
 
     @Column(name = "training_duration", nullable = false)
     private Short trainingDuration; // maybe Duration?
-
-    public String toString() {
-        return String.format("%s. TrainerId = %d, TraineeId = %d", trainingName, trainer.getUserId(), trainee.getUserId());
-    }
 }
