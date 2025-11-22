@@ -59,10 +59,9 @@ class TraineeServiceTest {
 
     @Test
     void testCreateTrainee() {
-        when(numberGenerator.generateId()).thenReturn(1L);
         when(numberGenerator.generatePassword()).thenReturn("pass123");
         when(usernameGenerator.calculateUsername(
-                anyLong(),
+                any(),
                 eq("John"),
                 eq("Doe")
         )).thenReturn("John.Doe");
@@ -77,6 +76,12 @@ class TraineeServiceTest {
                 LocalDate.of(1990, 1, 1),
                 "123 Street"
         );
+
+        Trainee savedTrainee = new Trainee();
+        savedTrainee.setUserId(1L);
+        savedTrainee.setFirstName("John");
+        savedTrainee.setLastName("Doe");
+        when(traineeRepository.save(any(Trainee.class))).thenReturn(savedTrainee);
 
         Long id = traineeService.createTrainee(dto);
 

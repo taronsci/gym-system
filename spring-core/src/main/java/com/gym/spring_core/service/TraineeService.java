@@ -10,16 +10,19 @@ import com.gym.spring_core.model.Training;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 @Slf4j
+@Validated
 @Service
 public class TraineeService {
 
@@ -50,15 +53,13 @@ public class TraineeService {
     }
 
     @Transactional
-    public Long createTrainee(TraineeData traineeData) {
+    public Long createTrainee(@Valid TraineeData traineeData) {
         String firstName = traineeData.userData().firstName();
         String lastName = traineeData.userData().lastName();
         log.info("Creating trainee: {} {}", firstName, lastName);
 
         Trainee newTrainee = new Trainee();
-        long id = numberGenerator.generateId();
 
-        newTrainee.setUserId(id);
         newTrainee.setFirstName(firstName);
         newTrainee.setLastName(lastName);
 
@@ -67,18 +68,18 @@ public class TraineeService {
         newTrainee.setAddress(traineeData.address());
         newTrainee.setIsActive(true);
 
-        String username = usernameGenerator.calculateUsername(id, firstName, lastName);
+        String username = usernameGenerator.calculateUsername(null, firstName, lastName);
         newTrainee.setUsername(username);
 
-        log.info("Creating Trainee with id {} and username {}", id, username);
-        traineeRepository.save(newTrainee);
+        log.info("Creating Trainee with username {}", username);
+        Trainee t = traineeRepository.save(newTrainee);
 
-        return newTrainee.getUserId();
+        return t.getUserId();
     }
 
     @RequiresAuth
     @Transactional
-    public Trainee updateTrainee(Long userId, TraineeData traineeData, AuthContext authContext) {
+    public Trainee updateTrainee(Long userId, @Valid TraineeData traineeData, AuthContext authContext) {
         log.info("Updating trainee with id: {}", userId);
 
         Trainee tr = getTrainee(userId, authContext);

@@ -9,6 +9,7 @@ import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 @Slf4j
+@Valid
 @Service
 public class TrainingService {
 
@@ -45,7 +47,7 @@ public class TrainingService {
 
     @RequiresAuth
     @Transactional
-    public Long createTraining(TrainingData trainingData, AuthContext authContext) {
+    public Long createTraining(@Valid TrainingData trainingData, AuthContext authContext) {
         log.info("Creating training with name = {} ", trainingData.trainingName());
 
         Long trainerId = trainingData.trainerId();
@@ -57,9 +59,6 @@ public class TrainingService {
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Trainee with id %d not found", traineeId)));
 
         Training newTraining = new Training();
-
-        long id = numberGenerator.generateId();
-        newTraining.setTrainingId(id);
 
         newTraining.setTrainee(trainee);
         newTraining.setTrainer(trainer);
@@ -75,10 +74,10 @@ public class TrainingService {
         trainee.getCurrentTrainings().add(newTraining);
         trainer.getCurrentTrainings().add(newTraining);
 
-        log.info("Adding Training with id {} with trainerId = {} and traineeId = {}", id, trainerId, traineeId);
-        trainingRepository.save(newTraining);
+        log.info("Adding Training with trainerId = {} and traineeId = {}", trainerId, traineeId);
+        Training t = trainingRepository.save(newTraining);
 
-        return id;
+        return t.getTrainingId();
     }
 
     @Transactional(readOnly = true)

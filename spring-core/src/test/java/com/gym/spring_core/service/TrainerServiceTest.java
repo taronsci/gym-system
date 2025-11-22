@@ -57,7 +57,6 @@ public class TrainerServiceTest {
 
     @Test
     void testCreateTrainer() {
-        when(numberGenerator.generateId()).thenReturn(1L);
         when(numberGenerator.generatePassword()).thenReturn("pass123");
         when(usernameGenerator.calculateUsername(
                 any(),
@@ -79,6 +78,13 @@ public class TrainerServiceTest {
         tt.setTrainingName(Specialization.GENERAL);
 
         when(trainingTypeRepository.findByTrainingName(Specialization.GENERAL)).thenReturn(Optional.of(tt));
+
+        Trainer savedTrainer = new Trainer();
+        savedTrainer.setUserId(1L);
+        savedTrainer.setFirstName("David");
+        savedTrainer.setLastName("Miller");
+        when(trainerRepository.save(any(Trainer.class))).thenReturn(savedTrainer);
+
         Long id = trainerService.createTrainer(dto);
 
         assertEquals(1L, id);

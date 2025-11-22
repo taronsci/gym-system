@@ -21,8 +21,8 @@ import java.util.List;
 import java.util.Optional;
 
 @Slf4j
-@Service
 @Validated
+@Service
 public class TrainerService {
 
     private TrainerRepository trainerRepository;
@@ -63,9 +63,6 @@ public class TrainerService {
 
         Trainer newTrainer = new Trainer();
 
-        long id = numberGenerator.generateId();
-
-        newTrainer.setUserId(id);
         newTrainer.setFirstName(firstName);
         newTrainer.setLastName(lastName);
         newTrainer.setTrainingType(getTrainingType(trainerData.specialization()));
@@ -73,13 +70,13 @@ public class TrainerService {
 
         newTrainer.setPassword(numberGenerator.generatePassword());
 
-        String username = usernameGenerator.calculateUsername(id, firstName, lastName);
+        String username = usernameGenerator.calculateUsername(null, firstName, lastName);
         newTrainer.setUsername(username);
 
-        log.info("Creating Trainer with id {} and username {}", id, username);
-        trainerRepository.save(newTrainer);
+        log.info("Creating Trainer with username {}", username);
+        Trainer t = trainerRepository.save(newTrainer);
 
-        return newTrainer.getUserId();
+        return t.getUserId();
     }
 
     @RequiresAuth

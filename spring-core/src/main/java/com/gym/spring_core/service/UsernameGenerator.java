@@ -1,7 +1,5 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.model.Trainee;
-import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import lombok.extern.slf4j.Slf4j;
@@ -29,34 +27,26 @@ public class UsernameGenerator {
 
         String baseUsername = String.join(".", firstName, lastName);
         String username = baseUsername;
-        int i = 1;
+        int i = 0;
 
-        boolean exists = false;
-        while (!exists) {
+        boolean existsInTrainees;
+        boolean existsInTrainers;
+        do {
+            boolean result = Optional.ofNullable(userId).isEmpty();
 
-            for (Trainee existing : traineeRepository.findAll()) {
-                if (!existing.getUserId().equals(userId) && existing.getUsername().equals(username)) {
-                    exists = true;
-                    break;
-                }
+            existsInTrainees = result
+                    ? traineeRepository.existsByUsername(username)
+                    : traineeRepository.existsByUsernameAndUserIdNot(username, userId);
+
+            existsInTrainers = result
+                    ? trainerRepository.existsByUsername(username)
+                    : trainerRepository.existsByUsernameAndUserIdNot(username, userId);
+
+            if (existsInTrainees || existsInTrainers) {
+                i++;
+                username = baseUsername + i;
             }
-
-            if (!exists) {
-                for (Trainer existing : trainerRepository.findAll()) {
-                    if (!existing.getUserId().equals(userId) && existing.getUsername().equals(username)) {
-                        exists = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!exists) {
-                break;
-            }
-
-            username = baseUsername + i;
-            i++;
-        }
+        } while (existsInTrainees || existsInTrainers);
 
         log.info("Calculated username of trainee with id = {} is {}", userId, username);
 

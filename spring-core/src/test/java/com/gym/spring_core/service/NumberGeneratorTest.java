@@ -2,6 +2,9 @@ package com.gym.spring_core.service;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,14 +15,6 @@ public class NumberGeneratorTest {
     @BeforeEach
     void setUp() {
         numberGenerator = new NumberGenerator();
-    }
-
-    @Test
-    void testIdIncrementsSequentially() {
-        long firstId = numberGenerator.generateId();
-        long secondId = numberGenerator.generateId();
-
-        assertEquals(firstId + 1, secondId);
     }
 
     @Test

@@ -86,6 +86,13 @@ public class TrainingServiceTest {
         when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(tt));
 
         AuthContext authContext = new AuthContext("John.Doe", "password123");
+
+        when(trainingRepository.save(any(Training.class))).thenAnswer(invocation -> {
+            Training training = invocation.getArgument(0);
+            training.setTrainingId(1L);
+            return training;
+        });
+
         trainingService.createTraining(trainingData, authContext);
 
         ArgumentCaptor<Training> trainingCaptor = ArgumentCaptor.forClass(Training.class);

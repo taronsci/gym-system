@@ -1,7 +1,6 @@
 package com.gym.spring_core.service;
 
 
-import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import org.junit.jupiter.api.Test;
@@ -9,9 +8,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -29,18 +25,37 @@ public class UsernameGeneratorTest {
     private TrainerRepository trainerRepository;
 
     @Test
-    void testGivesCorrectFormatUsername() {
-        List<Trainer> existing = new ArrayList<>();
+    void testCalculateUsernameWithNoConflicts() {
+        when(traineeRepository.existsByUsername("John.Doe")).thenReturn(false);
+        when(trainerRepository.existsByUsername("John.Doe")).thenReturn(false);
 
-        Trainer t = new Trainer();
-        t.setUsername("John.Doe");
-        t.setUserId(1L);
-        existing.add(t);
+        String username = generator.calculateUsername(null, "John", "Doe");
 
-        when(trainerRepository.findAll()).thenReturn(existing);
+        assertEquals("John.Doe", username);
+    }
 
-        String username = generator.calculateUsername(2L, "John", "Doe");
+    @Test
+    void testCalculateUsernameWithConflict() {
+        when(traineeRepository.existsByUsername("John.Doe")).thenReturn(true);
+        when(trainerRepository.existsByUsername("John.Doe")).thenReturn(false);
+
+        when(traineeRepository.existsByUsername("John.Doe1")).thenReturn(false);
+        when(trainerRepository.existsByUsername("John.Doe1")).thenReturn(false);
+
+        String username = generator.calculateUsername(null, "John", "Doe");
 
         assertEquals("John.Doe1", username);
+    }
+
+    @Test
+    void testCalculateUsernameWithUserIdProvided() {
+        Long userId = 5L;
+
+        when(traineeRepository.existsByUsernameAndUserIdNot("John.Doe", userId)).thenReturn(false);
+        when(trainerRepository.existsByUsernameAndUserIdNot("John.Doe", userId)).thenReturn(false);
+
+        String username = generator.calculateUsername(userId, "John", "Doe");
+
+        assertEquals("John.Doe", username);
     }
 }

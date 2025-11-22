@@ -10,4 +10,7 @@ public interface TraineeRepository extends JpaRepository<Trainee, Long> {
 
     int deleteByUsername(String username);
 
+    boolean existsByUsername(String username);
+
+    boolean existsByUsernameAndUserIdNot(String username, Long id);
 }

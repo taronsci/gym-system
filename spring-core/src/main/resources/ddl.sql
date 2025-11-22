@@ -4,7 +4,7 @@ drop table if exists trainee;
 drop table if exists trainer;
 drop table if exists users;
 drop table if exists training_type;
-drop type if exists Specialization;
+drop type Specialization CASCADE;
 
 CREATE TYPE Specialization AS ENUM ('PHYSICAL_THERAPY', 'STRENGTH_AND_CONDITIONING', 'GENERAL');
 
@@ -30,7 +30,7 @@ CREATE TABLE trainee(
 );
 
 CREATE TABLE trainer(
-	id INTEGER PRIMARY KEY,
+	id SERIAL PRIMARY KEY,
 	training_type_id INTEGER REFERENCES training_type(id),
 	CONSTRAINT user_id FOREIGN KEY(id) REFERENCES "users"(id) ON DELETE CASCADE
 );

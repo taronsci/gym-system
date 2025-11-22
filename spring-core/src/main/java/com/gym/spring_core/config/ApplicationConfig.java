@@ -1,5 +1,7 @@
 package com.gym.spring_core.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.gym.spring_core.auth.AuthAspect;
 import com.gym.spring_core.auth.AuthValidator;
 import com.gym.spring_core.repository.TraineeRepository;
@@ -84,4 +86,12 @@ public class ApplicationConfig {
     public MethodValidationPostProcessor methodValidationPostProcessor() {
         return new MethodValidationPostProcessor();
     }
+
+    @Bean
+    public ObjectMapper objectMapper() {
+        ObjectMapper mapper = new ObjectMapper();
+        mapper.registerModule(new JavaTimeModule());
+        return mapper;
+    }
+
 }

@@ -17,4 +17,8 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
             WHERE :trainee NOT MEMBER OF tr.trainees
             """)
     List<Trainer> findTrainersNotAssignedToTrainee(@Param("trainee") Trainee trainee);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByUsernameAndUserIdNot(String username, Long id);
 }
