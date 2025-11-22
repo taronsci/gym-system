@@ -1,15 +1,11 @@
 package com.gym.spring_core.service;
 
+import com.gym.spring_core.config.ApplicationConfig;
 import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.data.TrainerData;
-import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
-import jakarta.validation.ConstraintViolation;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
+import jakarta.validation.*;
 import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +15,7 @@ import com.gym.spring_core.data.UserData;
 import com.gym.spring_core.model.Specialization;
 import org.junit.jupiter.api.Test;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import java.util.Optional;
 import java.util.Set;

@@ -39,8 +39,6 @@ public class TrainingServiceTest {
     @InjectMocks
     private TrainingService trainingService;
 
-    private TrainingData trainingData;
-
     @BeforeEach
     void setUp() {
         trainingService.setNumberGenerator(numberGenerator);
@@ -48,7 +46,7 @@ public class TrainingServiceTest {
 
     @Test
     void testTrainingCreation() {
-        trainingData = new TrainingData(
+        TrainingData trainingData = new TrainingData(
                 1L,
                 101L,
                 202L,
@@ -77,8 +75,6 @@ public class TrainingServiceTest {
         trainingService.createTraining(trainingData);
 
         ArgumentCaptor<Training> trainingCaptor = ArgumentCaptor.forClass(Training.class);
-        verify(traineeDAO).setTraining(eq(trainingData.traineeId()), trainingCaptor.capture());
-        verify(trainerDAO).setTraining(eq(trainingData.trainerId()), trainingCaptor.capture());
         verify(trainingDAO).addTraining(trainingCaptor.capture());
 
         Training capturedTraining = trainingCaptor.getValue();
@@ -93,15 +89,6 @@ public class TrainingServiceTest {
 
     @Test
     void testGetTrainingFound() {
-        trainingData = new TrainingData(
-                1L,
-                101L,
-                202L,
-                "Morning Session",
-                TrainingType.CARDIO,
-                LocalDateTime.of(2025, 10, 31, 9, 0),
-                Duration.ofMinutes(60)
-        );
 
         Training mockTraining = new Training();
 

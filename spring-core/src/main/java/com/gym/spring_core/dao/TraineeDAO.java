@@ -33,12 +33,8 @@ public class TraineeDAO {
     }
 
     public void updateTrainee(Trainee user) {
+        traineeStorage.put(user.getUserId(), user);
         log.info("Updated Trainee with id: {}", user.getUserId());
-    }
-
-    public void setTraining(Long userId, Training training) {
-        traineeStorage.get(userId).setCurrentTraining(training);
-        log.info("Set Training with id {} to Trainee with id: {}", training.getTrainingId(), userId);
     }
 
     public Optional<Trainee> getTrainee(Long userId) {

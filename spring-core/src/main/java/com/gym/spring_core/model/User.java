@@ -13,8 +13,4 @@ public class User {
     String password;
     @JsonProperty("isActive")
     boolean isActive;
-
-    public String toString() {
-        return String.join(" ", "User", username);
-    }
 }

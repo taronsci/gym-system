@@ -8,8 +8,7 @@
       "password": "pass123",
       "isActive": true,
       "dayOfBirth": "1990-04-15",
-      "address": "123 Main St",
-      "currentTraining": null
+      "address": "123 Main St"
     },
     {
       "userId": null,
@@ -19,8 +18,7 @@
       "password": "pass123",
       "isActive": true,
       "dayOfBirth": "1985-09-20",
-      "address": "456 Oak Ave",
-      "currentTraining": null
+      "address": "456 Oak Ave"
     },
     {
       "userId": null,
@@ -30,8 +28,7 @@
       "password": "pass123",
       "isActive": true,
       "dayOfBirth": "1992-01-10",
-      "address": "789 Pine Rd",
-      "currentTraining": null
+      "address": "789 Pine Rd"
     }
   ],
   "trainers": [
@@ -43,7 +40,6 @@
       "password": "pass123",
       "isActive": true,
       "specialization": "BODYBUILDING",
-      "currentTraining": null,
       "trainingType": "STRENGTH"
     },
     {
@@ -54,7 +50,6 @@
       "password": "pass123",
       "isActive": true,
       "specialization": "NUTRITION",
-      "currentTraining": null,
       "trainingType": "CARDIO"
     },
     {
@@ -65,7 +60,6 @@
       "password": "pass123",
       "isActive": true,
       "specialization": "GENERAL",
-      "currentTraining": null,
       "trainingType": "ENDURANCE"
     }
   ],

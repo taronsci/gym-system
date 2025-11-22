@@ -55,8 +55,5 @@ public class StorageInitializerTest {
         assertEquals(1L, training.getTrainerId());
 
         assertEquals("Weightlifting Basics", training.getTrainingName());
-
-        assertEquals(1L, traineeStorage.get(4L).getCurrentTraining().getTrainingId());
-        assertEquals(1L, trainerStorage.get(1L).getCurrentTraining().getTrainingId());
     }
 }

@@ -59,9 +59,6 @@ public class TrainingService {
         newTraining.setTrainingDate(trainingData.trainingDate());
         newTraining.setTrainingDuration(trainingData.trainingDuration());
 
-        traineeDAO.setTraining(traineeId, newTraining);
-        trainerDAO.setTraining(trainerId, newTraining);
-
         log.info("Adding Training with id {} with trainerId = {} and traineeId = {}", id, trainerId, traineeId);
         trainingDAO.addTraining(newTraining);
 

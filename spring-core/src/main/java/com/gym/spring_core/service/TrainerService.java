@@ -3,14 +3,17 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.model.Trainer;
+import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
 
 import java.util.Optional;
 
 @Slf4j
 @Service
+@Validated
 public class TrainerService {
 
     private TrainerDAO trainerDAO;
@@ -32,7 +35,7 @@ public class TrainerService {
         this.usernameGenerator = usernameGenerator;
     }
 
-    public Long createTrainer(TrainerData trainerData) {
+    public Long createTrainer(@Valid TrainerData trainerData) {
         String firstName = trainerData.userData().firstName();
         String lastName = trainerData.userData().lastName();
         log.info("Creating trainer: {} {}", firstName, lastName);
@@ -58,7 +61,7 @@ public class TrainerService {
         return newTrainer.getUserId();
     }
 
-    public Trainer updateTrainer(Long userId, TrainerData trainerData) {
+    public Trainer updateTrainer(Long userId, @Valid TrainerData trainerData) {
         log.info("Updating trainer with id: {}", userId);
 
         Trainer tr = getTrainer(userId)

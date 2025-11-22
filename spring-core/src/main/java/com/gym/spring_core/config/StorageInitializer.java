@@ -69,20 +69,11 @@ public class StorageInitializer {
             });
 
             log.info("Reading Trainings from {}", dataFilePath);
-            for (Training trn : data.getTrainings()) {
+            data.getTrainings().forEach(trn ->{
                 long id = numberGenerator.generateTrainingId();
                 trn.setTrainingId(id);
-
-                Trainer trainer = Optional.ofNullable(trainerStorage.get(trn.getTrainerId()))
-                        .orElseThrow(() -> new IllegalStateException(String.format("Trainer with id %d was not found in storage", trn.getTrainerId())));
-
-                Trainee trainee = Optional.ofNullable(traineeStorage.get(trn.getTraineeId()))
-                        .orElseThrow(() -> new IllegalStateException(String.format("Trainee with id %d was not found in storage", trn.getTraineeId())));
-
-                trainer.setCurrentTraining(trn);
-                trainee.setCurrentTraining(trn);
                 trainingStorage.put(id, trn);
-            }
+            });
             log.info("Successfully read data from {}", dataFilePath);
         } catch (IOException e) {
             log.error("Failed to read data from {}", dataFilePath);
