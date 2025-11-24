@@ -75,6 +75,7 @@ public class TrainerService {
 
         log.info("Creating Trainer with username {}", username);
         Trainer t = trainerRepository.save(newTrainer);
+        log.info("Successfully created Trainer with id {} and username {}", t.getUserId(), username);
 
         return t.getUserId();
     }

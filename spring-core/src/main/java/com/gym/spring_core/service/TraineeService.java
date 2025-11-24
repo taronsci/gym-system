@@ -73,6 +73,7 @@ public class TraineeService {
 
         log.info("Creating Trainee with username {}", username);
         Trainee t = traineeRepository.save(newTrainee);
+        log.info("Successfully created Trainee with id {} and username {}", t.getUserId(), username);
 
         return t.getUserId();
     }
