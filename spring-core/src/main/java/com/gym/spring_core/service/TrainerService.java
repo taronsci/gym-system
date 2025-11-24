@@ -57,6 +57,7 @@ public class TrainerService {
 
         log.info("Creating Trainer with id {} and username {}", id, username);
         trainerDAO.addTrainer(newTrainer);
+        log.info("Successfully created Trainer with id {} and username {}", id, username);
 
         return newTrainer.getUserId();
     }
@@ -69,28 +70,14 @@ public class TrainerService {
 
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
-        Optional.ofNullable(trainerData.specialization())
-                .ifPresent(tr::setSpecialization);
-        Optional.ofNullable(trainerData.userData().lastName())
-                .ifPresent(tr::setLastName);
-        Optional.ofNullable(trainerData.userData().firstName())
-                .ifPresent(tr::setFirstName);
-
         String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName());
-        tr.setUsername(username);
 
-        Optional.ofNullable(trainerData.userData().isActive())
-                .ifPresent(tr::setActive);
-        Optional.ofNullable(trainerData.trainingType())
-                .ifPresent(tr::setTrainingType);
-
-        log.debug("Trainee was successfully updated with: id = {} username = {} active status = {}",
+        log.info("Updating Trainer with id {} and username {}", tr.getUserId(), tr.getUsername());
+        trainerDAO.updateTrainer(userId, username, trainerData);
+        log.debug("Trainer was successfully updated with: id = {} username = {} active status = {}",
                 tr.getUserId(),
                 tr.getUsername(),
                 tr.isActive());
-
-        log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
-        trainerDAO.updateTrainer(userId, tr);
 
         return tr;
     }

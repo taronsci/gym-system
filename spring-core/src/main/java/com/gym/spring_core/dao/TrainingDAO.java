@@ -20,11 +20,13 @@ public class TrainingDAO {
     }
 
     public void addTraining(Training training) {
+        log.info("Storing Training with id: {} trainerId: {} and traineeId: {} ", training.getTrainingId(), training.getTrainerId(), training.getTraineeId());
         trainingStorage.put(training.getTrainingId(), training);
-        log.info("Stored Training with trainerId: {} and traineeId: {} ", training.getTrainerId(), training.getTraineeId());
+        log.info("Stored Training with id: {}", training.getTrainingId());
     }
 
     public Optional<Training> getTraining(Long id) {
+        log.info("Fetching Training with trainingId: {} ", id);
         Optional<Training> tr = Optional.ofNullable(trainingStorage.get(id));
         log.info("Fetched Training with trainingId: {} ", id);
         return tr;
