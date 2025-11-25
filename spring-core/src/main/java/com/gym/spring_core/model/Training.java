@@ -35,5 +35,5 @@ public class Training {
     private LocalDate trainingDate;
 
     @Column(name = "training_duration", nullable = false)
-    private Short trainingDuration; // maybe Duration?
+    private Short trainingDuration;
 }

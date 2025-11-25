@@ -56,30 +56,24 @@ public class StorageInitializer {
 
             UserDataWrapper data = objectMapper.readValue(is, UserDataWrapper.class);
 
-            data.getTrainingTypes().forEach(tt ->{
-                trainingTypeRepository.save(tt);
-            });
+            data.getTrainingTypes().forEach(tt ->
+                trainingTypeRepository.save(tt)
+            );
 
             log.info("Reading Trainers from {}", dataFilePath);
-            data.getTrainers().forEach(t -> {
-//                long id = numberGenerator.generateId();
-//                t.setUserId(id);
-                trainerRepository.save(t);
-            });
+            data.getTrainers().forEach(t ->
+                trainerRepository.save(t)
+            );
 
             log.info("Reading Trainees from {}", dataFilePath);
-            data.getTrainees().forEach(t -> {
-//                long id = numberGenerator.generateId();
-//                t.setUserId(id);
-                traineeRepository.save(t);
-            });
+            data.getTrainees().forEach(t ->
+                traineeRepository.save(t)
+            );
 
             log.info("Reading Trainings from {}", dataFilePath);
-            data.getTrainings().forEach(trn->{
-//                long id = numberGenerator.generateTrainingId();
-//                trn.setTrainingId(id);
-                trainingRepository.save(trn);
-            });
+            data.getTrainings().forEach(trn->
+                trainingRepository.save(trn)
+            );
 
             log.info("Successfully read data from {}", dataFilePath);
         } catch (IOException e) {

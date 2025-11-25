@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 
 import javax.sql.DataSource;
+import java.util.Properties;
 
 @Configuration
 @EnableAspectJAutoProxy
@@ -53,7 +54,7 @@ public class ApplicationConfig {
         emf.setPackagesToScan("com.gym.spring_core.model");
         emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
-        java.util.Properties props = new java.util.Properties();
+        Properties props = new java.util.Properties();
         props.put("hibernate.dialect", dataBaseProperties.getDialect());
         props.put("hibernate.hbm2ddl.auto", dataBaseProperties.getHbm2ddlAuto());
         props.put("hibernate.show_sql", dataBaseProperties.getShowSql());
