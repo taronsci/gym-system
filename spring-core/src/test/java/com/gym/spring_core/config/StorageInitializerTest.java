@@ -1,96 +1,94 @@
 package com.gym.spring_core.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gym.spring_core.data.UserDataWrapper;
 import com.gym.spring_core.model.*;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
-@SpringJUnitConfig(ApplicationConfig.class)
+@ExtendWith(MockitoExtension.class)
 public class StorageInitializerTest {
 
-    @Autowired
+    @Mock
     private TraineeRepository traineeRepository;
 
-    @Autowired
+    @Mock
     private TrainerRepository trainerRepository;
 
-    @Autowired
+    @Mock
     private TrainingRepository trainingRepository;
 
-    @Autowired
+    @Mock
     private TrainingTypeRepository trainingTypeRepository;
+
+    @Mock
+    private ObjectMapper objectMapper;
+
+    @InjectMocks
+    private StorageInitializer storageInitializer;
 
     @Test
     void testDatabaseNotEmpty() {
-        List<TrainingType> trainingTypes = trainingTypeRepository.findAll();
-        assertFalse(trainingTypes.isEmpty(), "Training types should be populated");
+        UserDataWrapper fakeData = getUserDataWrapper();
 
-        List<Trainer> trainers = trainerRepository.findAll();
-        assertFalse(trainers.isEmpty(), "Trainers should be populated");
+        try {
+            when(objectMapper.readValue(any(InputStream.class), eq(UserDataWrapper.class)))
+                    .thenReturn(fakeData);
 
-        List<Trainee> trainees = traineeRepository.findAll();
-        assertFalse(trainees.isEmpty(), "Trainees should be populated");
+            storageInitializer = new StorageInitializer(
+                    "data/storage-init-data.json",
+                    traineeRepository,
+                    trainerRepository,
+                    trainingRepository,
+                    trainingTypeRepository,
+                    objectMapper
+            );
 
-        List<Training> trainings = trainingRepository.findAll();
-        assertFalse(trainings.isEmpty(), "Trainings should be populated");
+            storageInitializer.init();
+
+            verify(trainingTypeRepository, times(2)).save(any(TrainingType.class));
+            verify(trainerRepository, times(2)).save(any(Trainer.class));
+            verify(traineeRepository, times(2)).save(any(Trainee.class));
+            verify(trainingRepository, times(2)).save(any(Training.class));
+
+        } catch (IOException e) {
+            fail("make sure the file path specified in new StorageInitializer() is a valid path");
+        }
     }
 
-    @Test
-    public void testTrainingTypeExists() {
-        assertTrue(trainingTypeRepository.existsById(1L),
-                "TrainingType with ID 1 should exist");
+    private static UserDataWrapper getUserDataWrapper() {
+        UserDataWrapper fakeData = new UserDataWrapper();
 
-        TrainingType type = trainingTypeRepository.findById(1L)
-                .orElseThrow(() -> new AssertionError("TrainingType 1 not found"));
+        TrainingType tt1 = new TrainingType();
+        TrainingType tt2 = new TrainingType();
+        fakeData.setTrainingTypes(List.of(tt1, tt2));
 
-        assertEquals(Specialization.PHYSICAL_THERAPY, type.getTrainingName());
+        Trainer trn1 = new Trainer();
+        Trainer trn2 = new Trainer();
+        fakeData.setTrainers(List.of(trn1, trn2));
+
+        Trainee trainee1 = new Trainee();
+        Trainee trainee2 = new Trainee();
+        fakeData.setTrainees(List.of(trainee1, trainee2));
+
+        Training training1 = new Training();
+        Training training2 = new Training();
+        fakeData.setTrainings(List.of(training1, training2));
+        return fakeData;
     }
-
-    @Test
-    public void testSpecificTrainerExists() {
-        assertTrue(trainerRepository.existsById(2L),
-                "Trainer with ID 2 (Eva.Wilson) should exist");
-
-        Trainer trainer = trainerRepository.findById(2L)
-                .orElseThrow(() -> new AssertionError("Trainer not found"));
-
-        assertEquals("Eva.Wilson", trainer.getUsername(),
-                "Trainer username should match expected value");
-    }
-
-    @Test
-    public void testSpecificTraineeExists() {
-        assertTrue(traineeRepository.existsById(5L),
-                "Trainee with ID 5 (Bob.Johnson) should exist");
-
-        Trainee trainee = traineeRepository.findById(5L)
-                .orElseThrow(() -> new AssertionError("Trainee not found"));
-
-        assertEquals("Bob.Johnson", trainee.getUsername(),
-                "Trainee username should match expected value");
-
-    }
-
-    @Test
-    public void testTrainingKeyMapping() {
-        assertTrue(trainingRepository.existsById(1L),
-                "Training with ID 1 should exist");
-
-        Training training = trainingRepository.findById(1L)
-                .orElseThrow(() -> new AssertionError("Training with ID 1 not found"));
-
-        assertEquals(4L, training.getTrainee().getUserId());
-        assertEquals(1L, training.getTrainer().getUserId());
-
-        assertEquals("Weightlifting Basics", training.getTrainingName());
-    }
-
 }

@@ -6,7 +6,6 @@ import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
-import com.gym.spring_core.service.NumberGenerator;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,22 +27,19 @@ public class StorageInitializer {
     private TrainingTypeRepository trainingTypeRepository;
 
     private ObjectMapper objectMapper;
-    private NumberGenerator numberGenerator;
 
     public StorageInitializer(@Value("${data.file.path}") String path,
                               TraineeRepository traineeRepository,
                               TrainerRepository trainerRepository,
                               TrainingRepository trainingRepository,
                               TrainingTypeRepository trainingTypeRepository,
-                              ObjectMapper objectMapper,
-                              NumberGenerator numberGenerator) {
+                              ObjectMapper objectMapper) {
         dataFilePath = path;
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
         this.objectMapper = objectMapper;
-        this.numberGenerator = numberGenerator;
     }
 
     @PostConstruct
