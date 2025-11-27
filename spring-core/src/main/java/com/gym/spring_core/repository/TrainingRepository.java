@@ -31,15 +31,13 @@ public interface TrainingRepository extends JpaRepository<Training, Long> {
              WHERE t.trainer.username = :username
              AND (:fromDate IS NULL OR t.trainingDate >= :fromDate)
              AND (:toDate IS NULL OR t.trainingDate <= :toDate)
-             AND (:trainerName IS NULL OR t.trainer.firstName = :trainerName)
-             AND (:trainingTypeName IS NULL OR t.trainingType.trainingName = :trainingTypeName)
+             AND (:traineeName IS NULL OR t.trainee.firstName = :traineeName)
             """)
     List<Training> findTrainerTrainings(
             @Param("username") String username,
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
-            @Param("trainerName") String trainerName,
-            @Param("trainingTypeName") Specialization trainingTypeName
+            @Param("traineeName") String traineeName
     );
 
     List<Training> findByTraineeUsernameAndTrainingDateBetweenAndTrainerFirstNameAndTrainingTypeTrainingName(

@@ -37,7 +37,7 @@ CREATE TABLE trainer(
 
 
 CREATE TABLE training(
-	id INTEGER PRIMARY KEY,
+	id SERIAL PRIMARY KEY,
 	trainee_id INTEGER NOT NULL,
 	trainer_id INTEGER NOT NULL,
 	training_name VARCHAR(50) NOT NULL,

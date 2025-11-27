@@ -9,15 +9,11 @@ import jakarta.validation.constraints.Positive;
 import java.time.LocalDate;
 
 public record TrainingData(
-        long trainingId,
+        @NotBlank(message = "Trainer username must not be blank")
+        String trainerUsername,
 
-        @Positive(message = "Trainer ID must be positive")
-        @NotNull(message = "Must specify Trainer ID")
-        Long trainerId,
-
-        @Positive(message = "Trainee ID must be positive")
-        @NotNull(message = "Must specify Trainee ID")
-        Long traineeId,
+        @NotBlank(message = "Trainee username must not be blank")
+        String traineeUsername,
 
         @NotBlank(message = "Training name must not be blank")
         String trainingName,

@@ -15,6 +15,7 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
     @Query("""
             SELECT tr FROM Trainer tr
             WHERE :trainee NOT MEMBER OF tr.trainees
+            AND tr.isActive = true
             """)
     List<Trainer> findTrainersNotAssignedToTrainee(@Param("trainee") Trainee trainee);
 

@@ -2,8 +2,8 @@ package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
-import com.gym.spring_core.data.TraineeData;
-import com.gym.spring_core.model.Specialization;
+import com.gym.spring_core.data.*;
+import com.gym.spring_core.mapper.Mapper;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.Training;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -53,7 +52,7 @@ public class TraineeService {
     }
 
     @Transactional
-    public Long createTrainee(@Valid TraineeData traineeData) {
+    public Trainee createTrainee(@Valid TraineeData traineeData) {
         String firstName = traineeData.userData().firstName();
         String lastName = traineeData.userData().lastName();
         log.info("Creating trainee: {} {}", firstName, lastName);
@@ -75,15 +74,14 @@ public class TraineeService {
         Trainee t = traineeRepository.save(newTrainee);
         log.info("Successfully created Trainee with id {} and username {}", t.getUserId(), username);
 
-        return t.getUserId();
+        return t;
     }
 
     @RequiresAuth
     @Transactional
-    public Trainee updateTrainee(Long userId, @Valid TraineeData traineeData, AuthContext authContext) {
-        log.info("Updating trainee with id: {}", userId);
-
-        Trainee tr = getTrainee(userId, authContext);
+    public TraineeProfileResponse updateTrainee(String username, @Valid TraineeData traineeData, AuthContext authContext) {
+        log.info("Updating trainee with username: {}", username);
+        Trainee tr = getByUsername(username, authContext);
 
         log.debug("Trainee was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
@@ -96,9 +94,6 @@ public class TraineeService {
         Optional.ofNullable(traineeData.dayOfBirth())
                 .ifPresent(tr::setDayOfBirth);
 
-        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName());
-        tr.setUsername(username);
-
         log.debug("Trainee was successfully updated with: id= {} username = {} active status = {}",
                 tr.getUserId(),
                 tr.getUsername(),
@@ -107,7 +102,7 @@ public class TraineeService {
         log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
         traineeRepository.save(tr);
 
-        return tr;
+        return Mapper.toTraineeProfileResponse(tr);
     }
 
     @RequiresAuth
@@ -147,6 +142,14 @@ public class TraineeService {
 
     @RequiresAuth
     @Transactional(readOnly = true)
+    public TraineeProfileResponse getTraineeProfile(String username, AuthContext authContext) {
+        log.info("Fetching Trainee profile with username: {}", username);
+        Trainee tr = getByUsername(username, authContext);
+        return Mapper.toTraineeProfileResponse(tr);
+    }
+
+    @RequiresAuth
+    @Transactional(readOnly = true)
     public Trainee getByUsername(String username, AuthContext authContext) {
         log.info("Fetching Trainee with username: {}", username);
         return traineeRepository.findByUsername(username)
@@ -168,35 +171,47 @@ public class TraineeService {
 
     @RequiresAuth
     @Transactional
-    public Trainee setPassword(Long userId, String password, AuthContext authContext) {
-        log.info("Setting password of Trainee with id = {} ", userId);
-        Trainee trainee = getTrainee(userId, authContext);
+    public boolean setActive(String username, boolean isActive, AuthContext authContext) {
+        log.info("Changing Trainee status with username = {}", username);
+        Trainee trainee = getByUsername(username, authContext);
+
+        if(trainee.getIsActive() == isActive)
+            return false;
+
+        trainee.setIsActive(isActive);
+        traineeRepository.save(trainee);
+        log.info("Successfully changed active status of Trainee with id = {} to {}", trainee.getUserId(), isActive);
+
+        return true;
+    }
+
+    @RequiresAuth
+    @Transactional
+    public Trainee setPassword(String password, AuthContext authContext) {
+        String username = authContext.username();
+        log.info("Setting password of Trainee with username = {} ", username);
+        Trainee trainee = getByUsername(username, authContext);
 
         trainee.setPassword(password);
         traineeRepository.save(trainee);
-        log.info("Successfully set password of Trainee with id = {} ", userId);
+        log.info("Successfully set password of Trainee with username = {} ", username);
 
         return trainee;
     }
 
     @RequiresAuth
     @Transactional(readOnly = true)
-    public List<Training> getTraineeTrainings(String username,
-                                              LocalDate fromDate,
-                                              LocalDate toDate,
-                                              String traineeName,
-                                              Specialization trainingTypeName,
-                                              AuthContext authContext) {
-        return trainingService.getTraineeTrainingsByCriteria(username, fromDate, toDate, traineeName, trainingTypeName);
+    public TrainingListResponse getTraineeTrainings(TrainingListRequest trainingListRequest, AuthContext authContext) {
+        getByUsername(trainingListRequest.username(), authContext);
+
+        List<Training> trainingList = trainingService.getTraineeTrainingsByCriteria(trainingListRequest);
+        return Mapper.toTrainingListResponse(trainingList);
     }
 
-    @RequiresAuth
     @Transactional
-    public Trainee addTrainer(Long traineeId, Long trainerId, AuthContext authContext) {
-        Trainee trainee = getTrainee(traineeId, authContext);
-
-        Trainer trainer = trainerRepository.findById(trainerId)
-                .orElseThrow(() -> new EntityNotFoundException("Trainer not found with id = " + trainerId));
+    private Trainee addTrainer(Trainee trainee, String trainerUsername) {
+        Trainer trainer = trainerRepository.findByUsername(trainerUsername)
+                .orElseThrow(() -> new EntityNotFoundException("Trainer not found with username = " + trainerUsername));
 
         if (!trainee.getTrainers().contains(trainer)) {
             trainee.getTrainers().add(trainer);
@@ -204,6 +219,18 @@ public class TraineeService {
         }
 
         return traineeRepository.save(trainee);
+    }
+
+    @RequiresAuth
+    @Transactional
+    public TrainerListResponse addTrainers(String traineeUsername, TrainerListRequest trainerList, AuthContext authContext){
+        Trainee trainee = getByUsername(traineeUsername, authContext);
+
+        trainerList.trainerUsernameList()
+                .forEach(t -> addTrainer(trainee, t));
+
+        List<Trainer> ltr = getByUsername(traineeUsername, authContext).getTrainers();
+        return Mapper.toTrainerListResponse(ltr);
     }
 
     @RequiresAuth
@@ -220,5 +247,10 @@ public class TraineeService {
         }
 
         return traineeRepository.save(trainee);
+    }
+
+    @RequiresAuth
+    public boolean existsByUsername(AuthContext authContext){
+        return traineeRepository.existsByUsername(authContext.username());
     }
 }

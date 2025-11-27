@@ -19,12 +19,14 @@ import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 import javax.sql.DataSource;
 import java.util.Properties;
 
 @Configuration
 @EnableAspectJAutoProxy
+@EnableWebMvc
 @EnableTransactionManagement
 @ComponentScan(basePackages = "com.gym.spring_core")
 @PropertySource("classpath:application.properties")
@@ -53,6 +55,7 @@ public class ApplicationConfig {
         emf.setDataSource(dataSource);
         emf.setPackagesToScan("com.gym.spring_core.model");
         emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+        emf.setEntityManagerFactoryInterface(EntityManagerFactory.class);
 
         Properties props = new java.util.Properties();
         props.put("hibernate.dialect", dataBaseProperties.getDialect());
