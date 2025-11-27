@@ -78,7 +78,7 @@ class TraineeServiceTest {
     @Test
     void testUpdateTrainee() {
         when(usernameGenerator.calculateUsername(
-                anyLong(),
+                eq(1L),
                 eq("Johnny"),
                 eq("Doe")
         )).thenReturn("Johnny.Doe");
@@ -98,14 +98,27 @@ class TraineeServiceTest {
                 new UserData(
                         null,
                         "Johnny",
-                        null,
+                        "Doe",
                         false
                 ),
                 LocalDate.of(1990, 1, 1),
                 "456 Ave"
         );
 
-        existing = traineeService.updateTrainee(id, dto);
+        doAnswer(invocation -> {
+            String username = invocation.getArgument(1);
+            TraineeData data = invocation.getArgument(2);
+
+            existing.setFirstName(data.userData().firstName());
+            existing.setLastName(data.userData().lastName());
+            existing.setAddress(data.address());
+            existing.setActive(data.userData().isActive());
+            existing.setUsername(username);
+
+            return null;
+        }).when(traineeDAO).updateTrainee(1L, "Johnny.Doe", dto);
+
+        traineeService.updateTrainee(id, dto);
 
         assertEquals(1L, existing.getUserId());
         assertEquals("Johnny", existing.getFirstName());
@@ -114,7 +127,7 @@ class TraineeServiceTest {
         assertEquals("456 Ave", existing.getAddress());
         assertFalse(existing.isActive());
 
-        verify(traineeDAO).updateTrainee(existing);
+        verify(traineeDAO).updateTrainee(1L, "Johnny.Doe", dto);
     }
 
     @Test

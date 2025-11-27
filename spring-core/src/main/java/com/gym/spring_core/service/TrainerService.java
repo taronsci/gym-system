@@ -70,7 +70,7 @@ public class TrainerService {
 
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
-        String username = usernameGenerator.calculateUsername(userId, tr.getFirstName(), tr.getLastName());
+        String username = usernameGenerator.calculateUsername(userId, trainerData.userData().firstName(), trainerData.userData().lastName());
 
         log.info("Updating Trainer with id {} and username {}", tr.getUserId(), tr.getUsername());
         trainerDAO.updateTrainer(userId, username, trainerData);

@@ -1,6 +1,5 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.config.ApplicationConfig;
 import com.gym.spring_core.dao.TrainerDAO;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.model.Trainer;
@@ -15,7 +14,6 @@ import com.gym.spring_core.data.UserData;
 import com.gym.spring_core.model.Specialization;
 import org.junit.jupiter.api.Test;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import java.util.Optional;
 import java.util.Set;
@@ -101,15 +99,27 @@ public class TrainerServiceTest {
                 TrainingType.STRENGTH
         );
 
-        Trainer updated = trainerService.updateTrainer(1L, dto);
+        doAnswer(invocation -> {
+            String username = invocation.getArgument(1);
+            TrainerData data = invocation.getArgument(2);
 
-        assertEquals("Dave", updated.getFirstName());
+            existing.setFirstName(data.userData().firstName());
+            existing.setLastName(data.userData().lastName());
+            existing.setActive(data.userData().isActive());
+            existing.setUsername(username);
+
+            return null;
+        }).when(trainerDAO).updateTrainer(1L, "Dave.Miller", dto);
+
+        trainerService.updateTrainer(1L, dto);
+
+        assertEquals("Dave", existing.getFirstName());
         assertEquals("Dave", existing.getFirstName());
         assertEquals("Miller", existing.getLastName());
         assertEquals("Dave.Miller", existing.getUsername());
         assertFalse(existing.isActive());
 
-        verify(trainerDAO).updateTrainer(1L, existing);
+        verify(trainerDAO).updateTrainer(1L, "Dave.Miller", dto);
     }
 
     @Test
