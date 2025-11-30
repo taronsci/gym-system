@@ -1,8 +1,14 @@
 package com.gym.spring_core.data;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.util.List;
 
-public record TrainerListRequest (
+public record TrainerListRequest(
+        @Schema(
+                description = "Usernames of the trainers",
+                example = "[\"John.Doe\", \"Michael.Smith\", \"David.Miller\"]"
+        )
         List<String> trainerUsernameList
-){
+) {
 }

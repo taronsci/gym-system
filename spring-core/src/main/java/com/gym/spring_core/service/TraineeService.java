@@ -175,7 +175,7 @@ public class TraineeService {
         log.info("Changing Trainee status with username = {}", username);
         Trainee trainee = getByUsername(username, authContext);
 
-        if(trainee.getIsActive() == isActive)
+        if (trainee.getIsActive() == isActive)
             return false;
 
         trainee.setIsActive(isActive);
@@ -202,14 +202,20 @@ public class TraineeService {
     @RequiresAuth
     @Transactional(readOnly = true)
     public TrainingListResponse getTraineeTrainings(TrainingListRequest trainingListRequest, AuthContext authContext) {
+        log.info("Fetching Trainings for Trainee with username = {}", trainingListRequest.username());
         getByUsername(trainingListRequest.username(), authContext);
 
+        log.info("Calling TrainingService.getTraineeTrainingsByCriteria with criteria: {}", trainingListRequest);
         List<Training> trainingList = trainingService.getTraineeTrainingsByCriteria(trainingListRequest);
+        log.info("TrainingService returned {} trainings for Trainee with username = {}", trainingList.size(), trainingListRequest.username());
+
+        log.info("Returning TrainingListResponse for Trainee with username = {}", trainingListRequest.username());
         return Mapper.toTrainingListResponse(trainingList);
     }
 
     @Transactional
-    private Trainee addTrainer(Trainee trainee, String trainerUsername) {
+    public Trainee addTrainer(Trainee trainee, String trainerUsername) {
+        log.info("Adding Trainer with username {} to Trainee with username {}", trainerUsername, trainee.getUsername());
         Trainer trainer = trainerRepository.findByUsername(trainerUsername)
                 .orElseThrow(() -> new EntityNotFoundException("Trainer not found with username = " + trainerUsername));
 
@@ -218,24 +224,29 @@ public class TraineeService {
             trainer.getTrainees().add(trainee);
         }
 
+        log.info("Saving Trainer {} to Trainee {}", trainerUsername, trainee.getUsername());
         return traineeRepository.save(trainee);
     }
 
     @RequiresAuth
     @Transactional
-    public TrainerListResponse addTrainers(String traineeUsername, TrainerListRequest trainerList, AuthContext authContext){
+    public TrainerListResponse addTrainers(String traineeUsername, TrainerListRequest trainerList, AuthContext authContext) {
+        log.info("Adding Trainers to Trainee with username {}", traineeUsername);
         Trainee trainee = getByUsername(traineeUsername, authContext);
 
         trainerList.trainerUsernameList()
                 .forEach(t -> addTrainer(trainee, t));
 
         List<Trainer> ltr = getByUsername(traineeUsername, authContext).getTrainers();
+
+        log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
         return Mapper.toTrainerListResponse(ltr);
     }
 
     @RequiresAuth
     @Transactional
     public Trainee removeTrainer(Long traineeId, Long trainerId, AuthContext authContext) {
+        log.info("Deleting Trainer with id={} from Trainee with id={}", trainerId, traineeId);
         Trainee trainee = getTrainee(traineeId, authContext);
 
         Trainer trainer = trainerRepository.findById(trainerId)
@@ -246,11 +257,12 @@ public class TraineeService {
             trainer.getTrainees().remove(trainee);
         }
 
+        log.info("Removing Trainer with username {} from Trainee with username {}", trainer.getUsername(), trainee.getUsername());
         return traineeRepository.save(trainee);
     }
 
     @RequiresAuth
-    public boolean existsByUsername(AuthContext authContext){
+    public boolean existsByUsername(AuthContext authContext) {
         return traineeRepository.existsByUsername(authContext.username());
     }
 }

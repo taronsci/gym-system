@@ -188,9 +188,14 @@ public class TrainerService {
     @Transactional(readOnly = true)
     public TrainingListResponse getTrainerTrainings(TrainingListRequest trainingListRequest,
                                                     AuthContext authContext) {
+        log.info("Fetching Trainings for Trainer with username = {}", trainingListRequest.username());
         getByUsername(trainingListRequest.username(), authContext);
 
+        log.info("Calling TrainingService.getTrainerTrainingsByCriteria with criteria: {}", trainingListRequest);
         List<Training> trainingList = trainingService.getTrainerTrainingsByCriteria(trainingListRequest);
+        log.info("TrainingService returned {} trainings for Trainer with username = {}", trainingList.size(), trainingListRequest.username());
+
+        log.info("Returning TrainingListResponse for Trainer with username = {}", trainingListRequest.username());
         return Mapper.toTrainingListResponse(trainingList);
     }
 
@@ -202,6 +207,8 @@ public class TrainerService {
                 .orElseThrow(() -> new EntityNotFoundException("No Trainee found with username: " + traineeUsername));
 
         List<Trainer> lt = trainerRepository.findTrainersNotAssignedToTrainee(trainee);
+
+        log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
         return Mapper.toTrainerListResponse(lt);
     }
 

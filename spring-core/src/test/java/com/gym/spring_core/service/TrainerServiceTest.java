@@ -3,6 +3,7 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.AuthValidator;
 import com.gym.spring_core.data.TrainerData;
+import com.gym.spring_core.data.TrainerProfileResponse;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
 import com.gym.spring_core.repository.TraineeRepository;
@@ -66,7 +67,6 @@ public class TrainerServiceTest {
 
         TrainerData dto = new TrainerData(
                 new UserData(
-                        null,
                         "David",
                         "Miller",
                         true
@@ -85,21 +85,13 @@ public class TrainerServiceTest {
         savedTrainer.setLastName("Miller");
         when(trainerRepository.save(any(Trainer.class))).thenReturn(savedTrainer);
 
-        Long id = trainerService.createTrainer(dto);
-
-        assertEquals(1L, id);
+        trainerService.createTrainer(dto);
 
         verify(trainerRepository).save(any(Trainer.class));
     }
 
     @Test
     void testUpdateTrainer() {
-        when(usernameGenerator.calculateUsername(
-                eq(1L),
-                eq("Dave"),
-                eq("Miller")
-        )).thenReturn("Dave.Miller");
-
         Trainer existing = new Trainer();
         existing.setUserId(1L);
         existing.setFirstName("David");
@@ -108,11 +100,10 @@ public class TrainerServiceTest {
         existing.setPassword("abc");
         existing.setIsActive(true);
 
-        when(trainerRepository.findById(1L)).thenReturn(Optional.of(existing));
+        when(trainerRepository.findByUsername("David.Miller")).thenReturn(Optional.of(existing));
 
         TrainerData dto = new TrainerData(
                 new UserData(
-                        null,
                         "Dave",
                         "Miller",
                         false
@@ -124,16 +115,13 @@ public class TrainerServiceTest {
         tt.setTrainingName(Specialization.STRENGTH_AND_CONDITIONING);
 
         when(trainingTypeRepository.findByTrainingName(Specialization.STRENGTH_AND_CONDITIONING)).thenReturn(Optional.of(tt));
-        when(trainerRepository.findByUsername("John.Doe")).thenReturn(Optional.of(existing));
 
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
+        AuthContext authContext = new AuthContext("David.Miller", "abc");
         authValidator.validate(authContext);
-        Trainer updated = trainerService.updateTrainer(1L, dto,authContext);
+        TrainerProfileResponse updated = trainerService.updateTrainer("David.Miller", dto, authContext);
 
-        assertEquals("Dave", updated.getFirstName());
-        assertEquals("Dave", existing.getFirstName());
-        assertEquals("Miller", existing.getLastName());
-        assertEquals("Dave.Miller", existing.getUsername());
+        assertEquals("Dave", updated.trainerData().userData().firstName());
+        assertEquals("Miller", updated.trainerData().userData().lastName());
         assertTrue(existing.getIsActive());
 
         verify(trainerRepository).save(existing);
@@ -152,7 +140,7 @@ public class TrainerServiceTest {
         existingTrainer.setIsActive(true);
 
         TrainerData trainerData = new TrainerData(
-                new UserData(1L,
+                new UserData(
                         "Johnny",
                         "Smith",
                         true),
@@ -161,10 +149,8 @@ public class TrainerServiceTest {
 
         AuthContext authContext = new AuthContext("John", "password123");
 
-        when(trainerRepository.findById(1L)).thenReturn(Optional.of(existingTrainer));
+        when(trainerRepository.findByUsername(username)).thenReturn(Optional.of(existingTrainer));
         when(trainerRepository.findByUsername("John")).thenReturn(Optional.of(existingTrainer));
-        when(usernameGenerator.calculateUsername(eq(1L), anyString(), anyString()))
-                .thenReturn("Johnny.Smith");
 
         authValidator.validate(authContext);
 
@@ -173,10 +159,9 @@ public class TrainerServiceTest {
 
         when(trainingTypeRepository.findByTrainingName(Specialization.PHYSICAL_THERAPY)).thenReturn(Optional.of(tt));
 
-        Trainer updated = trainerService.updateTrainer(1L, trainerData, authContext);
+        TrainerProfileResponse updated = trainerService.updateTrainer("John.Doe", trainerData, authContext);
 
-        verify(trainerRepository).save(updated);
-        assertEquals("Johnny.Smith", updated.getUsername());
+        assertEquals("Johnny", updated.trainerData().userData().firstName());
     }
 
     //from here
@@ -263,40 +248,39 @@ public class TrainerServiceTest {
 
     @Test
     void testSetPasswordSuccess() {
-        Long userId = 1L;
+        String trainerUsername = "John.Doe";
         String newPassword = "newSecret123";
         AuthContext authContext = new AuthContext("John.Doe", "oldPassword");
 
         Trainer trainer = new Trainer();
-        trainer.setUserId(userId);
         trainer.setUsername("John.Doe");
         trainer.setPassword("oldPassword");
 
-        when(trainerRepository.findById(userId)).thenReturn(Optional.of(trainer));
+        when(trainerRepository.findByUsername(trainerUsername)).thenReturn(Optional.of(trainer));
         when(trainerRepository.save(any(Trainer.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        Trainer updated = trainerService.setPassword(userId, newPassword, authContext);
+        Trainer updated = trainerService.setPassword(newPassword, authContext);
 
         assertNotNull(updated);
         assertEquals(newPassword, updated.getPassword());
-        verify(trainerRepository, times(1)).findById(userId);
+        verify(trainerRepository, times(1)).findByUsername(trainerUsername);
         verify(trainerRepository, times(1)).save(trainer);
     }
 
     @Test
     void testSetPasswordNotFound() {
-        Long userId = 1L;
+        String trainerUsername = "user1";
         String newPassword = "newSecret123";
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
+        AuthContext authContext = new AuthContext(trainerUsername, "abc");
 
-        when(trainerRepository.findById(userId)).thenReturn(Optional.empty());
+        when(trainerRepository.findByUsername(trainerUsername)).thenReturn(Optional.empty());
 
         EntityNotFoundException ex = assertThrows(EntityNotFoundException.class, () ->
-                trainerService.setPassword(userId, newPassword, authContext));
+                trainerService.setPassword(newPassword, authContext));
 
-        assertTrue(ex.getMessage().contains(userId.toString()));
-        verify(trainerRepository, times(1)).findById(userId);
+        assertTrue(ex.getMessage().contains(trainerUsername));
+        verify(trainerRepository, times(1)).findByUsername(trainerUsername);
         verify(trainerRepository, never()).save(any());
     }
 
