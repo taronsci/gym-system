@@ -31,16 +31,11 @@ public class TrainerService {
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
-    private TrainingService trainingService;
-
-
     @Autowired
     public TrainerService(TrainerRepository trainerRepository,
                           TraineeRepository traineeRepository,
-                          TrainingService trainingService,
                           TrainingTypeRepository trainingTypeRepository) {
         this.trainerRepository = trainerRepository;
-        this.trainingService = trainingService;
         this.trainingTypeRepository = trainingTypeRepository;
         this.traineeRepository = traineeRepository;
     }

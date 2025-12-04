@@ -30,7 +30,7 @@ CREATE TABLE trainee(
 );
 
 CREATE TABLE trainer(
-	id SERIAL PRIMARY KEY,
+	id INTEGER PRIMARY KEY,
 	training_type_id INTEGER REFERENCES training_type(id),
 	CONSTRAINT user_id FOREIGN KEY(id) REFERENCES "users"(id) ON DELETE CASCADE
 );
@@ -42,7 +42,7 @@ CREATE TABLE training(
 	trainer_id INTEGER NOT NULL,
 	training_name VARCHAR(50) NOT NULL,
 	training_type_id INTEGER REFERENCES training_type(id),
-	training_date DATE NOT NULL,
+	training_date TIMESTAMP NOT NULL,
 	training_duration SMALLINT NOT NULL,
 	CONSTRAINT fk_trainer FOREIGN KEY(trainer_id) REFERENCES trainer(id),
 	CONSTRAINT fk_trainee FOREIGN KEY(trainee_id) REFERENCES trainee(id) ON DELETE CASCADE

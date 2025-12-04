@@ -26,8 +26,8 @@ import java.util.Optional;
 @Service
 public class TrainingService {
 
-    private TraineeRepository traineeRepository;
-    private TrainerRepository trainerRepository;
+    private TraineeService traineeService;
+    private TrainerService trainerService;
     private TrainingTypeRepository trainingTypeRepository;
     private TrainingRepository trainingRepository;
 
@@ -35,10 +35,10 @@ public class TrainingService {
 
     public TrainingService(TrainingRepository trainingRepository,
                            TrainingTypeRepository trainingTypeRepository,
-                           TrainerRepository trainerRepository,
-                           TraineeRepository traineeRepository) {
-        this.traineeRepository = traineeRepository;
-        this.trainerRepository = trainerRepository;
+                           TrainerService trainerService,
+                           TraineeService traineeService) {
+        this.traineeService = traineeService;
+        this.trainerService = trainerService;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
     }
@@ -56,10 +56,8 @@ public class TrainingService {
         String trainerUsername = trainingData.trainerUsername();
         String traineeUsername = trainingData.traineeUsername();
 
-        Trainer trainer = trainerRepository.findByUsername(trainerUsername)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with username %s not found", trainerUsername)));
-        Trainee trainee = traineeRepository.findByUsername(traineeUsername)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainee with username %s not found", traineeUsername)));
+        Trainer trainer = trainerService.getByUsername(trainerUsername, authContext);
+        Trainee trainee = traineeService.getByUsername(traineeUsername, authContext);
 
         Training newTraining = new Training();
 
@@ -83,13 +81,15 @@ public class TrainingService {
         return t.getTrainingId();
     }
 
+    @RequiresAuth
     @Transactional(readOnly = true)
-    public Training getTraining(Long trainingId) {
+    public Training getTraining(Long trainingId, AuthContext authContext) {
         log.info("Fetching training with trainingId = {}", trainingId);
         return trainingRepository.findById(trainingId)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Training with id %d not found", trainingId)));
     }
 
+    @RequiresAuth
     @Transactional(readOnly = true)
     public TrainingType getTrainingType(Specialization specialization) {
         return trainingTypeRepository.findByTrainingName(specialization)
@@ -102,6 +102,7 @@ public class TrainingService {
         return new TrainingTypeListResponse(ltt);
     }
 
+    @RequiresAuth
     @Transactional(readOnly = true)
     public List<Training> getTraineeTrainingsByCriteria(TrainingListRequest trainingListRequest) {
         TrainingType tt = getTrainingType(trainingListRequest.trainingType().getTrainingName());

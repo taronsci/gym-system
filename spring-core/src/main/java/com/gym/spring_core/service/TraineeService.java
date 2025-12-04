@@ -30,14 +30,10 @@ public class TraineeService {
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
-    private TrainingService trainingService;
-
     @Autowired
     public TraineeService(TraineeRepository traineeRepository,
-                          TrainerRepository trainerRepository,
-                          TrainingService trainingService) {
+                          TrainerRepository trainerRepository) {
         this.traineeRepository = traineeRepository;
-        this.trainingService = trainingService;
         this.trainerRepository = trainerRepository;
     }
 
@@ -250,7 +246,7 @@ public class TraineeService {
         Trainee trainee = getTrainee(traineeId, authContext);
 
         Trainer trainer = trainerRepository.findById(trainerId)
-                .orElseThrow(() -> new EntityNotFoundException("Trainer not found with id = " + trainerId));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer not found with id = %s", trainerId)));
 
         if (trainee.getTrainers().contains(trainer)) {
             trainee.getTrainers().remove(trainer);

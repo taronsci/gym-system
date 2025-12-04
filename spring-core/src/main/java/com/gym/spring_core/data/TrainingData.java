@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record TrainingData(
         @Schema(description = "Username of the trainer", example = "John.Doe")
@@ -28,11 +28,11 @@ public record TrainingData(
         @Schema(description = "Date of the training", example = "2025-11-30T14:00:00")
         @NotNull(message = "Training date must be specified")
         @FutureOrPresent(message = "Training date must be in the present or future")
-        LocalDate trainingDate,
+        LocalDateTime trainingDate,
 
         @Schema(description = "Duration of the training in minutes", example = "60")
         @NotNull(message = "Training duration must be specified")
         @Positive(message = "Training duration must be positive")
-        Short trainingDuration
+        Integer trainingDuration
 ) {
 }
