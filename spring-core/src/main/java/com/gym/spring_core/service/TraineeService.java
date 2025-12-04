@@ -3,10 +3,8 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.TraineeData;
-import com.gym.spring_core.model.Specialization;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
-import com.gym.spring_core.model.Training;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -17,8 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 @Slf4j
@@ -31,14 +27,10 @@ public class TraineeService {
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
-    private TrainingService trainingService;
-
     @Autowired
     public TraineeService(TraineeRepository traineeRepository,
-                          TrainerRepository trainerRepository,
-                          TrainingService trainingService) {
+                          TrainerRepository trainerRepository) {
         this.traineeRepository = traineeRepository;
-        this.trainingService = trainingService;
         this.trainerRepository = trainerRepository;
     }
 
@@ -180,23 +172,12 @@ public class TraineeService {
     }
 
     @RequiresAuth
-    @Transactional(readOnly = true)
-    public List<Training> getTraineeTrainings(String username,
-                                              LocalDate fromDate,
-                                              LocalDate toDate,
-                                              String traineeName,
-                                              Specialization trainingTypeName,
-                                              AuthContext authContext) {
-        return trainingService.getTraineeTrainingsByCriteria(username, fromDate, toDate, traineeName, trainingTypeName);
-    }
-
-    @RequiresAuth
     @Transactional
     public Trainee addTrainer(Long traineeId, Long trainerId, AuthContext authContext) {
         Trainee trainee = getTrainee(traineeId, authContext);
 
         Trainer trainer = trainerRepository.findById(trainerId)
-                .orElseThrow(() -> new EntityNotFoundException("Trainer not found with id = " + trainerId));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer not found with id = %s", trainerId)));
 
         if (!trainee.getTrainers().contains(trainer)) {
             trainee.getTrainers().add(trainer);
@@ -212,7 +193,7 @@ public class TraineeService {
         Trainee trainee = getTrainee(traineeId, authContext);
 
         Trainer trainer = trainerRepository.findById(trainerId)
-                .orElseThrow(() -> new EntityNotFoundException("Trainer not found with id = " + trainerId));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer not found with id = %s", trainerId)));
 
         if (trainee.getTrainers().contains(trainer)) {
             trainee.getTrainers().remove(trainer);

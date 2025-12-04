@@ -15,14 +15,14 @@ public interface TrainingRepository extends JpaRepository<Training, Long> {
              WHERE t.trainee.username = :username
              AND (:fromDate IS NULL OR t.trainingDate >= :fromDate)
              AND (:toDate IS NULL OR t.trainingDate <= :toDate)
-             AND (:traineeName IS NULL OR t.trainee.firstName = :traineeName)
+             AND (:trainerName IS NULL OR t.trainer.firstName = :trainerName)
              AND (:trainingTypeName IS NULL OR t.trainingType.trainingName = :trainingTypeName)
             """)
     List<Training> findTraineeTrainings(
             @Param("username") String username,
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
-            @Param("trainerName") String traineeName,
+            @Param("trainerName") String trainerName,
             @Param("trainingTypeName") Specialization trainingTypeName
     );
 
@@ -31,14 +31,14 @@ public interface TrainingRepository extends JpaRepository<Training, Long> {
              WHERE t.trainer.username = :username
              AND (:fromDate IS NULL OR t.trainingDate >= :fromDate)
              AND (:toDate IS NULL OR t.trainingDate <= :toDate)
-             AND (:trainerName IS NULL OR t.trainer.firstName = :trainerName)
+             AND (:traineeName IS NULL OR t.trainee.firstName = :traineeName)
              AND (:trainingTypeName IS NULL OR t.trainingType.trainingName = :trainingTypeName)
             """)
     List<Training> findTrainerTrainings(
             @Param("username") String username,
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate,
-            @Param("trainerName") String trainerName,
+            @Param("traineeName") String traineeName,
             @Param("trainingTypeName") Specialization trainingTypeName
     );
 

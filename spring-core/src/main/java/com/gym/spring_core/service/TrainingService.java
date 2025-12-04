@@ -4,8 +4,6 @@ import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.TrainingData;
 import com.gym.spring_core.model.*;
-import com.gym.spring_core.repository.TraineeRepository;
-import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -23,8 +21,8 @@ import java.util.List;
 @Service
 public class TrainingService {
 
-    private TraineeRepository traineeRepository;
-    private TrainerRepository trainerRepository;
+    private TraineeService traineeService;
+    private TrainerService trainerService;
     private TrainingTypeRepository trainingTypeRepository;
     private TrainingRepository trainingRepository;
 
@@ -32,10 +30,10 @@ public class TrainingService {
 
     public TrainingService(TrainingRepository trainingRepository,
                            TrainingTypeRepository trainingTypeRepository,
-                           TrainerRepository trainerRepository,
-                           TraineeRepository traineeRepository) {
-        this.traineeRepository = traineeRepository;
-        this.trainerRepository = trainerRepository;
+                           TrainerService trainerService,
+                           TraineeService traineeService) {
+        this.traineeService = traineeService;
+        this.trainerService = trainerService;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
     }
@@ -53,10 +51,8 @@ public class TrainingService {
         Long trainerId = trainingData.trainerId();
         Long traineeId = trainingData.traineeId();
 
-        Trainer trainer = trainerRepository.findById(trainerId)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with id %d not found", trainerId)));
-        Trainee trainee = traineeRepository.findById(traineeId)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainee with id %d not found", traineeId)));
+        Trainer trainer = trainerService.getTrainer(trainerId, authContext);
+        Trainee trainee = traineeService.getTrainee(traineeId, authContext);
 
         Training newTraining = new Training();
 
@@ -80,28 +76,37 @@ public class TrainingService {
         return t.getTrainingId();
     }
 
+    @RequiresAuth
     @Transactional(readOnly = true)
-    public Training getTraining(Long trainingId) {
+    public Training getTraining(Long trainingId, AuthContext authContext) {
         log.info("Fetching training with trainingId = {}", trainingId);
         return trainingRepository.findById(trainingId)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Training with id %d not found", trainingId)));
     }
 
+    @RequiresAuth
     @Transactional(readOnly = true)
     public List<Training> getTraineeTrainingsByCriteria(String username,
                                                         LocalDate fromDate,
                                                         LocalDate toDate,
-                                                        String traineeName,
-                                                        Specialization trainingTypeName) {
-        return trainingRepository.findTraineeTrainings(username, fromDate, toDate, traineeName, trainingTypeName);
+                                                        String trainerName,
+                                                        Specialization trainingTypeName,
+                                                        AuthContext authContext) {
+        traineeService.getByUsername(username, authContext);
+        trainerService.getByUsername(trainerName, authContext);
+        return trainingRepository.findTraineeTrainings(username, fromDate, toDate, trainerName, trainingTypeName);
     }
 
+    @RequiresAuth
     @Transactional(readOnly = true)
     public List<Training> getTrainerTrainingsByCriteria(String username,
                                                         LocalDate fromDate,
                                                         LocalDate toDate,
-                                                        String trainerName,
-                                                        Specialization trainingTypeName) {
-        return trainingRepository.findTrainerTrainings(username, fromDate, toDate, trainerName, trainingTypeName);
+                                                        String traineeName,
+                                                        Specialization trainingTypeName,
+                                                        AuthContext authContext) {
+        traineeService.getByUsername(traineeName, authContext);
+        trainerService.getByUsername(username, authContext);
+        return trainingRepository.findTrainerTrainings(username, fromDate, toDate, traineeName, trainingTypeName);
     }
 }

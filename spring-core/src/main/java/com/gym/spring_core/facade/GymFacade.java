@@ -36,7 +36,7 @@ public class GymFacade {
     }
 
     public String deleteTrainee(Long userId, AuthContext authContext) {
-        return traineeService.deleteTraineeById(userId,authContext);
+        return traineeService.deleteTraineeById(userId, authContext);
     }
 
     public Trainee getTrainee(Long userId, AuthContext authContext) {
@@ -49,11 +49,11 @@ public class GymFacade {
     }
 
     public Trainer updateTrainer(Long userId, TrainerData trainerData, AuthContext authContext) {
-        return trainerService.updateTrainer(userId, trainerData,authContext);
+        return trainerService.updateTrainer(userId, trainerData, authContext);
     }
 
     public Trainer getTrainer(Long userId, AuthContext authContext) {
-        return trainerService.getTrainer(userId,authContext);
+        return trainerService.getTrainer(userId, authContext);
     }
 
     //training
@@ -61,7 +61,7 @@ public class GymFacade {
         return trainingService.createTraining(trainingData, authContext);
     }
 
-    public Training getTraining(Long trainingId) {
-        return trainingService.getTraining(trainingId);
+    public Training getTraining(Long trainingId, AuthContext authContext) {
+        return trainingService.getTraining(trainingId, authContext);
     }
 }

@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,16 +30,11 @@ public class TrainerService {
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
-    private TrainingService trainingService;
-
-
     @Autowired
     public TrainerService(TrainerRepository trainerRepository,
                           TraineeRepository traineeRepository,
-                          TrainingService trainingService,
                           TrainingTypeRepository trainingTypeRepository) {
         this.trainerRepository = trainerRepository;
-        this.trainingService = trainingService;
         this.trainingTypeRepository = trainingTypeRepository;
         this.traineeRepository = traineeRepository;
     }
@@ -141,7 +135,7 @@ public class TrainerService {
     @Transactional
     public Trainer changeActive(Long userId, AuthContext authContext) {
         log.info("Changing Trainer status with id = {} ", userId);
-        Trainer trainer = getTrainer(userId,authContext);
+        Trainer trainer = getTrainer(userId, authContext);
 
         trainer.setIsActive(!trainer.getIsActive());
         trainerRepository.save(trainer);
@@ -161,17 +155,6 @@ public class TrainerService {
         log.info("Successfully set password of Trainer with id = {} ", userId);
 
         return trainer;
-    }
-
-    @RequiresAuth
-    @Transactional(readOnly = true)
-    public List<Training> getTrainerTrainings(String username,
-                                              LocalDate fromDate,
-                                              LocalDate toDate,
-                                              String trainerName,
-                                              Specialization trainingTypeName,
-                                              AuthContext authContext) {
-        return trainingService.getTrainerTrainingsByCriteria(username, fromDate, toDate, trainerName, trainingTypeName);
     }
 
     @RequiresAuth

@@ -31,25 +31,33 @@ public class UsernameGenerator {
 
         boolean existsInTrainees;
         boolean existsInTrainers;
-        do {
-            boolean result = Optional.ofNullable(userId).isEmpty();
+        boolean result = Optional.ofNullable(userId).isEmpty();
 
-            existsInTrainees = result
-                    ? traineeRepository.existsByUsername(username)
-                    : traineeRepository.existsByUsernameAndUserIdNot(username, userId);
+        existsInTrainees = existsInTraineeRepo(result, username, userId);
+        existsInTrainers = existsInTrainerRepo(result, username, userId);
 
-            existsInTrainers = result
-                    ? trainerRepository.existsByUsername(username)
-                    : trainerRepository.existsByUsernameAndUserIdNot(username, userId);
+        while (existsInTrainees || existsInTrainers) {
+            i++;
+            username = baseUsername + i;
 
-            if (existsInTrainees || existsInTrainers) {
-                i++;
-                username = baseUsername + i;
-            }
-        } while (existsInTrainees || existsInTrainers);
+            existsInTrainees = existsInTraineeRepo(result, username, userId);
+            existsInTrainers = existsInTrainerRepo(result, username, userId);
+        }
 
         log.info("Calculated username of trainee with id = {} is {}", userId, username);
 
         return username;
+    }
+
+    public boolean existsInTraineeRepo(boolean result, String username, Long userId) {
+        return result
+                ? traineeRepository.existsByUsername(username)
+                : traineeRepository.existsByUsernameAndUserIdNot(username, userId);
+    }
+
+    public boolean existsInTrainerRepo(boolean result, String username, Long userId) {
+        return result
+                ? trainerRepository.existsByUsername(username)
+                : trainerRepository.existsByUsernameAndUserIdNot(username, userId);
     }
 }

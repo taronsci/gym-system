@@ -15,7 +15,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,10 +28,10 @@ public class TrainingServiceTest {
     private TrainingRepository trainingRepository;
 
     @Mock
-    private TrainerRepository trainerRepository;
+    private TrainerService trainerService;
 
     @Mock
-    private TraineeRepository traineeRepository;
+    private TraineeService traineeService;
 
     @Mock
     private TrainingTypeRepository trainingTypeRepository;
@@ -58,8 +58,8 @@ public class TrainingServiceTest {
                 202L,
                 "Morning Session",
                 1L,
-                LocalDate.of(2025, 10, 31),
-                (short) 60
+                LocalDateTime.of(2025, 10, 31, 11,0),
+                60
         );
 
         Trainer existingTrainer = new Trainer();
@@ -81,11 +81,10 @@ public class TrainingServiceTest {
         tt.setId(1L);
         tt.setTrainingName(Specialization.GENERAL);
 
-        when(trainerRepository.findById(101L)).thenReturn(Optional.of(existingTrainer));
-        when(traineeRepository.findById(202L)).thenReturn(Optional.of(existingTrainee));
-        when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(tt));
-
         AuthContext authContext = new AuthContext("John.Doe", "password123");
+        when(trainerService.getTrainer(101L, authContext)).thenReturn(existingTrainer);
+        when(traineeService.getTrainee(202L, authContext)).thenReturn(existingTrainee);
+        when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(tt));
 
         when(trainingRepository.save(any(Training.class))).thenAnswer(invocation -> {
             Training training = invocation.getArgument(0);
@@ -121,15 +120,16 @@ public class TrainingServiceTest {
                 202L,
                 "Morning Session",
                 1L, //TrainingType.CARDIO,
-                LocalDate.of(2025, 10, 31),
-                (short) 60
+                LocalDateTime.of(2025, 10, 31, 10,30),
+                60
         );
+        AuthContext authContext = new AuthContext("John.Doe", "pass");
 
         Training mockTraining = new Training();
 
         when(trainingRepository.findById(1L)).thenReturn(Optional.of(mockTraining));
 
-        Training result = trainingService.getTraining(1L);
+        Training result = trainingService.getTraining(1L, authContext);
 
         assertEquals(mockTraining, result);
     }
@@ -138,9 +138,11 @@ public class TrainingServiceTest {
     void testGetTrainingNotFound() {
         long trainerId = 99L;
         long traineeId = 100L;
+        AuthContext authContext = new AuthContext("John.Doe", "pass");
+
         when(trainingRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> trainingService.getTraining(2L));
+        assertThrows(EntityNotFoundException.class, () -> trainingService.getTraining(2L, authContext));
 
         verify(trainingRepository, times(1)).findById(any(Long.class));
     }
