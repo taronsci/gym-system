@@ -48,8 +48,7 @@ public class UserController {
             @ApiResponse(responseCode = "200", description = "User login successful"),
             @ApiResponse(responseCode = "401", description = "User login failed")
     })
-    public ResponseEntity<?> login(@Valid @RequestBody AuthContext authContext,
-                                   @RequestHeader(value = "transactionId", required = false) String transactionId) {
+    public ResponseEntity<?> login(@Valid @RequestBody AuthContext authContext) {
         return ResponseEntity.ok().build();
     }
 
@@ -64,7 +63,6 @@ public class UserController {
             @ApiResponse(responseCode = "401", description = "User verification failed")
     })
     public ResponseEntity<?> changeLogin(@Valid @RequestBody ChangePasswordRequest passwordRequest,
-                                         @RequestHeader(value = "transactionId", required = false) String transactionId,
                                          AuthContext authContext) {
         if (trainerService.existsByUsername(authContext))
             trainerService.setPassword(passwordRequest.newPassword(), authContext);

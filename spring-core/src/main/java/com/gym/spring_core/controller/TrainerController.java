@@ -27,6 +27,7 @@ public class TrainerController {
     }
 
     @PostMapping("/trainers")
+    @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Trainer registration",
             description = "Creates a new Trainer"
@@ -36,18 +37,19 @@ public class TrainerController {
             @ApiResponse(responseCode = "400", description = "Invalid request data"),
 
     })
-    public ResponseEntity<AuthContext> registerTrainee(@Valid @RequestBody TrainerData trainerData,
+    public AuthContext registerTrainee(@Valid @RequestBody TrainerData trainerData,
                                                        @RequestHeader(value = "transactionId", required = false) String transactionId) {
         log.info("Incoming request: POST /trainers");
         Trainer tr = trainerService.createTrainer(trainerData);
         AuthContext authContext = new AuthContext(tr.getUsername(), tr.getPassword());
 
         log.info("Response: 201 CREATED – trainer = {} with id = {}", tr.getUsername(), tr.getUserId());
-        return ResponseEntity.ok(authContext);
+        return authContext;
     }
 
     @GetMapping("/trainers/{username}")
     @RequiresAuth
+    @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Get Trainer profile",
             description = "Get Trainer profile identified by username"
@@ -57,14 +59,13 @@ public class TrainerController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainer not found"),
     })
-    public ResponseEntity<TrainerProfileResponse> getTrainerProfile(@PathVariable String username,
-                                                                    @RequestHeader(value = "transactionId", required = false) String transactionId,
-                                                                    AuthContext authContext) {
+    public TrainerProfileResponse getTrainerProfile(@PathVariable String username,
+                                                    AuthContext authContext) {
         log.info("Incoming request: GET /trainers/{}", username);
         TrainerProfileResponse response = trainerService.getTrainerProfile(username, authContext);
 
         log.info("Response: 200 OK – retrieved trainer={}", username);
-        return ResponseEntity.ok(response);
+        return response;
     }
 
     @PatchMapping("/trainers/{username}")
@@ -81,7 +82,6 @@ public class TrainerController {
     })
     public ResponseEntity<?> activateTrainer(@PathVariable String username,
                                              @RequestBody boolean isActive,
-                                             @RequestHeader(value = "transactionId", required = false) String transactionId,
                                              AuthContext authContext) {
         log.info("Incoming request: PATCH /trainers/{}/status isActive={}", username, isActive);
 
@@ -96,6 +96,7 @@ public class TrainerController {
 
     @PutMapping("/trainers/{username}")
     @RequiresAuth
+    @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Update Trainer profile",
             description = "Sets fields of Trainer to the provided value"
@@ -106,41 +107,19 @@ public class TrainerController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainer not found"),
     })
-    public ResponseEntity<TrainerProfileResponse> updateTrainerProfile(@PathVariable String username,
-                                                                       @Valid @RequestBody TrainerData trainerData,
-                                                                       @RequestHeader(value = "transactionId", required = false) String transactionId,
-                                                                       AuthContext authContext) {
+    public TrainerProfileResponse updateTrainerProfile(@PathVariable String username,
+                                                       @Valid @RequestBody TrainerData trainerData,
+                                                       AuthContext authContext) {
         log.info("Incoming request: PUT /trainers/{}", username);
         TrainerProfileResponse tpr = trainerService.updateTrainer(username, trainerData, authContext);
 
         log.info("Response: 200 OK – trainer={} profile updated", username);
-        return ResponseEntity.ok(tpr);
-    }
-
-    @GetMapping("/trainers/trainings")
-    @RequiresAuth
-    @Operation(
-            summary = "Get Trainer Trainings list",
-            description = "Get the Training list of the Trainer identified by username"
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Training list was returned successfully"),
-            @ApiResponse(responseCode = "400", description = "Invalid request data"),
-            @ApiResponse(responseCode = "401", description = "User verification failed"),
-            @ApiResponse(responseCode = "404", description = "Trainer not found"),
-    })
-    public ResponseEntity<TrainingListResponse> getTrainerTrainingsList(@Valid @RequestBody TrainingListRequest trainingListRequest,
-                                                                        @RequestHeader(value = "transactionId", required = false) String transactionId,
-                                                                        AuthContext authContext) {
-        log.info("Incoming request: GET /trainers/trainings");
-        TrainingListResponse tlr = trainerService.getTrainerTrainings(trainingListRequest, authContext);
-
-        log.info("Response: 200 OK – returned trainer={} trainings list", trainingListRequest.username());
-        return ResponseEntity.ok(tlr);
+        return tpr;
     }
 
     @GetMapping("/trainers/{username}/trainees")
     @RequiresAuth
+    @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Get available Trainers for Trainee",
             description = "Get the available Trainers for the given Trainee identified by username"
@@ -151,14 +130,13 @@ public class TrainerController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
-    public ResponseEntity<TrainerListResponse> getNotAssignedOnTraineeActiveTrainers(@PathVariable String username,
-                                                                                     @RequestHeader(value = "transactionId", required = false) String transactionId,
-                                                                                     AuthContext authContext) {
+    public TrainerListResponse getNotAssignedOnTraineeActiveTrainers(@PathVariable String username,
+                                                                     AuthContext authContext) {
         log.info("Incoming request: GET /trainers/{}/trainees", username);
         TrainerListResponse tlr = trainerService.getAvailableTrainersForTrainee(username, authContext);
 
         log.info("Response: 200 OK – returned available trainers list for trainee={}", username);
-        return ResponseEntity.ok(tlr);
+        return tlr;
     }
 
 }

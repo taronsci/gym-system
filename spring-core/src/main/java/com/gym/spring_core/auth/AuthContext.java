@@ -5,9 +5,11 @@ import jakarta.validation.constraints.NotBlank;
 
 public record AuthContext(
         @NotBlank
-        @Schema(description = "Username of the user", example = "john.doe") String username,
+        @Schema(description = "Username of the user", example = "john.doe")
+        String username,
 
         @NotBlank
-        @Schema(description = "Password of the user", example = "P@ssw0rd") String password
+        @Schema(description = "Password of the user", example = "P@ssw0rd")
+        String password
 ) {
 }

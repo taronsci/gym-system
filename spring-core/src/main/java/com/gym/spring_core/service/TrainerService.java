@@ -3,7 +3,7 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
-import com.gym.spring_core.mapper.Mapper;
+import com.gym.spring_core.mapper.TrainerMapper;
 import com.gym.spring_core.model.Trainer;
 import jakarta.validation.Valid;
 import com.gym.spring_core.model.*;
@@ -98,7 +98,7 @@ public class TrainerService {
         log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
         trainerRepository.save(tr);
 
-        return Mapper.toTrainerProfileResponse(tr);
+        return TrainerMapper.toTrainerProfileResponse(tr);
     }
 
     @Transactional(readOnly = true)
@@ -125,7 +125,7 @@ public class TrainerService {
     public TrainerProfileResponse getTrainerProfile(String username, AuthContext authContext) {
         log.info("Fetching Trainer profile with username: {}", username);
         Trainer tr = getByUsername(username, authContext);
-        return Mapper.toTrainerProfileResponse(tr);
+        return TrainerMapper.toTrainerProfileResponse(tr);
     }
 
     @RequiresAuth
@@ -181,21 +181,6 @@ public class TrainerService {
 
     @RequiresAuth
     @Transactional(readOnly = true)
-    public TrainingListResponse getTrainerTrainings(TrainingListRequest trainingListRequest,
-                                                    AuthContext authContext) {
-        log.info("Fetching Trainings for Trainer with username = {}", trainingListRequest.username());
-        getByUsername(trainingListRequest.username(), authContext);
-
-        log.info("Calling TrainingService.getTrainerTrainingsByCriteria with criteria: {}", trainingListRequest);
-        List<Training> trainingList = trainingService.getTrainerTrainingsByCriteria(trainingListRequest);
-        log.info("TrainingService returned {} trainings for Trainer with username = {}", trainingList.size(), trainingListRequest.username());
-
-        log.info("Returning TrainingListResponse for Trainer with username = {}", trainingListRequest.username());
-        return Mapper.toTrainingListResponse(trainingList);
-    }
-
-    @RequiresAuth
-    @Transactional(readOnly = true)
     public TrainerListResponse getAvailableTrainersForTrainee(String traineeUsername, AuthContext authContext) {
         log.info("Fetching available Trainers for Trainee with username = {} ", traineeUsername);
         Trainee trainee = traineeRepository.findByUsername(traineeUsername)
@@ -204,7 +189,7 @@ public class TrainerService {
         List<Trainer> lt = trainerRepository.findTrainersNotAssignedToTrainee(trainee);
 
         log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
-        return Mapper.toTrainerListResponse(lt);
+        return TrainerMapper.toTrainerListResponse(lt);
     }
 
     @RequiresAuth

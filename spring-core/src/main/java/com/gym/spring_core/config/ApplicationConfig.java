@@ -7,13 +7,7 @@ import com.gym.spring_core.auth.AuthValidator;
 import com.gym.spring_core.interceptor.TransactionIdInterceptor;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
-//import io.swagger.v3.oas.models.info.Info;
-//import io.swagger.v3.oas.models.OpenAPI;
 import jakarta.persistence.EntityManagerFactory;
-
-//import org.springdoc.core.properties.SpringDocConfigProperties;
-//import org.springdoc.core.properties.SwaggerUiConfigProperties;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
@@ -42,11 +36,14 @@ import java.util.Properties;
 @EnableJpaRepositories(basePackages = "com.gym.spring_core.repository")
 public class ApplicationConfig implements WebMvcConfigurer {
 
-    public ApplicationConfig() {
+    private DataBaseProperties dataBaseProperties;
+
+    public ApplicationConfig(DataBaseProperties dataBaseProperties) {
+        this.dataBaseProperties = dataBaseProperties;
     }
 
     @Bean
-    public DataSource dataSource(DataBaseProperties dataBaseProperties) {
+    public DataSource dataSource() {
         DriverManagerDataSource ds = new DriverManagerDataSource();
         ds.setUrl(dataBaseProperties.getUrl());
         ds.setUsername(dataBaseProperties.getUsername());
@@ -56,7 +53,7 @@ public class ApplicationConfig implements WebMvcConfigurer {
     }
 
     @Bean
-    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource, DataBaseProperties dataBaseProperties) {
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(DataSource dataSource) {
         LocalContainerEntityManagerFactoryBean emf = new LocalContainerEntityManagerFactoryBean();
         emf.setDataSource(dataSource);
         emf.setPackagesToScan("com.gym.spring_core.model");
@@ -82,13 +79,11 @@ public class ApplicationConfig implements WebMvcConfigurer {
         return new JpaTransactionManager(entityManagerFactory);
     }
 
-    @Lazy
     @Bean
     public AuthValidator authValidator(TraineeRepository traineeRepository, TrainerRepository trainerRepository) {
         return new AuthValidator(traineeRepository, trainerRepository);
     }
 
-    @Lazy
     @Bean
     public AuthAspect authAspect(AuthValidator authValidator) {
         return new AuthAspect(authValidator);
@@ -104,21 +99,6 @@ public class ApplicationConfig implements WebMvcConfigurer {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
         return mapper;
-    }
-
-    @Bean
-    public DataBaseProperties dataBaseProperties(
-            @Value("${jdbc.url}") String url,
-            @Value("${jdbc.username}") String username,
-            @Value("${jdbc.password}") String password,
-            @Value("${jdbc.driver}") String driver,
-            @Value("${hibernate.dialect}") String dialect,
-            @Value("${hibernate.hbm2ddl.auto}") String hbm2ddlAuto,
-            @Value("${hibernate.show_sql}") String showSql) {
-
-        System.out.println("DataBaseProperties bean created successfully. URL: " + url);
-
-        return new DataBaseProperties(url, username, password, driver, dialect, hbm2ddlAuto, showSql);
     }
 
     public void addResourceHandlers(ResourceHandlerRegistry registry) {

@@ -4,8 +4,6 @@ import com.gym.spring_core.auth.AuthContext;
 
 import com.gym.spring_core.data.TrainingData;
 import com.gym.spring_core.model.*;
-import com.gym.spring_core.repository.TraineeRepository;
-import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -54,7 +52,7 @@ public class TrainingServiceTest {
     void testTrainingCreation() {
         trainingData = new TrainingData(
                 "John.Doe",
-                "John.Doe",
+                "John.Doe1",
                 "Morning Session",
                 1L,
                 LocalDateTime.of(2025, 10, 31, 11,0),
@@ -72,7 +70,7 @@ public class TrainingServiceTest {
         existingTrainee.setUserId(202L);
         existingTrainee.setFirstName("John");
         existingTrainee.setLastName("Doe");
-        existingTrainee.setUsername("John.Doe");
+        existingTrainee.setUsername("John.Doe1");
         existingTrainee.setPassword("password123");
         existingTrainee.setIsActive(true);
 
@@ -81,8 +79,8 @@ public class TrainingServiceTest {
         tt.setTrainingName(Specialization.GENERAL);
 
         AuthContext authContext = new AuthContext("John.Doe", "password123");
-        when(trainerService.getTrainer(101L, authContext)).thenReturn(existingTrainer);
-        when(traineeService.getTrainee(202L, authContext)).thenReturn(existingTrainee);
+        when(trainerService.getByUsername("John.Doe", authContext)).thenReturn(existingTrainer);
+        when(traineeService.getByUsername("John.Doe1", authContext)).thenReturn(existingTrainee);
         when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(tt));
 
         when(trainingRepository.save(any(Training.class))).thenAnswer(invocation -> {
@@ -107,8 +105,6 @@ public class TrainingServiceTest {
         assertEquals(trainingData.trainingTypeId(), capturedTraining.getTrainingType().getId());
         assertEquals(trainingData.trainingDuration(), capturedTraining.getTrainingDuration());
         assertEquals(trainingData.trainingDate(), capturedTraining.getTrainingDate());
-//        assertEquals(trainingData.trainerId(), capturedTraining.getTrainer().getUserId());
-//        assertEquals(trainingData.traineeId(), capturedTraining.getTrainee().getUserId());
     }
 
     @Test

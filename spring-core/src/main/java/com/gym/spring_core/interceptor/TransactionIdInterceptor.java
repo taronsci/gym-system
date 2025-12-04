@@ -5,17 +5,13 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import java.util.Optional;
-
 public class TransactionIdInterceptor implements HandlerInterceptor {
     @Override
     public boolean preHandle(HttpServletRequest request,
                              HttpServletResponse response,
                              Object handler) {
 
-        String transactionId = Optional.ofNullable(request.getHeader("transactionId"))
-                .orElse(java.util.UUID.randomUUID().toString());
-
+        String transactionId = java.util.UUID.randomUUID().toString();
         MDC.put("transactionId", transactionId);
 
         return true;

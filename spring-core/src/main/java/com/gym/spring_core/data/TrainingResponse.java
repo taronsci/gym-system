@@ -2,13 +2,13 @@ package com.gym.spring_core.data;
 
 import com.gym.spring_core.model.TrainingType;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record TrainingResponse(
         String trainingName,
-        LocalDate trainingDate,
+        LocalDateTime trainingDate,
         TrainingType trainingType,
-        Short trainingDuration,
+        Integer trainingDuration,
         String trainerUsername
 ){
 }

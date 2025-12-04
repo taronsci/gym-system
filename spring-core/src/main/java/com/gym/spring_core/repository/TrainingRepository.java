@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface TrainingRepository extends JpaRepository<Training, Long> {
@@ -20,8 +20,8 @@ public interface TrainingRepository extends JpaRepository<Training, Long> {
             """)
     List<Training> findTraineeTrainings(
             @Param("username") String username,
-            @Param("fromDate") LocalDate fromDate,
-            @Param("toDate") LocalDate toDate,
+            @Param("fromDate") LocalDateTime fromDate,
+            @Param("toDate") LocalDateTime toDate,
             @Param("trainerName") String trainerName,
             @Param("trainingTypeName") Specialization trainingTypeName
     );
@@ -35,15 +35,15 @@ public interface TrainingRepository extends JpaRepository<Training, Long> {
             """)
     List<Training> findTrainerTrainings(
             @Param("username") String username,
-            @Param("fromDate") LocalDate fromDate,
-            @Param("toDate") LocalDate toDate,
+            @Param("fromDate") LocalDateTime fromDate,
+            @Param("toDate") LocalDateTime toDate,
             @Param("traineeName") String traineeName
     );
 
     List<Training> findByTraineeUsernameAndTrainingDateBetweenAndTrainerFirstNameAndTrainingTypeTrainingName(
             String traineeUsername,
-            LocalDate fromDate,
-            LocalDate toDate,
+            LocalDateTime fromDate,
+            LocalDateTime toDate,
             String trainerName,
             Specialization trainingTypeName
     );

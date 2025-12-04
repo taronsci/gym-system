@@ -3,10 +3,10 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
-import com.gym.spring_core.mapper.Mapper;
+import com.gym.spring_core.mapper.TraineeMapper;
+import com.gym.spring_core.mapper.TrainerMapper;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
-import com.gym.spring_core.model.Training;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -98,7 +98,7 @@ public class TraineeService {
         log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
         traineeRepository.save(tr);
 
-        return Mapper.toTraineeProfileResponse(tr);
+        return TraineeMapper.toTraineeProfileResponse(tr);
     }
 
     @RequiresAuth
@@ -141,7 +141,7 @@ public class TraineeService {
     public TraineeProfileResponse getTraineeProfile(String username, AuthContext authContext) {
         log.info("Fetching Trainee profile with username: {}", username);
         Trainee tr = getByUsername(username, authContext);
-        return Mapper.toTraineeProfileResponse(tr);
+        return TraineeMapper.toTraineeProfileResponse(tr);
     }
 
     @RequiresAuth
@@ -195,25 +195,11 @@ public class TraineeService {
         return trainee;
     }
 
-    @RequiresAuth
-    @Transactional(readOnly = true)
-    public TrainingListResponse getTraineeTrainings(TrainingListRequest trainingListRequest, AuthContext authContext) {
-        log.info("Fetching Trainings for Trainee with username = {}", trainingListRequest.username());
-        getByUsername(trainingListRequest.username(), authContext);
-
-        log.info("Calling TrainingService.getTraineeTrainingsByCriteria with criteria: {}", trainingListRequest);
-        List<Training> trainingList = trainingService.getTraineeTrainingsByCriteria(trainingListRequest);
-        log.info("TrainingService returned {} trainings for Trainee with username = {}", trainingList.size(), trainingListRequest.username());
-
-        log.info("Returning TrainingListResponse for Trainee with username = {}", trainingListRequest.username());
-        return Mapper.toTrainingListResponse(trainingList);
-    }
-
     @Transactional
     public Trainee addTrainer(Trainee trainee, String trainerUsername) {
         log.info("Adding Trainer with username {} to Trainee with username {}", trainerUsername, trainee.getUsername());
         Trainer trainer = trainerRepository.findByUsername(trainerUsername)
-                .orElseThrow(() -> new EntityNotFoundException("Trainer not found with username = " + trainerUsername));
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer not found with username = %s", trainerUsername)));
 
         if (!trainee.getTrainers().contains(trainer)) {
             trainee.getTrainers().add(trainer);
@@ -236,7 +222,7 @@ public class TraineeService {
         List<Trainer> ltr = getByUsername(traineeUsername, authContext).getTrainers();
 
         log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
-        return Mapper.toTrainerListResponse(ltr);
+        return TrainerMapper.toTrainerListResponse(ltr);
     }
 
     @RequiresAuth

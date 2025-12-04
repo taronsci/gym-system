@@ -4,7 +4,7 @@ import com.gym.spring_core.model.TrainingType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public record TrainingListRequest(
         @Schema(description = "Username of the user", example = "John.Doe")
@@ -12,10 +12,10 @@ public record TrainingListRequest(
         String username,
 
         @Schema(description = "Starting date of the trainings", example = "2025-11-24T12:00:00")
-        LocalDate periodFrom,
+        LocalDateTime periodFrom,
 
         @Schema(description = "Ending date of the trainings", example = "2025-11-25T12:00:00")
-        LocalDate periodTo,
+        LocalDateTime periodTo,
 
         @Schema(description = "Username of the trainer, for trainee requests", example = "Jane.Doe")
         String trainerName,
