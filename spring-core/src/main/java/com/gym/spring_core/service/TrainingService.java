@@ -137,4 +137,10 @@ public class TrainingService {
         log.info("Returning TrainingListResponse for Trainer with username = {}", trainingListRequest.username());
         return TrainingMapper.toTrainingListResponse(trainingList);
     }
+
+    @Transactional(readOnly = true)
+    public int getTrainingTypeCount(){
+        log.info("Fetching Training Type count");
+        return (int) trainingTypeRepository.count();
+    }
 }

@@ -40,6 +40,8 @@ public interface TrainingRepository extends JpaRepository<Training, Long> {
             @Param("traineeName") String traineeName
     );
 
+    int countByTrainingDateAfter(LocalDateTime dateTime);
+
     List<Training> findByTraineeUsernameAndTrainingDateBetweenAndTrainerFirstNameAndTrainingTypeTrainingName(
             String traineeUsername,
             LocalDateTime fromDate,

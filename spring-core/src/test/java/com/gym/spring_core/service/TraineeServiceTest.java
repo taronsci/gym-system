@@ -6,6 +6,7 @@ import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.data.TraineeProfileResponse;
 import com.gym.spring_core.data.UserData;
 import com.gym.spring_core.exception.InvalidCredentialsException;
+import com.gym.spring_core.metric.UserMetrics;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
@@ -49,6 +50,9 @@ class TraineeServiceTest {
     @Mock
     private AuthValidator authValidator;
 
+    @Mock
+    private UserMetrics userMetrics;
+
     @InjectMocks
     private TraineeService traineeService;
 
@@ -56,7 +60,7 @@ class TraineeServiceTest {
     void setUp() {
         traineeService.setNumberGenerator(numberGenerator);
         traineeService.setUsernameGenerator(usernameGenerator);
-        authValidator = new AuthValidator(traineeRepository, trainerRepository);
+        authValidator = new AuthValidator(traineeRepository, trainerRepository, userMetrics);
     }
 
     @Test

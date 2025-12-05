@@ -101,6 +101,11 @@ public class TraineeService {
         return TraineeMapper.toTraineeProfileResponse(tr);
     }
 
+    @Transactional(readOnly = true)
+    public List<Trainee> getAll() {
+        return traineeRepository.findAll();
+    }
+
     @RequiresAuth
     @Transactional
     public String deleteTraineeById(Long userId, AuthContext authContext) {

@@ -4,6 +4,7 @@ import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.AuthValidator;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.data.TrainerProfileResponse;
+import com.gym.spring_core.metric.UserMetrics;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
 import com.gym.spring_core.repository.TraineeRepository;
@@ -46,6 +47,9 @@ public class TrainerServiceTest {
     @Mock
     private AuthValidator authValidator;
 
+    @Mock
+    private UserMetrics userMetrics;
+
     @InjectMocks
     private TrainerService trainerService;
 
@@ -53,7 +57,7 @@ public class TrainerServiceTest {
     void setUp() {
         trainerService.setNumberGenerator(numberGenerator);
         trainerService.setUsernameGenerator(usernameGenerator);
-        authValidator = new AuthValidator(traineeRepository, trainerRepository);
+        authValidator = new AuthValidator(traineeRepository, trainerRepository, userMetrics);
     }
 
     @Test

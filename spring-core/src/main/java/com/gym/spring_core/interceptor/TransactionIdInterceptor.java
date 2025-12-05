@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
 import org.springframework.web.servlet.HandlerInterceptor;
+import java.util.UUID;
 
 public class TransactionIdInterceptor implements HandlerInterceptor {
     @Override
@@ -11,7 +12,7 @@ public class TransactionIdInterceptor implements HandlerInterceptor {
                              HttpServletResponse response,
                              Object handler) {
 
-        String transactionId = java.util.UUID.randomUUID().toString();
+        String transactionId = UUID.randomUUID().toString();
         MDC.put("transactionId", transactionId);
 
         return true;

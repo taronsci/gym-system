@@ -22,4 +22,10 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
     boolean existsByUsername(String username);
 
     boolean existsByUsernameAndUserIdNot(String username, Long id);
+
+    @Query("SELECT COUNT(t) FROM Trainer t JOIN t.trainees tr WHERE tr.username = :traineeUsername")
+    int countByTraineeUsername(@Param("traineeUsername") String traineeUsername);
+
+    @Query("SELECT COUNT(DISTINCT t.trainingType) FROM Trainer t")
+    int countDistinctTrainingTypes();
 }

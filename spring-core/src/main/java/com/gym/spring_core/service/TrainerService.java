@@ -194,7 +194,19 @@ public class TrainerService {
 
     @RequiresAuth
     public boolean existsByUsername(AuthContext authContext) {
+        log.info("Checking if Trainer exists with username = {} ", authContext.username());
         return trainerRepository.existsByUsername(authContext.username());
     }
 
+    @Transactional(readOnly = true)
+    public int getTraineeTrainerCount(String traineeUsername){
+        log.info("Fetching number of Trainers for Trainee with username = {}", traineeUsername);
+        return trainerRepository.countByTraineeUsername(traineeUsername);
+    }
+
+    @Transactional(readOnly = true)
+    public int getUniqueTrainerTrainingTypeCount(){
+        log.info("Fetching unique Training Type count");
+        return trainerRepository.countDistinctTrainingTypes();
+    }
 }
