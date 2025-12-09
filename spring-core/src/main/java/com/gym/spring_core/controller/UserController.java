@@ -3,34 +3,44 @@ package com.gym.spring_core.controller;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.ChangePasswordRequest;
+import com.gym.spring_core.security.JwtUtil;
 import com.gym.spring_core.service.TraineeService;
 import com.gym.spring_core.service.TrainerService;
-//import io.swagger.annotations.Api;
-//import io.swagger.annotations.ApiOperation;
-//import io.swagger.annotations.ApiResponse;
-//import io.swagger.annotations.ApiResponses;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 
 @RestController
 @Validated
 @Tag(name = "User Controller", description = "Manage users")
-//@Api(produces = "application/json", value = "Operations for creating, updating, ret")
 public class UserController {
+
+    private final AuthenticationManager authManager;
+    private final JwtUtil jwtUtil;
 
     private TraineeService traineeService;
     private TrainerService trainerService;
 
-    public UserController(TraineeService traineeService, TrainerService trainerService) {
+    public UserController(TraineeService traineeService,
+                          TrainerService trainerService,
+                          AuthenticationManager authManager,
+                          JwtUtil jwtUtil) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
+        this.authManager = authManager;
+        this.jwtUtil = jwtUtil;
     }
 
     @GetMapping("/home")
@@ -38,8 +48,8 @@ public class UserController {
         return "app is running";
     }
 
-    @GetMapping("/users/login")
-    @RequiresAuth
+    @PostMapping("/users/login")
+//    @RequiresAuth
     @Operation(
             summary = "login",
             description = "Provide username and password to login"
@@ -49,7 +59,15 @@ public class UserController {
             @ApiResponse(responseCode = "401", description = "User login failed")
     })
     public ResponseEntity<?> login(@Valid @RequestBody AuthContext authContext) {
-        return ResponseEntity.ok().build();
+        Authentication auth = authManager.authenticate(
+                new UsernamePasswordAuthenticationToken(authContext.username(), authContext.password())
+        );
+
+//        SecurityContextHolder.getContext().setAuthentication(auth);
+        var user = (User) auth.getPrincipal();
+        String token = jwtUtil.generateToken(user.getUsername());
+
+        return ResponseEntity.ok(Map.of("token", token));
     }
 
     @PutMapping("/users/login")

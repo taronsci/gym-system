@@ -13,6 +13,7 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -25,6 +26,7 @@ import java.util.Optional;
 @Service
 public class TraineeService {
 
+    private final PasswordEncoder passwordEncoder;
     private TraineeRepository traineeRepository;
     private TrainerRepository trainerRepository;
     private NumberGenerator numberGenerator;
@@ -32,9 +34,11 @@ public class TraineeService {
 
     @Autowired
     public TraineeService(TraineeRepository traineeRepository,
-                          TrainerRepository trainerRepository) {
+                          TrainerRepository trainerRepository,
+                          PasswordEncoder passwordEncoder) {
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Autowired
@@ -48,7 +52,7 @@ public class TraineeService {
     }
 
     @Transactional
-    public Trainee createTrainee(@Valid TraineeData traineeData) {
+    public AuthContext createTrainee(@Valid TraineeData traineeData) {
         String firstName = traineeData.userData().firstName();
         String lastName = traineeData.userData().lastName();
         log.info("Creating trainee: {} {}", firstName, lastName);
@@ -58,7 +62,8 @@ public class TraineeService {
         newTrainee.setFirstName(firstName);
         newTrainee.setLastName(lastName);
 
-        newTrainee.setPassword(numberGenerator.generatePassword());
+        String unencryptedPass = numberGenerator.generatePassword();
+        newTrainee.setPassword(passwordEncoder.encode(unencryptedPass));
         newTrainee.setDayOfBirth(traineeData.dayOfBirth());
         newTrainee.setAddress(traineeData.address());
         newTrainee.setIsActive(true);
@@ -70,7 +75,7 @@ public class TraineeService {
         Trainee t = traineeRepository.save(newTrainee);
         log.info("Successfully created Trainee with id {} and username {}", t.getUserId(), username);
 
-        return t;
+        return new AuthContext(username, unencryptedPass);
     }
 
     @RequiresAuth

@@ -13,6 +13,7 @@ import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ import java.util.Optional;
 @Service
 public class TrainerService {
 
+    private final PasswordEncoder passwordEncoder;
     private TrainerRepository trainerRepository;
     private TraineeRepository traineeRepository;
     private TrainingTypeRepository trainingTypeRepository;
@@ -34,10 +36,12 @@ public class TrainerService {
     @Autowired
     public TrainerService(TrainerRepository trainerRepository,
                           TraineeRepository traineeRepository,
-                          TrainingTypeRepository trainingTypeRepository) {
+                          TrainingTypeRepository trainingTypeRepository,
+                          PasswordEncoder passwordEncoder) {
         this.trainerRepository = trainerRepository;
         this.trainingTypeRepository = trainingTypeRepository;
         this.traineeRepository = traineeRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Autowired
@@ -51,7 +55,7 @@ public class TrainerService {
     }
 
     @Transactional
-    public Trainer createTrainer(@Valid TrainerData trainerData) {
+    public AuthContext createTrainer(@Valid TrainerData trainerData) {
         String firstName = trainerData.userData().firstName();
         String lastName = trainerData.userData().lastName();
         log.info("Creating trainer: {} {}", firstName, lastName);
@@ -63,7 +67,8 @@ public class TrainerService {
         newTrainer.setTrainingType(getTrainingType(trainerData.specialization()));
         newTrainer.setIsActive(true);
 
-        newTrainer.setPassword(numberGenerator.generatePassword());
+        String unencryptedPass = numberGenerator.generatePassword();
+        newTrainer.setPassword(passwordEncoder.encode(unencryptedPass));
 
         String username = usernameGenerator.calculateUsername(null, firstName, lastName);
         newTrainer.setUsername(username);
@@ -72,7 +77,7 @@ public class TrainerService {
         Trainer t = trainerRepository.save(newTrainer);
         log.info("Successfully created Trainer with id {} and username {}", t.getUserId(), username);
 
-        return t;
+        return new AuthContext(username, unencryptedPass);
     }
 
     @RequiresAuth

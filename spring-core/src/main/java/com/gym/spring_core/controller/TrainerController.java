@@ -3,7 +3,6 @@ package com.gym.spring_core.controller;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
-import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.service.TrainerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -40,10 +39,9 @@ public class TrainerController {
     public AuthContext registerTrainee(@Valid @RequestBody TrainerData trainerData,
                                                        @RequestHeader(value = "transactionId", required = false) String transactionId) {
         log.info("Incoming request: POST /trainers");
-        Trainer tr = trainerService.createTrainer(trainerData);
-        AuthContext authContext = new AuthContext(tr.getUsername(), tr.getPassword());
+        AuthContext authContext = trainerService.createTrainer(trainerData);
 
-        log.info("Response: 201 CREATED – trainer = {} with id = {}", tr.getUsername(), tr.getUserId());
+        log.info("Response: 201 CREATED – trainer = {}", authContext.username());
         return authContext;
     }
 
