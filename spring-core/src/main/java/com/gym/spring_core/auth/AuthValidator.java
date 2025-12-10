@@ -24,8 +24,9 @@ public class AuthValidator {
                 .or(() -> trainerRepository.findByUsername(authContext.username()))
                 .orElseThrow(() -> new EntityNotFoundException(String.format("User with username %s not found", authContext.username())));
 
-        if (!user.getPassword().equals(authContext.password()))
+        if (!user.getPassword().equals(authContext.password())) {
             throw new IllegalArgumentException("Validation Failed");
+        }
         log.info("Successfully validated user with username = {}", authContext.username());
     }
 }

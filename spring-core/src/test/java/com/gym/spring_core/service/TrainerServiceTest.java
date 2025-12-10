@@ -59,7 +59,6 @@ public class TrainerServiceTest {
     void testCreateTrainer() {
         when(numberGenerator.generatePassword()).thenReturn("pass123");
         when(usernameGenerator.calculateUsername(
-                any(),
                 eq("David"),
                 eq("Miller")
         )).thenReturn("David.Miller");
@@ -94,12 +93,6 @@ public class TrainerServiceTest {
 
     @Test
     void testUpdateTrainer() {
-        when(usernameGenerator.calculateUsername(
-                eq(1L),
-                eq("Dave"),
-                eq("Miller")
-        )).thenReturn("Dave.Miller");
-
         Trainer existing = new Trainer();
         existing.setUserId(1L);
         existing.setFirstName("David");
@@ -133,7 +126,7 @@ public class TrainerServiceTest {
         assertEquals("Dave", updated.getFirstName());
         assertEquals("Dave", existing.getFirstName());
         assertEquals("Miller", existing.getLastName());
-        assertEquals("Dave.Miller", existing.getUsername());
+        assertEquals("David.Miller", existing.getUsername());
         assertTrue(existing.getIsActive());
 
         verify(trainerRepository).save(existing);
@@ -163,8 +156,6 @@ public class TrainerServiceTest {
 
         when(trainerRepository.findById(1L)).thenReturn(Optional.of(existingTrainer));
         when(trainerRepository.findByUsername("John")).thenReturn(Optional.of(existingTrainer));
-        when(usernameGenerator.calculateUsername(eq(1L), anyString(), anyString()))
-                .thenReturn("Johnny.Smith");
 
         authValidator.validate(authContext);
 
@@ -176,7 +167,7 @@ public class TrainerServiceTest {
         Trainer updated = trainerService.updateTrainer(1L, trainerData, authContext);
 
         verify(trainerRepository).save(updated);
-        assertEquals("Johnny.Smith", updated.getUsername());
+        assertEquals("John.Doe", updated.getUsername());
     }
 
     //from here

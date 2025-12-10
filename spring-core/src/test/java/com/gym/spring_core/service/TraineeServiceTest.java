@@ -61,7 +61,6 @@ class TraineeServiceTest {
     void testCreateTrainee() {
         when(numberGenerator.generatePassword()).thenReturn("pass123");
         when(usernameGenerator.calculateUsername(
-                any(),
                 eq("John"),
                 eq("Doe")
         )).thenReturn("John.Doe");
@@ -100,12 +99,6 @@ class TraineeServiceTest {
 
     @Test
     void testUpdateTrainee() {
-        when(usernameGenerator.calculateUsername(
-                anyLong(),
-                eq("Johnny"),
-                eq("Doe")
-        )).thenReturn("Johnny.Doe");
-
         Long id = 1L;
         Trainee existing = new Trainee();
         existing.setUserId(id);
@@ -138,7 +131,7 @@ class TraineeServiceTest {
         assertEquals(1L, existing.getUserId());
         assertEquals("Johnny", existing.getFirstName());
         assertEquals("Doe", existing.getLastName());
-        assertEquals("Johnny.Doe", existing.getUsername());
+        assertEquals("John.Doe", existing.getUsername());
         assertEquals(LocalDate.of(1990, 1, 1), existing.getDayOfBirth());
         assertEquals("456 Ave", existing.getAddress());
 
