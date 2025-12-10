@@ -14,7 +14,7 @@ public class AuthAspect {
         this.authValidator = authValidator;
     }
 
-    @Before("@annotation(com.gym.spring_core.auth.RequiresAuth) && args(authContext)")
+    @Before("@annotation(com.gym.spring_core.auth.RequiresAuth) && args(.., authContext)")
     public void validateBefore(AuthContext authContext) {
         authValidator.validate(authContext);
     }

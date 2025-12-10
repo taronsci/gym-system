@@ -63,7 +63,7 @@ public class TraineeService {
         newTrainee.setAddress(traineeData.address());
         newTrainee.setIsActive(true);
 
-        String username = usernameGenerator.calculateUsername(null, firstName, lastName);
+        String username = usernameGenerator.calculateUsername(firstName, lastName);
         newTrainee.setUsername(username);
 
         log.info("Creating Trainee with username {}", username);
@@ -116,8 +116,9 @@ public class TraineeService {
     public void deleteTraineeByUsername(String username, AuthContext authContext) {
         log.info("Deleting Trainee with username: {}", username);
         int deleted = traineeRepository.deleteByUsername(username);
-        if (deleted == 0)
+        if (deleted == 0) {
             throw new EntityNotFoundException(String.format("Trainee with username %s not found in storage", username));
+        }
         log.info("Successfully deleted Trainee with username: {}", username);
     }
 

@@ -5,6 +5,8 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.gym.spring_core.auth.AuthAspect;
 import com.gym.spring_core.auth.AuthValidator;
 import com.gym.spring_core.interceptor.TransactionIdInterceptor;
+import com.gym.spring_core.auth.TraineeValidator;
+import com.gym.spring_core.auth.TraineeValidatorAspect;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityManagerFactory;
@@ -87,6 +89,16 @@ public class ApplicationConfig implements WebMvcConfigurer {
     @Bean
     public AuthAspect authAspect(AuthValidator authValidator) {
         return new AuthAspect(authValidator);
+    }
+
+    @Bean
+    public TraineeValidator traineeValidator(TraineeRepository traineeRepository) {
+        return new TraineeValidator(traineeRepository);
+    }
+
+    @Bean
+    public TraineeValidatorAspect traineeValidatorAspect(TraineeValidator traineeValidator) {
+        return new TraineeValidatorAspect(traineeValidator);
     }
 
     @Bean

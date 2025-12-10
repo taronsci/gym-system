@@ -2,12 +2,13 @@ package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
+import com.gym.spring_core.auth.TraineeAuth;
+import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.data.*;
 import com.gym.spring_core.mapper.TrainerMapper;
 import com.gym.spring_core.model.Trainer;
 import jakarta.validation.Valid;
 import com.gym.spring_core.model.*;
-import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -26,18 +27,15 @@ import java.util.Optional;
 public class TrainerService {
 
     private TrainerRepository trainerRepository;
-    private TraineeRepository traineeRepository;
     private TrainingTypeRepository trainingTypeRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
     @Autowired
     public TrainerService(TrainerRepository trainerRepository,
-                          TraineeRepository traineeRepository,
                           TrainingTypeRepository trainingTypeRepository) {
         this.trainerRepository = trainerRepository;
         this.trainingTypeRepository = trainingTypeRepository;
-        this.traineeRepository = traineeRepository;
     }
 
     @Autowired
@@ -65,7 +63,7 @@ public class TrainerService {
 
         newTrainer.setPassword(numberGenerator.generatePassword());
 
-        String username = usernameGenerator.calculateUsername(null, firstName, lastName);
+        String username = usernameGenerator.calculateUsername(firstName, lastName);
         newTrainer.setUsername(username);
 
         log.info("Creating Trainer with username {}", username);
@@ -180,13 +178,12 @@ public class TrainerService {
     }
 
     @RequiresAuth
+    @TraineeAuth
     @Transactional(readOnly = true)
     public TrainerListResponse getAvailableTrainersForTrainee(String traineeUsername, AuthContext authContext) {
         log.info("Fetching available Trainers for Trainee with username = {} ", traineeUsername);
-        Trainee trainee = traineeRepository.findByUsername(traineeUsername)
-                .orElseThrow(() -> new EntityNotFoundException("No Trainee found with username: " + traineeUsername));
 
-        List<Trainer> lt = trainerRepository.findTrainersNotAssignedToTrainee(trainee);
+        List<Trainer> lt = trainerRepository.findTrainersNotAssignedToTrainee(traineeUsername);
 
         log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
         return TrainerMapper.toTrainerListResponse(lt);

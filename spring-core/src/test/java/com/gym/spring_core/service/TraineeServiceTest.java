@@ -63,7 +63,6 @@ class TraineeServiceTest {
     void testCreateTrainee() {
         when(numberGenerator.generatePassword()).thenReturn("pass123");
         when(usernameGenerator.calculateUsername(
-                any(),
                 eq("John"),
                 eq("Doe")
         )).thenReturn("John.Doe");
