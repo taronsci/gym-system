@@ -3,6 +3,7 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
+import com.gym.spring_core.exception.ResourceConflictException;
 import com.gym.spring_core.mapper.TraineeMapper;
 import com.gym.spring_core.mapper.TrainerMapper;
 import com.gym.spring_core.model.Trainee;
@@ -168,18 +169,17 @@ public class TraineeService {
 
     @RequiresAuth
     @Transactional
-    public boolean setActive(String username, boolean isActive, AuthContext authContext) {
+    public void setActive(String username, boolean isActive, AuthContext authContext) {
         log.info("Changing Trainee status with username = {}", username);
         Trainee trainee = getByUsername(username, authContext);
 
-        if (trainee.getIsActive() == isActive)
-            return false;
+        if (trainee.getIsActive() == isActive) {
+            throw new ResourceConflictException(String.format("Trainee status is already set to %s", isActive));
+        }
 
         trainee.setIsActive(isActive);
         traineeRepository.save(trainee);
         log.info("Successfully changed active status of Trainee with id = {} to {}", trainee.getUserId(), isActive);
-
-        return true;
     }
 
     @RequiresAuth

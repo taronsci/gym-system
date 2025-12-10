@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
 
-public record TrainingListRequest(
+public record TrainingsCriteria(
         @Schema(description = "Username of the user", example = "John.Doe")
         @NotBlank(message = "Username must not be empty")
         String username,

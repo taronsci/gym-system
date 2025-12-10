@@ -5,10 +5,6 @@ import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.ChangePasswordRequest;
 import com.gym.spring_core.service.TraineeService;
 import com.gym.spring_core.service.TrainerService;
-//import io.swagger.annotations.Api;
-//import io.swagger.annotations.ApiOperation;
-//import io.swagger.annotations.ApiResponse;
-//import io.swagger.annotations.ApiResponses;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -22,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @Validated
 @Tag(name = "User Controller", description = "Manage users")
-//@Api(produces = "application/json", value = "Operations for creating, updating, ret")
+@RequestMapping("users/")
 public class UserController {
 
     private TraineeService traineeService;
@@ -33,12 +29,7 @@ public class UserController {
         this.trainerService = trainerService;
     }
 
-    @GetMapping("/home")
-    public String home() {
-        return "app is running";
-    }
-
-    @GetMapping("/users/login")
+    @GetMapping("/login")
     @RequiresAuth
     @Operation(
             summary = "login",
@@ -52,7 +43,7 @@ public class UserController {
         return ResponseEntity.ok().build();
     }
 
-    @PutMapping("/users/login")
+    @PutMapping("/password")
     @RequiresAuth
     @Operation(
             summary = "change password",
@@ -62,12 +53,13 @@ public class UserController {
             @ApiResponse(responseCode = "200", description = "Password change successful"),
             @ApiResponse(responseCode = "401", description = "User verification failed")
     })
-    public ResponseEntity<?> changeLogin(@Valid @RequestBody ChangePasswordRequest passwordRequest,
-                                         AuthContext authContext) {
-        if (trainerService.existsByUsername(authContext))
+    public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequest passwordRequest,
+                                            AuthContext authContext) {
+        if (trainerService.existsByUsername(authContext)) {
             trainerService.setPassword(passwordRequest.newPassword(), authContext);
-        else if (traineeService.existsByUsername(authContext))
+        } else if (traineeService.existsByUsername(authContext)) {
             traineeService.setPassword(passwordRequest.newPassword(), authContext);
+        }
 
         return ResponseEntity.ok().build();
     }

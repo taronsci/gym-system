@@ -1,6 +1,5 @@
 package com.gym.spring_core.mapper;
 
-import com.gym.spring_core.data.TrainingListResponse;
 import com.gym.spring_core.data.TrainingResponse;
 import com.gym.spring_core.model.Training;
 
@@ -18,9 +17,8 @@ public class TrainingMapper {
         );
     }
 
-    public static TrainingListResponse toTrainingListResponse(List<Training> trainingList) {
-        return new TrainingListResponse(
-                trainingList.stream()
-                        .map(TrainingMapper::toTrainingResponse).toList());
+    public static List<TrainingResponse> toTrainingResponseList(List<Training> trainingList) {
+        return trainingList.stream()
+                        .map(TrainingMapper::toTrainingResponse).toList();
     }
 }

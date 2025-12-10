@@ -24,5 +24,4 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
 
     boolean existsByUsername(String username);
 
-    boolean existsByUsernameAndUserIdNot(String username, Long id);
 }
