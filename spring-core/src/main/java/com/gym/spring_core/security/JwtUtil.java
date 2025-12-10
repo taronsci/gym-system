@@ -13,7 +13,7 @@ public class JwtUtil {
     private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
     public String generateToken(String username) {
-        long expirationMs = 3600000; // 1hr
+        long expirationMs = 900000; // 15mins
         return Jwts.builder()
                 .setSubject(username)
                 .setIssuedAt(new Date())

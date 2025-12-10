@@ -1,7 +1,5 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.auth.AuthContext;
-import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.TrainingData;
 import com.gym.spring_core.data.TrainingListRequest;
 import com.gym.spring_core.data.TrainingListResponse;
@@ -46,16 +44,15 @@ public class TrainingService {
         this.numberGenerator = numberGenerator;
     }
 
-    @RequiresAuth
     @Transactional
-    public Long createTraining(@Valid TrainingData trainingData, AuthContext authContext) {
+    public Long createTraining(@Valid TrainingData trainingData) {
         log.info("Creating training with name = {} ", trainingData.trainingName());
 
         String trainerUsername = trainingData.trainerUsername();
         String traineeUsername = trainingData.traineeUsername();
 
-        Trainer trainer = trainerService.getByUsername(trainerUsername, authContext);
-        Trainee trainee = traineeService.getByUsername(traineeUsername, authContext);
+        Trainer trainer = trainerService.getByUsername(trainerUsername);
+        Trainee trainee = traineeService.getByUsername(traineeUsername);
 
         Training newTraining = new Training();
 
@@ -79,15 +76,13 @@ public class TrainingService {
         return t.getTrainingId();
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
-    public Training getTraining(Long trainingId, AuthContext authContext) {
+    public Training getTraining(Long trainingId) {
         log.info("Fetching training with trainingId = {}", trainingId);
         return trainingRepository.findById(trainingId)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Training with id %d not found", trainingId)));
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
     public TrainingType getTrainingType(Specialization specialization) {
         return trainingTypeRepository.findByTrainingName(specialization)
@@ -100,12 +95,10 @@ public class TrainingService {
         return new TrainingTypeListResponse(ltt);
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
-    public TrainingListResponse getTraineeTrainingsByCriteria(TrainingListRequest trainingListRequest,
-                                                        AuthContext authContext) {
+    public TrainingListResponse getTraineeTrainingsByCriteria(TrainingListRequest trainingListRequest) {
         log.info("Fetching Trainings for Trainee with username = {}", trainingListRequest.username());
-        traineeService.getByUsername(trainingListRequest.username(), authContext);
+        traineeService.getByUsername(trainingListRequest.username());
         TrainingType tt = getTrainingType(trainingListRequest.trainingType().getTrainingName());
 
         log.info("Finding trainee trainings with criteria: {}", trainingListRequest);
@@ -120,12 +113,10 @@ public class TrainingService {
         return TrainingMapper.toTrainingListResponse(trainingList);
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
-    public TrainingListResponse getTrainerTrainingsByCriteria(TrainingListRequest trainingListRequest,
-                                                        AuthContext authContext) {
+    public TrainingListResponse getTrainerTrainingsByCriteria(TrainingListRequest trainingListRequest) {
         log.info("Fetching Trainings for Trainer with username = {}", trainingListRequest.username());
-        trainerService.getByUsername(trainingListRequest.username(), authContext);
+        trainerService.getByUsername(trainingListRequest.username());
 
         log.info("Finding trainer trainings with criteria: {}", trainingListRequest);
         List<Training> trainingList = trainingRepository.findTrainerTrainings(trainingListRequest.username(),

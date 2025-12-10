@@ -79,8 +79,8 @@ public class TrainingServiceTest {
         tt.setTrainingName(Specialization.GENERAL);
 
         AuthContext authContext = new AuthContext("John.Doe", "password123");
-        when(trainerService.getByUsername("John.Doe", authContext)).thenReturn(existingTrainer);
-        when(traineeService.getByUsername("John.Doe1", authContext)).thenReturn(existingTrainee);
+        when(trainerService.getByUsername("John.Doe")).thenReturn(existingTrainer);
+        when(traineeService.getByUsername("John.Doe1")).thenReturn(existingTrainee);
         when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(tt));
 
         when(trainingRepository.save(any(Training.class))).thenAnswer(invocation -> {
@@ -89,7 +89,7 @@ public class TrainingServiceTest {
             return training;
         });
 
-        trainingService.createTraining(trainingData, authContext);
+        trainingService.createTraining(trainingData);
 
         ArgumentCaptor<Training> trainingCaptor = ArgumentCaptor.forClass(Training.class);
         verify(trainingRepository).save(trainingCaptor.capture());
@@ -123,7 +123,7 @@ public class TrainingServiceTest {
 
         when(trainingRepository.findById(1L)).thenReturn(Optional.of(mockTraining));
 
-        Training result = trainingService.getTraining(1L, authContext);
+        Training result = trainingService.getTraining(1L);
 
         assertEquals(mockTraining, result);
     }
@@ -132,11 +132,10 @@ public class TrainingServiceTest {
     void testGetTrainingNotFound() {
         long trainerId = 99L;
         long traineeId = 100L;
-        AuthContext authContext = new AuthContext("John.Doe", "pass");
 
         when(trainingRepository.findById(any())).thenReturn(Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> trainingService.getTraining(2L, authContext));
+        assertThrows(EntityNotFoundException.class, () -> trainingService.getTraining(2L));
 
         verify(trainingRepository, times(1)).findById(any(Long.class));
     }

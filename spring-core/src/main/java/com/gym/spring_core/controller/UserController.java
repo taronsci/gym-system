@@ -1,9 +1,10 @@
 package com.gym.spring_core.controller;
 
 import com.gym.spring_core.auth.AuthContext;
-import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.ChangePasswordRequest;
+import com.gym.spring_core.exception.InvalidCredentialsException;
 import com.gym.spring_core.security.JwtUtil;
+import com.gym.spring_core.service.LoginAttemptService;
 import com.gym.spring_core.service.TraineeService;
 import com.gym.spring_core.service.TrainerService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -15,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -29,18 +31,20 @@ public class UserController {
 
     private final AuthenticationManager authManager;
     private final JwtUtil jwtUtil;
-
+    private LoginAttemptService loginAttemptService;
     private TraineeService traineeService;
     private TrainerService trainerService;
 
     public UserController(TraineeService traineeService,
                           TrainerService trainerService,
                           AuthenticationManager authManager,
-                          JwtUtil jwtUtil) {
+                          JwtUtil jwtUtil,
+                          LoginAttemptService loginAttemptService) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.authManager = authManager;
         this.jwtUtil = jwtUtil;
+        this.loginAttemptService = loginAttemptService;
     }
 
     @GetMapping("/home")
@@ -49,7 +53,6 @@ public class UserController {
     }
 
     @PostMapping("/users/login")
-//    @RequiresAuth
     @Operation(
             summary = "login",
             description = "Provide username and password to login"
@@ -59,19 +62,32 @@ public class UserController {
             @ApiResponse(responseCode = "401", description = "User login failed")
     })
     public ResponseEntity<?> login(@Valid @RequestBody AuthContext authContext) {
-        Authentication auth = authManager.authenticate(
-                new UsernamePasswordAuthenticationToken(authContext.username(), authContext.password())
-        );
+        if (loginAttemptService.isBlocked(authContext.username()))
+            throw new InvalidCredentialsException("User blocked. Try again in 5 minutes.");
 
-//        SecurityContextHolder.getContext().setAuthentication(auth);
-        var user = (User) auth.getPrincipal();
-        String token = jwtUtil.generateToken(user.getUsername());
+        try {
+            Authentication auth = authManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(authContext.username(), authContext.password())
+            );
 
-        return ResponseEntity.ok(Map.of("token", token));
+            var user = (User) auth.getPrincipal();
+            String token = jwtUtil.generateToken(user.getUsername());
+
+            loginAttemptService.loginSucceeded(user.getUsername());
+
+            return ResponseEntity.ok(Map.of("token", token));
+
+        } catch (AuthenticationException e) {
+            loginAttemptService.loginFailed(authContext.username());
+
+            if (loginAttemptService.isBlocked(authContext.username()))
+                throw new InvalidCredentialsException("User blocked. Try again in 5 minutes.");
+
+            throw new InvalidCredentialsException();
+        }
     }
 
     @PutMapping("/users/login")
-    @RequiresAuth
     @Operation(
             summary = "change password",
             description = "Provide username, password and new password to change password"
@@ -80,11 +96,11 @@ public class UserController {
             @ApiResponse(responseCode = "200", description = "Password change successful"),
             @ApiResponse(responseCode = "401", description = "User verification failed")
     })
-    public ResponseEntity<?> changeLogin(@Valid @RequestBody ChangePasswordRequest passwordRequest,
-                                         AuthContext authContext) {
-        if (trainerService.existsByUsername(authContext))
+    public ResponseEntity<?> changeLogin(@Valid @RequestBody ChangePasswordRequest passwordRequest) {
+        AuthContext authContext = new AuthContext(passwordRequest.username(), passwordRequest.oldPassword());
+        if (trainerService.existsByUsername(authContext.username()))
             trainerService.setPassword(passwordRequest.newPassword(), authContext);
-        else if (traineeService.existsByUsername(authContext))
+        else if (traineeService.existsByUsername(authContext.username()))
             traineeService.setPassword(passwordRequest.newPassword(), authContext);
 
         return ResponseEntity.ok().build();

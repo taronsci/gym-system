@@ -1,7 +1,6 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
-import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
 import com.gym.spring_core.mapper.TrainerMapper;
 import com.gym.spring_core.model.Trainer;
@@ -80,11 +79,10 @@ public class TrainerService {
         return new AuthContext(username, unencryptedPass);
     }
 
-    @RequiresAuth
     @Transactional
-    public TrainerProfileResponse updateTrainer(String username, @Valid TrainerData trainerData, AuthContext authContext) {
+    public TrainerProfileResponse updateTrainer(String username, @Valid TrainerData trainerData) {
         log.info("Updating trainer with username: {}", username);
-        Trainer tr = getByUsername(username, authContext);
+        Trainer tr = getByUsername(username);
 
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
@@ -117,35 +115,31 @@ public class TrainerService {
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Invalid specialization %s", specialization)));
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
-    public Trainer getTrainer(Long userId, AuthContext authContext) {
+    public Trainer getTrainer(Long userId) {
         log.info("Fetching trainer with id: {}", userId);
         return trainerRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with id %d not found", userId)));
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
-    public TrainerProfileResponse getTrainerProfile(String username, AuthContext authContext) {
+    public TrainerProfileResponse getTrainerProfile(String username) {
         log.info("Fetching Trainer profile with username: {}", username);
-        Trainer tr = getByUsername(username, authContext);
+        Trainer tr = getByUsername(username);
         return TrainerMapper.toTrainerProfileResponse(tr);
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
-    public Trainer getByUsername(String username, AuthContext authContext) {
+    public Trainer getByUsername(String username) {
         log.info("Fetching Trainer with username: {}", username);
         return trainerRepository.findByUsername(username)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with username %s not found in storage", username)));
     }
 
-    @RequiresAuth
     @Transactional
-    public Trainer changeActive(Long userId, AuthContext authContext) {
+    public Trainer changeActive(Long userId) {
         log.info("Changing Trainer status with id = {} ", userId);
-        Trainer trainer = getTrainer(userId, authContext);
+        Trainer trainer = getTrainer(userId);
 
         trainer.setIsActive(!trainer.getIsActive());
         trainerRepository.save(trainer);
@@ -154,11 +148,10 @@ public class TrainerService {
         return trainer;
     }
 
-    @RequiresAuth
     @Transactional
-    public boolean setActive(String username, boolean isActive, AuthContext authContext) {
+    public boolean setActive(String username, boolean isActive) {
         log.info("Changing Trainee status with username = {}", username);
-        Trainer trainer = getByUsername(username, authContext);
+        Trainer trainer = getByUsername(username);
 
         if (trainer.getIsActive() == isActive)
             return false;
@@ -170,12 +163,11 @@ public class TrainerService {
         return true;
     }
 
-    @RequiresAuth
     @Transactional
     public Trainer setPassword(String password, AuthContext authContext) {
         String username = authContext.username();
         log.info("Setting password of Trainer with username = {} ", username);
-        Trainer trainer = getByUsername(username, authContext);
+        Trainer trainer = getByUsername(username);
 
         trainer.setPassword(password);
         trainerRepository.save(trainer);
@@ -184,9 +176,8 @@ public class TrainerService {
         return trainer;
     }
 
-    @RequiresAuth
     @Transactional(readOnly = true)
-    public TrainerListResponse getAvailableTrainersForTrainee(String traineeUsername, AuthContext authContext) {
+    public TrainerListResponse getAvailableTrainersForTrainee(String traineeUsername) {
         log.info("Fetching available Trainers for Trainee with username = {} ", traineeUsername);
         Trainee trainee = traineeRepository.findByUsername(traineeUsername)
                 .orElseThrow(() -> new EntityNotFoundException("No Trainee found with username: " + traineeUsername));
@@ -197,10 +188,10 @@ public class TrainerService {
         return TrainerMapper.toTrainerListResponse(lt);
     }
 
-    @RequiresAuth
-    public boolean existsByUsername(AuthContext authContext) {
-        log.info("Checking if Trainer exists with username = {} ", authContext.username());
-        return trainerRepository.existsByUsername(authContext.username());
+    @Transactional(readOnly = true)
+    public boolean existsByUsername(String username) {
+        log.info("Checking if Trainer exists with username = {} ", username);
+        return trainerRepository.existsByUsername(username);
     }
 
     @Transactional(readOnly = true)

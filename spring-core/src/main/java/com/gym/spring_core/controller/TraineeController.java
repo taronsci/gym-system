@@ -1,7 +1,6 @@
 package com.gym.spring_core.controller;
 
 import com.gym.spring_core.auth.AuthContext;
-import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
 import com.gym.spring_core.service.TraineeService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,7 +44,6 @@ public class TraineeController {
     }
 
     @GetMapping("/trainees/{username}")
-    @RequiresAuth
     @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Get Trainee profile",
@@ -56,17 +54,15 @@ public class TraineeController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
-    public TraineeProfileResponse getTraineeProfile(@PathVariable String username,
-                                                    AuthContext authContext) {
+    public TraineeProfileResponse getTraineeProfile(@PathVariable String username) {
         log.info("Incoming request: GET /trainees/{}", username);
-        TraineeProfileResponse response = traineeService.getTraineeProfile(username, authContext);
+        TraineeProfileResponse response = traineeService.getTraineeProfile(username);
 
         log.info("Response: 200 OK – retrieved trainee={}", username);
         return response;
     }
 
     @PatchMapping("/trainees/{username}/status")
-    @RequiresAuth
     @Operation(
             summary = "Activate/Deactivate Trainee",
             description = "Sets active status of Trainee to the provided value"
@@ -78,11 +74,10 @@ public class TraineeController {
             @ApiResponse(responseCode = "409", description = "Trainee already has the requested status")
     })
     public ResponseEntity<?> activateTrainee(@PathVariable String username,
-                                             @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive,
-                                             AuthContext authContext) {
+                                             @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive) {
         log.info("Incoming request: PATCH /trainees/{}/status isActive={}", username, isActive);
 
-        if (traineeService.setActive(username, isActive, authContext)) {
+        if (traineeService.setActive(username, isActive)) {
             log.info("Response: 200 OK – trainee={} status set to {}", username, isActive);
             return ResponseEntity.ok().build();
         } else {
@@ -92,7 +87,6 @@ public class TraineeController {
     }
 
     @PutMapping("/trainees/{username}")
-    @RequiresAuth
     @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Update Trainee profile",
@@ -105,17 +99,15 @@ public class TraineeController {
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
     public TraineeProfileResponse updateTraineeProfile(@PathVariable String username,
-                                                       @Valid @RequestBody TraineeData traineeData,
-                                                       AuthContext authContext) {
+                                                       @Valid @RequestBody TraineeData traineeData) {
         log.info("Incoming request: PUT /trainees/{}", username);
-        TraineeProfileResponse tpr = traineeService.updateTrainee(username, traineeData, authContext);
+        TraineeProfileResponse tpr = traineeService.updateTrainee(username, traineeData);
 
         log.info("Response: 200 OK – trainee={} profile updated", username);
         return tpr;
     }
 
     @DeleteMapping("/trainees/{username}")
-    @RequiresAuth
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete Trainee profile",
@@ -126,16 +118,14 @@ public class TraineeController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
-    public void deleteTraineeProfile(@PathVariable String username,
-                                     AuthContext authContext) {
+    public void deleteTraineeProfile(@PathVariable String username) {
         log.info("Incoming request: DELETE /trainees/{}", username);
-        traineeService.deleteTraineeByUsername(username, authContext);
+        traineeService.deleteTraineeByUsername(username);
 
         log.info("Response: 204 NO CONTENT – trainee={} profile deleted", username);
     }
 
     @PutMapping("trainees/{username}/trainer")
-    @RequiresAuth
     @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Update Trainee Trainers list",
@@ -148,10 +138,9 @@ public class TraineeController {
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
     public TrainerListResponse updateTraineeTrainerList(@PathVariable String username,
-                                                        @Valid @RequestBody TrainerListRequest trainerListRequest,
-                                                        AuthContext authContext) {
+                                                        @Valid @RequestBody TrainerListRequest trainerListRequest) {
         log.info("Incoming request: PUT /trainees/{}/trainer", username);
-        TrainerListResponse tlr = traineeService.addTrainers(username, trainerListRequest, authContext);
+        TrainerListResponse tlr = traineeService.addTrainers(username, trainerListRequest);
 
         log.info("Response: 200 OK – trainee={} trainer list updated", username);
         return tlr;
