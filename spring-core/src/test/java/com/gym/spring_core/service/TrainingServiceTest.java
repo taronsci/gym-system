@@ -4,8 +4,6 @@ import com.gym.spring_core.auth.AuthContext;
 
 import com.gym.spring_core.data.TrainingData;
 import com.gym.spring_core.model.*;
-import com.gym.spring_core.repository.TraineeRepository;
-import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;

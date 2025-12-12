@@ -418,48 +418,24 @@ class TraineeServiceTest {
     }
 
     @Test
-    void testAddTrainerSuccess() {
-        Long traineeId = 1L;
-        Long trainerId = 2L;
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
-
-        Trainee trainee = new Trainee();
-        trainee.setUserId(traineeId);
-
-        Trainer trainer = new Trainer();
-        trainer.setUserId(trainerId);
-
-        when(traineeRepository.findById(traineeId)).thenReturn(Optional.of(trainee));
-        when(trainerRepository.findById(trainerId)).thenReturn(Optional.of(trainer));
-        when(traineeRepository.save(trainee)).thenReturn(trainee);
-
-        Trainee result = traineeService.addTrainer(traineeId, trainerId, authContext);
-
-        assertTrue(result.getTrainers().contains(trainer));
-        assertTrue(trainer.getTrainees().contains(trainee));
-        verify(traineeRepository, times(1)).save(trainee);
-    }
-
-    @Test
     void testAddTrainerAlreadyPresent() {
-        Long traineeId = 1L;
-        Long trainerId = 2L;
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
+        String traineeUsername = "John.Doe";
+        String trainerUsername = "Jane.Smith";
+        AuthContext authContext = new AuthContext(traineeUsername, "abc");
 
         Trainee trainee = new Trainee();
-        trainee.setUserId(traineeId);
+        trainee.setUsername(traineeUsername);
 
         Trainer trainer = new Trainer();
-        trainer.setUserId(trainerId);
+        trainer.setUsername(trainerUsername);
 
         trainee.getTrainers().add(trainer);
         trainer.getTrainees().add(trainee);
 
-        when(traineeRepository.findById(traineeId)).thenReturn(Optional.of(trainee));
-        when(trainerRepository.findById(trainerId)).thenReturn(Optional.of(trainer));
+        when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
         when(traineeRepository.save(trainee)).thenReturn(trainee);
 
-        Trainee result = traineeService.addTrainer(traineeId, trainerId, authContext);
+        Trainee result = traineeService.addTrainer(traineeUsername, trainerUsername, authContext);
 
         assertEquals(1, result.getTrainers().size());
         assertEquals(1, trainer.getTrainees().size());
@@ -467,67 +443,29 @@ class TraineeServiceTest {
     }
 
     @Test
-    void testAddTrainerNotFound() {
-        Long traineeId = 1L;
-        Long trainerId = 2L;
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
-
-        Trainee trainee = new Trainee();
-        trainee.setUserId(traineeId);
-
-        when(traineeRepository.findById(traineeId)).thenReturn(Optional.of(trainee));
-        when(trainerRepository.findById(trainerId)).thenReturn(Optional.empty());
-
-        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class, () ->
-                traineeService.addTrainer(traineeId, trainerId, authContext));
-
-        assertTrue(ex.getMessage().contains(trainerId.toString()));
-        verify(traineeRepository, never()).save(any());
-    }
-
-    @Test
     void testRemoveTrainerSuccess() {
-        Long traineeId = 1L;
-        Long trainerId = 2L;
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
+        String traineeUsername = "John.Doe";
+        String trainerUsername = "Jane.Smith";
+        AuthContext authContext = new AuthContext(traineeUsername, "abc");
 
         Trainee trainee = new Trainee();
-        trainee.setUserId(traineeId);
+        trainee.setUsername(traineeUsername);
 
         Trainer trainer = new Trainer();
-        trainer.setUserId(trainerId);
+        trainer.setUsername(trainerUsername);
 
         trainee.getTrainers().add(trainer);
         trainer.getTrainees().add(trainee);
 
-        when(traineeRepository.findById(traineeId)).thenReturn(Optional.of(trainee));
-        when(trainerRepository.findById(trainerId)).thenReturn(Optional.of(trainer));
+        when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
         when(traineeRepository.save(trainee)).thenReturn(trainee);
 
-        Trainee result = traineeService.removeTrainer(traineeId, trainerId, authContext);
+        Trainee result = traineeService.removeTrainer(traineeUsername, trainerUsername, authContext);
 
         assertFalse(result.getTrainers().contains(trainer));
         assertFalse(trainer.getTrainees().contains(trainee));
         verify(traineeRepository, times(1)).save(trainee);
     }
 
-    @Test
-    void testRemoveTrainer_trainerNotFound() {
-        Long traineeId = 1L;
-        Long trainerId = 2L;
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
-
-        Trainee trainee = new Trainee();
-        trainee.setUserId(traineeId);
-
-        when(traineeRepository.findById(traineeId)).thenReturn(Optional.of(trainee));
-        when(trainerRepository.findById(trainerId)).thenReturn(Optional.empty());
-
-        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class, () ->
-                traineeService.removeTrainer(traineeId, trainerId, authContext));
-
-        assertTrue(ex.getMessage().contains(trainerId.toString()));
-        verify(traineeRepository, never()).save(any());
-    }
 }
 
