@@ -30,6 +30,14 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
+    @ExceptionHandler(ResourceConflictException.class)
+    public ResponseEntity<String> handleNotIdempotentRequest(ResourceConflictException ex) {
+        log.warn("Returning 409 CONFLICT: {}", ex.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleRequestDataConstraintViolation(MethodArgumentNotValidException ex) {
         List<String> errors = ex.getBindingResult()

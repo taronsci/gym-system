@@ -3,8 +3,11 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
+import com.gym.spring_core.exception.ResourceConflictException;
 import com.gym.spring_core.mapper.TraineeMapper;
 import com.gym.spring_core.mapper.TrainerMapper;
+import com.gym.spring_core.auth.TrainerAuth;
+import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
@@ -26,15 +29,12 @@ import java.util.Optional;
 public class TraineeService {
 
     private TraineeRepository traineeRepository;
-    private TrainerRepository trainerRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
     @Autowired
-    public TraineeService(TraineeRepository traineeRepository,
-                          TrainerRepository trainerRepository) {
+    public TraineeService(TraineeRepository traineeRepository) {
         this.traineeRepository = traineeRepository;
-        this.trainerRepository = trainerRepository;
     }
 
     @Autowired
@@ -63,7 +63,7 @@ public class TraineeService {
         newTrainee.setAddress(traineeData.address());
         newTrainee.setIsActive(true);
 
-        String username = usernameGenerator.calculateUsername(null, firstName, lastName);
+        String username = usernameGenerator.calculateUsername(firstName, lastName);
         newTrainee.setUsername(username);
 
         log.info("Creating Trainee with username {}", username);
@@ -121,8 +121,9 @@ public class TraineeService {
     public void deleteTraineeByUsername(String username, AuthContext authContext) {
         log.info("Deleting Trainee with username: {}", username);
         int deleted = traineeRepository.deleteByUsername(username);
-        if (deleted == 0)
+        if (deleted == 0) {
             throw new EntityNotFoundException(String.format("Trainee with username %s not found in storage", username));
+        }
         log.info("Successfully deleted Trainee with username: {}", username);
     }
 
@@ -172,18 +173,17 @@ public class TraineeService {
 
     @RequiresAuth
     @Transactional
-    public boolean setActive(String username, boolean isActive, AuthContext authContext) {
+    public void setActive(String username, boolean isActive, AuthContext authContext) {
         log.info("Changing Trainee status with username = {}", username);
         Trainee trainee = getByUsername(username, authContext);
 
-        if (trainee.getIsActive() == isActive)
-            return false;
+        if (trainee.getIsActive() == isActive) {
+            throw new ResourceConflictException(String.format("Trainee status is already set to %s", isActive));
+        }
 
         trainee.setIsActive(isActive);
         traineeRepository.save(trainee);
         log.info("Successfully changed active status of Trainee with id = {} to {}", trainee.getUserId(), isActive);
-
-        return true;
     }
 
     @RequiresAuth
@@ -200,11 +200,13 @@ public class TraineeService {
         return trainee;
     }
 
+    @TrainerAuth
     @Transactional
-    public Trainee addTrainer(Trainee trainee, String trainerUsername) {
+    public Trainee addTrainer(String trainerUsername, Trainee trainee) {
         log.info("Adding Trainer with username {} to Trainee with username {}", trainerUsername, trainee.getUsername());
-        Trainer trainer = trainerRepository.findByUsername(trainerUsername)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer not found with username = %s", trainerUsername)));
+        Trainer trainer = trainee.getTrainers().stream()
+                .filter(t -> t.getUsername().equals(trainerUsername))
+                .findFirst().get();
 
         if (!trainee.getTrainers().contains(trainer)) {
             trainee.getTrainers().add(trainer);
@@ -222,7 +224,7 @@ public class TraineeService {
         Trainee trainee = getByUsername(traineeUsername, authContext);
 
         trainerList.trainerUsernameList()
-                .forEach(t -> addTrainer(trainee, t));
+                .forEach(t -> addTrainer(t, trainee));
 
         List<Trainer> ltr = getByUsername(traineeUsername, authContext).getTrainers();
 
@@ -231,13 +233,14 @@ public class TraineeService {
     }
 
     @RequiresAuth
+    @TrainerAuth
     @Transactional
-    public Trainee removeTrainer(Long traineeId, Long trainerId, AuthContext authContext) {
-        log.info("Deleting Trainer with id={} from Trainee with id={}", trainerId, traineeId);
-        Trainee trainee = getTrainee(traineeId, authContext);
+    public Trainee removeTrainer(String trainerUsername, String traineeUsername, AuthContext authContext) {
+        Trainee trainee = getByUsername(traineeUsername, authContext);
 
-        Trainer trainer = trainerRepository.findById(trainerId)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer not found with id = %s", trainerId)));
+        Trainer trainer = trainee.getTrainers().stream()
+                        .filter(t -> t.getUsername().equals(trainerUsername))
+                .findFirst().get();
 
         if (trainee.getTrainers().contains(trainer)) {
             trainee.getTrainers().remove(trainer);

@@ -29,7 +29,7 @@ public class UsernameGeneratorTest {
         when(traineeRepository.existsByUsername("John.Doe")).thenReturn(false);
         when(trainerRepository.existsByUsername("John.Doe")).thenReturn(false);
 
-        String username = generator.calculateUsername(null, "John", "Doe");
+        String username = generator.calculateUsername("John", "Doe");
 
         assertEquals("John.Doe", username);
     }
@@ -42,20 +42,9 @@ public class UsernameGeneratorTest {
         when(traineeRepository.existsByUsername("John.Doe1")).thenReturn(false);
         when(trainerRepository.existsByUsername("John.Doe1")).thenReturn(false);
 
-        String username = generator.calculateUsername(null, "John", "Doe");
+        String username = generator.calculateUsername("John", "Doe");
 
         assertEquals("John.Doe1", username);
     }
 
-    @Test
-    void testCalculateUsernameWithUserIdProvided() {
-        Long userId = 5L;
-
-        when(traineeRepository.existsByUsernameAndUserIdNot("John.Doe", userId)).thenReturn(false);
-        when(trainerRepository.existsByUsernameAndUserIdNot("John.Doe", userId)).thenReturn(false);
-
-        String username = generator.calculateUsername(userId, "John", "Doe");
-
-        assertEquals("John.Doe", username);
-    }
 }

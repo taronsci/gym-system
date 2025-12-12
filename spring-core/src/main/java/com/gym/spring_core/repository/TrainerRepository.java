@@ -14,10 +14,14 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
 
     @Query("""
             SELECT tr FROM Trainer tr
-            WHERE :trainee NOT MEMBER OF tr.trainees
-            AND tr.isActive = true
+            WHERE NOT EXISTS (
+                SELECT t
+                FROM tr.trainees t
+                WHERE t.username = :traineeUsername
+                )
+                AND tr.isActive = true
             """)
-    List<Trainer> findTrainersNotAssignedToTrainee(@Param("trainee") Trainee trainee);
+    List<Trainer> findTrainersNotAssignedToTrainee(@Param("traineeUsername") String traineeUsername);
 
     boolean existsByUsername(String username);
 

@@ -64,7 +64,6 @@ public class TrainerServiceTest {
     void testCreateTrainer() {
         when(numberGenerator.generatePassword()).thenReturn("pass123");
         when(usernameGenerator.calculateUsername(
-                any(),
                 eq("David"),
                 eq("Miller")
         )).thenReturn("David.Miller");

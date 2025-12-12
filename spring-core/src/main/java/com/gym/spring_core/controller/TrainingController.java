@@ -2,10 +2,8 @@ package com.gym.spring_core.controller;
 
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
-import com.gym.spring_core.data.TrainingData;
-import com.gym.spring_core.data.TrainingListRequest;
-import com.gym.spring_core.data.TrainingListResponse;
-import com.gym.spring_core.data.TrainingTypeListResponse;
+import com.gym.spring_core.data.*;
+import com.gym.spring_core.model.TrainingType;
 import com.gym.spring_core.service.TrainingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -13,13 +11,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Slf4j
 @RestController
 @Validated
+@RequestMapping("/trainings")
 public class TrainingController {
 
     private TrainingService trainingService;
@@ -28,7 +28,7 @@ public class TrainingController {
         this.trainingService = trainingService;
     }
 
-    @PostMapping("/trainings")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Add Training",
@@ -45,7 +45,7 @@ public class TrainingController {
         trainingService.createTraining(trainingData, authContext);
     }
 
-    @GetMapping("/trainings/types")
+    @GetMapping("/types")
     @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Get Training Types",
@@ -54,11 +54,11 @@ public class TrainingController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Training types returned successfully"),
     })
-    public TrainingTypeListResponse getTrainingTypes(@RequestHeader(value = "transactionId", required = false) String transactionId) {
+    public List<TrainingType> getTrainingTypes(@RequestHeader(value = "transactionId", required = false) String transactionId) {
         return trainingService.getAllTrainingTypes();
     }
 
-    @GetMapping("/trainings/trainers")
+    @GetMapping("/trainers")
     @RequiresAuth
     @ResponseStatus(HttpStatus.OK)
     @Operation(
@@ -71,16 +71,16 @@ public class TrainingController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainer not found"),
     })
-    public TrainingListResponse getTrainerTrainingsList(@Valid @RequestBody TrainingListRequest trainingListRequest,
+    public List<TrainingResponse> getTrainerTrainingsList(@Valid @RequestBody TrainingsCriteria trainingListRequest,
                                                         AuthContext authContext) {
         log.info("Incoming request: GET /trainings/trainers");
-        TrainingListResponse tlr = trainingService.getTrainerTrainingsByCriteria(trainingListRequest, authContext);
+        List<TrainingResponse> tlr = trainingService.getTrainerTrainingsByCriteria(trainingListRequest, authContext);
 
         log.info("Response: 200 OK – returned trainer={} trainings list", trainingListRequest.username());
         return tlr;
     }
 
-    @GetMapping("/trainings/trainees")
+    @GetMapping("/trainees")
     @RequiresAuth
     @ResponseStatus(HttpStatus.OK)
     @Operation(
@@ -93,10 +93,10 @@ public class TrainingController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
-    public TrainingListResponse getTraineeTrainingsList(@Valid @RequestBody TrainingListRequest trainingListRequest,
-                                                        AuthContext authContext) {
+    public List<TrainingResponse> getTraineeTrainingsList(@Valid @RequestBody TrainingsCriteria trainingListRequest,
+                                                          AuthContext authContext) {
         log.info("Incoming request: GET /trainees/trainings");
-        TrainingListResponse tlr = trainingService.getTraineeTrainingsByCriteria(trainingListRequest, authContext);
+        List<TrainingResponse> tlr = trainingService.getTraineeTrainingsByCriteria(trainingListRequest, authContext);
 
         log.info("Response: 200 OK – returned trainee={} trainer list", trainingListRequest.username());
         return tlr;

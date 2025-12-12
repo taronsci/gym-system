@@ -2,10 +2,9 @@ package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.RequiresAuth;
-import com.gym.spring_core.data.TrainingData;
-import com.gym.spring_core.data.TrainingListRequest;
-import com.gym.spring_core.data.TrainingListResponse;
-import com.gym.spring_core.data.TrainingTypeListResponse;
+import com.gym.spring_core.auth.TraineeAuth;
+import com.gym.spring_core.auth.TrainerAuth;
+import com.gym.spring_core.data.*;
 import com.gym.spring_core.mapper.TrainingMapper;
 import com.gym.spring_core.model.*;
 import com.gym.spring_core.repository.TrainingRepository;
@@ -95,47 +94,47 @@ public class TrainingService {
     }
 
     @Transactional(readOnly = true)
-    public TrainingTypeListResponse getAllTrainingTypes() {
-        List<TrainingType> ltt = trainingTypeRepository.findAll();
-        return new TrainingTypeListResponse(ltt);
+    public List<TrainingType> getAllTrainingTypes() {
+        log.info("Fetching all training types");
+        return trainingTypeRepository.findAll();
     }
 
     @RequiresAuth
+    @TraineeAuth
     @Transactional(readOnly = true)
-    public TrainingListResponse getTraineeTrainingsByCriteria(TrainingListRequest trainingListRequest,
-                                                        AuthContext authContext) {
-        log.info("Fetching Trainings for Trainee with username = {}", trainingListRequest.username());
-        traineeService.getByUsername(trainingListRequest.username(), authContext);
-        TrainingType tt = getTrainingType(trainingListRequest.trainingType().getTrainingName());
+    public List<TrainingResponse> getTraineeTrainingsByCriteria(TrainingsCriteria trainingsCriteria,
+                                                              AuthContext authContext) {
+        log.info("Fetching Trainings for Trainee with username = {}", trainingsCriteria.username());
+        TrainingType tt = getTrainingType(trainingsCriteria.trainingType().getTrainingName());
 
-        log.info("Finding trainee trainings with criteria: {}", trainingListRequest);
-        List<Training> trainingList = trainingRepository.findTraineeTrainings(trainingListRequest.username(),
-                trainingListRequest.periodFrom(),
-                trainingListRequest.periodTo(),
-                trainingListRequest.trainerName(),
+        log.info("Finding trainee trainings with criteria: {}", trainingsCriteria);
+        List<Training> trainingList = trainingRepository.findTraineeTrainings(trainingsCriteria.username(),
+                trainingsCriteria.periodFrom(),
+                trainingsCriteria.periodTo(),
+                trainingsCriteria.trainerName(),
                 tt.getTrainingName());
-        log.info("Returned {} trainings for Trainee with username = {}", trainingList.size(), trainingListRequest.username());
+        log.info("Returned {} trainings for Trainee with username = {}", trainingList.size(), trainingsCriteria.username());
 
-        log.info("Returning TrainingListResponse for Trainee with username = {}", trainingListRequest.username());
-        return TrainingMapper.toTrainingListResponse(trainingList);
+        log.info("Returning TrainingListResponse for Trainee with username = {}", trainingsCriteria.username());
+        return TrainingMapper.toTrainingResponseList(trainingList);
     }
 
     @RequiresAuth
+    @TrainerAuth
     @Transactional(readOnly = true)
-    public TrainingListResponse getTrainerTrainingsByCriteria(TrainingListRequest trainingListRequest,
-                                                        AuthContext authContext) {
-        log.info("Fetching Trainings for Trainer with username = {}", trainingListRequest.username());
-        trainerService.getByUsername(trainingListRequest.username(), authContext);
+    public List<TrainingResponse> getTrainerTrainingsByCriteria(TrainingsCriteria trainingsCriteria,
+                                                                AuthContext authContext) {
+        log.info("Fetching Trainings for Trainer with username = {}", trainingsCriteria.username());
 
-        log.info("Finding trainer trainings with criteria: {}", trainingListRequest);
-        List<Training> trainingList = trainingRepository.findTrainerTrainings(trainingListRequest.username(),
-                trainingListRequest.periodFrom(),
-                trainingListRequest.periodTo(),
-                trainingListRequest.traineeName());
-        log.info("Returned {} trainings for Trainer with username = {}", trainingList.size(), trainingListRequest.username());
+        log.info("Finding trainer trainings with criteria: {}", trainingsCriteria);
+        List<Training> trainingList = trainingRepository.findTrainerTrainings(trainingsCriteria.username(),
+                trainingsCriteria.periodFrom(),
+                trainingsCriteria.periodTo(),
+                trainingsCriteria.traineeName());
+        log.info("Returned {} trainings for Trainer with username = {}", trainingList.size(), trainingsCriteria.username());
 
-        log.info("Returning TrainingListResponse for Trainer with username = {}", trainingListRequest.username());
-        return TrainingMapper.toTrainingListResponse(trainingList);
+        log.info("Returning TrainingListResponse for Trainer with username = {}", trainingsCriteria.username());
+        return TrainingMapper.toTrainingResponseList(trainingList);
     }
 
     @Transactional(readOnly = true)

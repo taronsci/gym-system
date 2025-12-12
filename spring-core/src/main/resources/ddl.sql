@@ -4,7 +4,7 @@ drop table if exists trainee;
 drop table if exists trainer;
 drop table if exists users;
 drop table if exists training_type;
-drop type Specialization CASCADE;
+drop type if exists Specialization CASCADE;
 
 CREATE TYPE Specialization AS ENUM ('PHYSICAL_THERAPY', 'STRENGTH_AND_CONDITIONING', 'GENERAL');
 
