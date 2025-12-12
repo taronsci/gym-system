@@ -16,7 +16,7 @@ public class TrainerValidatorAspect {
         this.trainerValidator = trainerValidator;
     }
 
-    @Before(value = "@annotation(com.gym.spring_core.auth.TrainerAuth)", argNames = "trainerUsername")
+    @Before(value = "@annotation(TrainerAuth) && args(trainerUsername, ..)", argNames = "trainerUsername")
     public void validateBefore(String trainerUsername) {
         trainerValidator.validate(trainerUsername);
     }

@@ -435,7 +435,7 @@ class TraineeServiceTest {
         when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
         when(traineeRepository.save(trainee)).thenReturn(trainee);
 
-        Trainee result = traineeService.addTrainer(traineeUsername, trainerUsername, authContext);
+        Trainee result = traineeService.addTrainer(trainerUsername, traineeUsername, authContext);
 
         assertEquals(1, result.getTrainers().size());
         assertEquals(1, trainer.getTrainees().size());
@@ -460,7 +460,7 @@ class TraineeServiceTest {
         when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
         when(traineeRepository.save(trainee)).thenReturn(trainee);
 
-        Trainee result = traineeService.removeTrainer(traineeUsername, trainerUsername, authContext);
+        Trainee result = traineeService.removeTrainer(trainerUsername, traineeUsername, authContext);
 
         assertFalse(result.getTrainers().contains(trainer));
         assertFalse(trainer.getTrainees().contains(trainee));

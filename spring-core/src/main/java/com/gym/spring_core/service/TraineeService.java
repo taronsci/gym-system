@@ -170,7 +170,7 @@ public class TraineeService {
     @RequiresAuth
     @TrainerAuth
     @Transactional
-    public Trainee addTrainer(String traineeUsername, String trainerUsername, AuthContext authContext) {
+    public Trainee addTrainer(String trainerUsername, String traineeUsername, AuthContext authContext) {
         Trainee trainee = getByUsername(traineeUsername, authContext);
 
         Trainer trainer = trainee.getTrainers().stream()
@@ -188,7 +188,7 @@ public class TraineeService {
     @RequiresAuth
     @TrainerAuth
     @Transactional
-    public Trainee removeTrainer(String traineeUsername, String trainerUsername, AuthContext authContext) {
+    public Trainee removeTrainer(String trainerUsername, String traineeUsername, AuthContext authContext) {
         Trainee trainee = getByUsername(traineeUsername, authContext);
 
         Trainer trainer = trainee.getTrainers().stream()
