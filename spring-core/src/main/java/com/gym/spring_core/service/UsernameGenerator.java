@@ -1,9 +1,7 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.model.Trainee;
-import com.gym.spring_core.model.Trainer;
+import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -13,53 +11,48 @@ import java.util.Optional;
 @Component
 public class UsernameGenerator {
 
-    private TraineeDAO traineeDAO;
-    private TrainerDAO trainerDAO;
+    private TraineeRepository traineeRepository;
+    private TrainerRepository trainerRepository;
 
-    public UsernameGenerator(TraineeDAO traineeDAO, TrainerDAO trainerDAO) {
-        this.traineeDAO = traineeDAO;
-        this.trainerDAO = trainerDAO;
+    public UsernameGenerator(TraineeRepository traineeRepository, TrainerRepository trainerRepository) {
+        this.traineeRepository = traineeRepository;
+        this.trainerRepository = trainerRepository;
     }
 
-    public String calculateUsername(Long userId, String firstName, String lastName) {
-        log.debug("Calculating username of trainee with id = {} first name = {} last name = {}", userId, firstName, lastName);
+    public String calculateUsername(String firstName, String lastName) {
+        log.debug("Calculating username of trainee with first name = {} last name = {}", firstName, lastName);
 
         Optional.ofNullable(firstName).orElseThrow(() -> new IllegalArgumentException("First name shouldn't be null for username calculation"));
         Optional.ofNullable(lastName).orElseThrow(() -> new IllegalArgumentException("Last name shouldn't be null for username calculation"));
 
         String baseUsername = String.join(".", firstName, lastName);
         String username = baseUsername;
-        int i = 1;
+        int i = 0;
 
-        boolean exists = false;
-        while (!exists) {
+        boolean existsInTrainees;
+        boolean existsInTrainers;
 
-            for (Trainee existing : traineeDAO.getAllTrainees().values()) {
-                if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
-                    exists = true;
-                    break;
-                }
-            }
+        existsInTrainees = existsInTraineeRepo(username);
+        existsInTrainers = existsInTrainerRepo(username);
 
-            if (!exists) {
-                for (Trainer existing : trainerDAO.getAllTrainers().values()) {
-                    if (existing.getUserId() != userId && existing.getUsername().equals(username)) {
-                        exists = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!exists) {
-                break;
-            }
-
-            username = baseUsername + i;
+        while (existsInTrainees || existsInTrainers) {
             i++;
+            username = baseUsername + i;
+
+            existsInTrainees = existsInTraineeRepo(username);
+            existsInTrainers = existsInTrainerRepo(username);
         }
 
-        log.info("Calculated username of trainee with id = {} is {}", userId, username);
+        log.info("Calculated username of trainee with is {}", username);
 
         return username;
+    }
+
+    public boolean existsInTraineeRepo(String username) {
+        return traineeRepository.existsByUsername(username);
+    }
+
+    public boolean existsInTrainerRepo(String username) {
+        return trainerRepository.existsByUsername(username);
     }
 }

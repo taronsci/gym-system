@@ -1,28 +1,39 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.dao.TrainerDAO;
+import com.gym.spring_core.auth.AuthContext;
+import com.gym.spring_core.auth.RequiresAuth;
+import com.gym.spring_core.auth.TraineeAuth;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.model.Trainer;
 import jakarta.validation.Valid;
+import com.gym.spring_core.model.*;
+import com.gym.spring_core.repository.TrainerRepository;
+import com.gym.spring_core.repository.TrainingTypeRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Slf4j
-@Service
 @Validated
+@Service
 public class TrainerService {
 
-    private TrainerDAO trainerDAO;
+    private TrainerRepository trainerRepository;
+    private TrainingTypeRepository trainingTypeRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
     @Autowired
-    public TrainerService(TrainerDAO trainerDAO) {
-        this.trainerDAO = trainerDAO;
+    public TrainerService(TrainerRepository trainerRepository,
+                          TrainingTypeRepository trainingTypeRepository) {
+        this.trainerRepository = trainerRepository;
+        this.trainingTypeRepository = trainingTypeRepository;
     }
 
     @Autowired
@@ -35,6 +46,7 @@ public class TrainerService {
         this.usernameGenerator = usernameGenerator;
     }
 
+    @Transactional
     public Long createTrainer(@Valid TrainerData trainerData) {
         String firstName = trainerData.userData().firstName();
         String lastName = trainerData.userData().lastName();
@@ -42,48 +54,109 @@ public class TrainerService {
 
         Trainer newTrainer = new Trainer();
 
-        long id = numberGenerator.generateId();
-
-        newTrainer.setUserId(id);
         newTrainer.setFirstName(firstName);
         newTrainer.setLastName(lastName);
-        newTrainer.setSpecialization(trainerData.specialization());
-        newTrainer.setActive(true);
+        newTrainer.setTrainingType(getTrainingType(trainerData.specialization()));
+        newTrainer.setIsActive(true);
 
         newTrainer.setPassword(numberGenerator.generatePassword());
 
-        String username = usernameGenerator.calculateUsername(id, firstName, lastName);
+        String username = usernameGenerator.calculateUsername(firstName, lastName);
         newTrainer.setUsername(username);
 
-        log.info("Creating Trainer with id {} and username {}", id, username);
-        trainerDAO.addTrainer(newTrainer);
-        log.info("Successfully created Trainer with id {} and username {}", id, username);
+        log.info("Creating Trainer with username {}", username);
+        Trainer t = trainerRepository.save(newTrainer);
+        log.info("Successfully created Trainer with id {} and username {}", t.getUserId(), username);
 
-        return newTrainer.getUserId();
+        return t.getUserId();
     }
 
-    public Trainer updateTrainer(Long userId, @Valid TrainerData trainerData) {
+    @RequiresAuth
+    @Transactional
+    public Trainer updateTrainer(Long userId, @Valid TrainerData trainerData, AuthContext authContext) {
         log.info("Updating trainer with id: {}", userId);
 
-        Trainer tr = getTrainer(userId)
-                .orElseThrow(() -> new IllegalArgumentException(String.format("Trainer with id %d not found", userId)));
+        Trainer tr = getTrainer(userId, authContext);
 
         log.debug("Trainer was found in storage: username = {} id = {}", tr.getUsername(), tr.getUserId());
 
-        String username = usernameGenerator.calculateUsername(userId, trainerData.userData().firstName(), trainerData.userData().lastName());
+        Optional.ofNullable(trainerData.specialization())
+                .ifPresent(spec -> tr.setTrainingType(getTrainingType(spec)));
+        Optional.ofNullable(trainerData.userData().lastName())
+                .ifPresent(tr::setLastName);
+        Optional.ofNullable(trainerData.userData().firstName())
+                .ifPresent(tr::setFirstName);
 
-        log.info("Updating Trainer with id {} and username {}", tr.getUserId(), tr.getUsername());
-        trainerDAO.updateTrainer(userId, username, trainerData);
-        log.debug("Trainer was successfully updated with: id = {} username = {} active status = {}",
+        log.debug("Trainee was successfully updated with: id = {} username = {} active status = {}",
                 tr.getUserId(),
                 tr.getUsername(),
-                tr.isActive());
+                tr.getIsActive());
+
+        log.info("Updating Trainee with id {} and username {}", tr.getUserId(), tr.getUsername());
+        trainerRepository.save(tr);
 
         return tr;
     }
 
-    public Optional<Trainer> getTrainer(Long userId) {
-        log.info("Fetching trainer with id: {}", userId);
-        return trainerDAO.getTrainer(userId);
+    @Transactional(readOnly = true)
+    public List<Trainer> getAll() {
+        return trainerRepository.findAll();
     }
+
+    @Transactional(readOnly = true)
+    private TrainingType getTrainingType(Specialization specialization) {
+        return trainingTypeRepository.findByTrainingName(specialization)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Invalid specialization %s", specialization)));
+    }
+
+    @RequiresAuth
+    @Transactional(readOnly = true)
+    public Trainer getTrainer(Long userId, AuthContext authContext) {
+        log.info("Fetching trainer with id: {}", userId);
+        return trainerRepository.findById(userId)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with id %d not found", userId)));
+    }
+
+    @RequiresAuth
+    @Transactional(readOnly = true)
+    public Trainer getByUsername(String username, AuthContext authContext) {
+        log.info("Fetching Trainer with username: {}", username);
+        return trainerRepository.findByUsername(username)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with username %s not found", username)));
+    }
+
+    @RequiresAuth
+    @Transactional
+    public Trainer changeActive(Long userId, AuthContext authContext) {
+        log.info("Changing Trainer status with id = {} ", userId);
+        Trainer trainer = getTrainer(userId, authContext);
+
+        trainer.setIsActive(!trainer.getIsActive());
+        trainerRepository.save(trainer);
+        log.info("Successfully set active status of Trainer with id = {} ", userId);
+
+        return trainer;
+    }
+
+    @RequiresAuth
+    @Transactional
+    public Trainer setPassword(Long userId, String password, AuthContext authContext) {
+        log.info("Setting password of Trainer with id = {} ", userId);
+        Trainer trainer = getTrainer(userId, authContext);
+
+        trainer.setPassword(password);
+        trainerRepository.save(trainer);
+        log.info("Successfully set password of Trainer with id = {} ", userId);
+
+        return trainer;
+    }
+
+    @RequiresAuth
+    @TraineeAuth
+    @Transactional(readOnly = true)
+    public List<Trainer> getAvailableTrainersForTrainee(String traineeUsername, AuthContext authContext) {
+        log.info("Fetching available Trainers for Trainee with username = {} ", traineeUsername);
+        return trainerRepository.findTrainersNotAssignedToTrainee(traineeUsername);
+    }
+
 }

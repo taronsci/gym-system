@@ -1,17 +1,13 @@
 package com.gym.spring_core.service;
 
-import com.gym.spring_core.dao.TraineeDAO;
-import com.gym.spring_core.dao.TrainerDAO;
-import com.gym.spring_core.model.Trainee;
-import com.gym.spring_core.model.Trainer;
+
+import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
@@ -23,23 +19,32 @@ public class UsernameGeneratorTest {
     private UsernameGenerator generator;
 
     @Mock
-    private TraineeDAO traineeDAO;
+    private TraineeRepository traineeRepository;
 
     @Mock
-    private TrainerDAO trainerDAO;
+    private TrainerRepository trainerRepository;
 
     @Test
-    void testGivesCorrectFormatUsername() {
-        Map<Long, Trainer> existing = new HashMap<>();
-        Trainer t = new Trainer();
-        t.setUsername("John.Doe");
-        t.setUserId(1L);
-        existing.put(1L, t);
+    void testCalculateUsernameWithNoConflicts() {
+        when(traineeRepository.existsByUsername("John.Doe")).thenReturn(false);
+        when(trainerRepository.existsByUsername("John.Doe")).thenReturn(false);
 
-        when(trainerDAO.getAllTrainers()).thenReturn(existing);
+        String username = generator.calculateUsername("John", "Doe");
 
-        String username = generator.calculateUsername(2L, "John", "Doe");
+        assertEquals("John.Doe", username);
+    }
+
+    @Test
+    void testCalculateUsernameWithConflict() {
+        when(traineeRepository.existsByUsername("John.Doe")).thenReturn(true);
+        when(trainerRepository.existsByUsername("John.Doe")).thenReturn(false);
+
+        when(traineeRepository.existsByUsername("John.Doe1")).thenReturn(false);
+        when(trainerRepository.existsByUsername("John.Doe1")).thenReturn(false);
+
+        String username = generator.calculateUsername("John", "Doe");
 
         assertEquals("John.Doe1", username);
     }
+
 }

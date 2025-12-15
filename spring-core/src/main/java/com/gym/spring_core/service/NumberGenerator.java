@@ -15,14 +15,6 @@ public class NumberGenerator {
     @Getter
     private final String characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
-    public long generateId() {
-        return idCounter.incrementAndGet();
-    }
-
-    public long generateTrainingId() {
-        return trainingIdCounter.incrementAndGet();
-    }
-
     public String generatePassword() {
         int length = 10;
 

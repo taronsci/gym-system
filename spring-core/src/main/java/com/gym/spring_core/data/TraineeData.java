@@ -1,7 +1,6 @@
 package com.gym.spring_core.data;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
 
@@ -12,11 +11,9 @@ public record TraineeData(
         @Valid
         UserData userData,
 
-        @NotNull(message = "Day of birth must be provided")
         @Past(message = "Day of birth must be in the past")
         LocalDate dayOfBirth,
 
-        @NotBlank(message = "Address must not be blank")
         String address
 ) {
 }
