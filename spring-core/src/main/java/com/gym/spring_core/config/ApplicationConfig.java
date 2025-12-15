@@ -2,10 +2,7 @@ package com.gym.spring_core.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.gym.spring_core.auth.AuthAspect;
-import com.gym.spring_core.auth.AuthValidator;
-import com.gym.spring_core.auth.TraineeValidator;
-import com.gym.spring_core.auth.TraineeValidatorAspect;
+import com.gym.spring_core.auth.*;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityManagerFactory;
@@ -93,6 +90,16 @@ public class ApplicationConfig {
     @Bean
     public TraineeValidatorAspect traineeValidatorAspect(TraineeValidator traineeValidator) {
         return new TraineeValidatorAspect(traineeValidator);
+    }
+
+    @Bean
+    public TrainerValidator trainerValidator(TrainerRepository trainerRepository) {
+        return new TrainerValidator(trainerRepository);
+    }
+
+    @Bean
+    public TrainerValidatorAspect trainerValidatorAspect(TrainerValidator trainerValidator) {
+        return new TrainerValidatorAspect(trainerValidator);
     }
 
     @Bean
