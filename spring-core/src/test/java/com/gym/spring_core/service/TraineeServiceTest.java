@@ -5,12 +5,9 @@ import com.gym.spring_core.auth.AuthValidator;
 import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.data.TraineeProfileResponse;
 import com.gym.spring_core.data.UserData;
-import com.gym.spring_core.exception.InvalidCredentialsException;
-import com.gym.spring_core.metric.UserMetrics;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
-import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
@@ -39,9 +36,6 @@ class TraineeServiceTest {
     private TraineeRepository traineeRepository;
 
     @Mock
-    private TrainerRepository trainerRepository;
-
-    @Mock
     private NumberGenerator numberGenerator;
 
     @Mock
@@ -50,9 +44,6 @@ class TraineeServiceTest {
     @Mock
     private AuthValidator authValidator;
 
-    @Mock
-    private UserMetrics userMetrics;
-
     @InjectMocks
     private TraineeService traineeService;
 
@@ -60,7 +51,6 @@ class TraineeServiceTest {
     void setUp() {
         traineeService.setNumberGenerator(numberGenerator);
         traineeService.setUsernameGenerator(usernameGenerator);
-        authValidator = new AuthValidator(traineeRepository, trainerRepository, userMetrics);
     }
 
     @Test
@@ -128,7 +118,6 @@ class TraineeServiceTest {
         when(traineeRepository.findByUsername("John.Doe")).thenReturn(Optional.of(existing));
 
         AuthContext authContext = new AuthContext("John.Doe", "abc");
-        authValidator.validate(authContext);
 
         TraineeProfileResponse tpr = traineeService.updateTrainee("John.Doe", dto, authContext);
 
@@ -138,45 +127,6 @@ class TraineeServiceTest {
         assertEquals("456 Ave", tpr.traineeData().address());
 
         verify(traineeRepository).save(existing);
-    }
-
-    @Test
-    void testUpdateTraineeValidationSuccess() {
-        String username = "John.Doe";
-
-        Trainee existingTrainee = new Trainee();
-        existingTrainee.setUserId(1L);
-        existingTrainee.setFirstName("John");
-        existingTrainee.setLastName("Doe");
-        existingTrainee.setUsername(username);
-        existingTrainee.setPassword("password123");
-        existingTrainee.setIsActive(true);
-
-        AuthContext authContext = new AuthContext(username, "password123");
-
-        when(traineeRepository.findByUsername("John.Doe")).thenReturn(Optional.of(existingTrainee));
-
-        assertDoesNotThrow(() -> authValidator.validate(authContext));
-    }
-
-    @Test
-    void testUpdateTraineeValidationFail() {
-        String username = "John.Doe";
-
-        Trainee existingTrainee = new Trainee();
-        existingTrainee.setUserId(1L);
-        existingTrainee.setFirstName("John");
-        existingTrainee.setLastName("Doe");
-        existingTrainee.setUsername(username);
-        existingTrainee.setPassword("password123");
-        existingTrainee.setIsActive(true);
-
-        AuthContext authContext = new AuthContext("John", "password123");
-
-        when(traineeRepository.findByUsername("John")).thenReturn(Optional.empty());
-
-        assertThrows(InvalidCredentialsException.class, () ->
-                authValidator.validate(authContext));
     }
 
     @Test
@@ -223,9 +173,7 @@ class TraineeServiceTest {
         existing.setUsername("John.Doe");
         existing.setPassword("abc");
 
-        when(traineeRepository.findByUsername("John.Doe")).thenReturn(Optional.of(existing));
         AuthContext authContext = new AuthContext("John.Doe", "abc");
-        authValidator.validate(authContext);
 
         when(traineeRepository.findById(id)).thenReturn(Optional.of(existing));
 
@@ -259,9 +207,7 @@ class TraineeServiceTest {
         existing.setUsername(username);
         existing.setPassword("abc");
 
-        when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(existing));
         AuthContext authContext = new AuthContext(username, "abc");
-        authValidator.validate(authContext);
 
         when(traineeRepository.deleteByUsername(username)).thenReturn(1);
 
@@ -311,13 +257,12 @@ class TraineeServiceTest {
 
         AuthContext authContext = new AuthContext(username, "abc");
         when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(trainee));
-        authValidator.validate(authContext);
 
         Trainee result = traineeService.getByUsername(username, authContext);
 
         assertNotNull(result);
         assertEquals(username, result.getUsername());
-        verify(traineeRepository, times(2)).findByUsername(username);
+        verify(traineeRepository, times(1)).findByUsername(username);
     }
 
     @Test

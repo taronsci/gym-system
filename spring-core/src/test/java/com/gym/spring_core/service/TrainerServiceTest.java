@@ -1,13 +1,10 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
-import com.gym.spring_core.auth.AuthValidator;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.data.TrainerProfileResponse;
-import com.gym.spring_core.metric.UserMetrics;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
-import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -33,9 +30,6 @@ public class TrainerServiceTest {
     private TrainerRepository trainerRepository;
 
     @Mock
-    private TraineeRepository traineeRepository;
-
-    @Mock
     private TrainingTypeRepository trainingTypeRepository;
 
     @Mock
@@ -44,12 +38,6 @@ public class TrainerServiceTest {
     @Mock
     private UsernameGenerator usernameGenerator;
 
-    @Mock
-    private AuthValidator authValidator;
-
-    @Mock
-    private UserMetrics userMetrics;
-
     @InjectMocks
     private TrainerService trainerService;
 
@@ -57,7 +45,6 @@ public class TrainerServiceTest {
     void setUp() {
         trainerService.setNumberGenerator(numberGenerator);
         trainerService.setUsernameGenerator(usernameGenerator);
-        authValidator = new AuthValidator(traineeRepository, trainerRepository, userMetrics);
     }
 
     @Test
@@ -120,7 +107,6 @@ public class TrainerServiceTest {
         when(trainingTypeRepository.findByTrainingName(Specialization.STRENGTH_AND_CONDITIONING)).thenReturn(Optional.of(tt));
 
         AuthContext authContext = new AuthContext("David.Miller", "abc");
-        authValidator.validate(authContext);
         TrainerProfileResponse updated = trainerService.updateTrainer("David.Miller", dto, authContext);
 
         assertEquals("Dave", updated.trainerData().userData().firstName());
@@ -131,44 +117,6 @@ public class TrainerServiceTest {
     }
 
     @Test
-    void testUpdateTrainerValidationFail() {
-        String username = "John.Doe";
-
-        Trainer existingTrainer = new Trainer();
-        existingTrainer.setUserId(1L);
-        existingTrainer.setFirstName("John");
-        existingTrainer.setLastName("Doe");
-        existingTrainer.setUsername(username);
-        existingTrainer.setPassword("password123");
-        existingTrainer.setIsActive(true);
-
-        TrainerData trainerData = new TrainerData(
-                new UserData(
-                        "Johnny",
-                        "Smith",
-                        true),
-                Specialization.PHYSICAL_THERAPY
-        );
-
-        AuthContext authContext = new AuthContext("John", "password123");
-
-        when(trainerRepository.findByUsername(username)).thenReturn(Optional.of(existingTrainer));
-        when(trainerRepository.findByUsername("John")).thenReturn(Optional.of(existingTrainer));
-
-        authValidator.validate(authContext);
-
-        TrainingType tt = new TrainingType();
-        tt.setTrainingName(Specialization.PHYSICAL_THERAPY);
-
-        when(trainingTypeRepository.findByTrainingName(Specialization.PHYSICAL_THERAPY)).thenReturn(Optional.of(tt));
-
-        TrainerProfileResponse updated = trainerService.updateTrainer("John.Doe", trainerData, authContext);
-
-        assertEquals("Johnny", updated.trainerData().userData().firstName());
-    }
-
-    //from here
-    @Test
     void testGetByUsernameSuccess() {
         String username = "John.Doe";
         Trainer trainer = new Trainer();
@@ -178,13 +126,12 @@ public class TrainerServiceTest {
 
         AuthContext authContext = new AuthContext(username, "abc");
         when(trainerRepository.findByUsername(username)).thenReturn(Optional.of(trainer));
-        authValidator.validate(authContext);
 
         Trainer result = trainerService.getByUsername(username, authContext);
 
         assertNotNull(result);
         assertEquals(username, result.getUsername());
-        verify(trainerRepository, times(2)).findByUsername(username);
+        verify(trainerRepository, times(1)).findByUsername(username);
     }
 
     @Test

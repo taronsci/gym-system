@@ -4,8 +4,9 @@ import com.gym.spring_core.exception.InvalidCredentialsException;
 import com.gym.spring_core.model.User;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
-import com.gym.spring_core.metric.UserMetrics;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -14,14 +15,17 @@ public class AuthValidator {
 
     private TraineeRepository traineeRepository;
     private TrainerRepository trainerRepository;
-    private UserMetrics userMetrics;
+    private Counter failedValidationCounter;
 
     public AuthValidator(TraineeRepository traineeRepository,
                          TrainerRepository trainerRepository,
-                         UserMetrics userMetrics) {
+                         MeterRegistry meterRegistry) {
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
-        this.userMetrics = userMetrics;
+
+        this.failedValidationCounter = Counter.builder("failed_login_attempts_total")
+                .description("total number of failed login attempts")
+                .register(meterRegistry);
     }
 
     public void validate(AuthContext authContext) {
@@ -31,13 +35,13 @@ public class AuthValidator {
                 .or(() -> trainerRepository.findByUsername(authContext.username()))
                 .orElseThrow(() -> {
                     log.warn("Validation failed: username = {} not found", authContext.username());
-                    userMetrics.incrementFailedValidationCounter();
+                    failedValidationCounter.increment();
                     return new InvalidCredentialsException();
                 });
 
         if (!user.getPassword().equals(authContext.password())) {
             log.warn("Validation failed: incorrect password for username = {}", authContext.username());
-            userMetrics.incrementFailedValidationCounter();
+            failedValidationCounter.increment();
             throw new InvalidCredentialsException();
         }
 
