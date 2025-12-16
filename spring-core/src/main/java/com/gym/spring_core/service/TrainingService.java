@@ -94,7 +94,7 @@ public class TrainingService {
 
     @RequiresAuth
     @Transactional(readOnly = true)
-    public TrainingType getTrainingType(Specialization specialization) {
+    public TrainingType getTrainingType(String specialization) {
         return trainingTypeRepository.findByTrainingName(specialization)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Training Type with name %s not found", specialization)));
     }
@@ -113,6 +113,7 @@ public class TrainingService {
         log.info("Fetching Trainings for Trainee with username = {}", trainingsCriteria.username());
         Optional<TrainingType> tt = Optional.ofNullable(trainingsCriteria.trainingTypeName())
                 .map(this::getTrainingType);
+//        TrainingType t = getTrainingType(trainingsCriteria.trainingTypeName());
 
         log.info("Finding trainee trainings with criteria: {}", trainingsCriteria);
         List<Training> trainingList = trainingDAO.findTraineeTrainings(

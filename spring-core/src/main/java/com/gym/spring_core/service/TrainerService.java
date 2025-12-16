@@ -106,7 +106,7 @@ public class TrainerService {
     }
 
     @Transactional(readOnly = true)
-    private TrainingType getTrainingType(Specialization specialization) {
+    private TrainingType getTrainingType(String specialization) {
         return trainingTypeRepository.findByTrainingName(specialization)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Invalid specialization %s", specialization)));
     }
