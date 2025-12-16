@@ -229,7 +229,7 @@ public class TraineeService {
 
     @TrainerAuth
     @Transactional
-    public Trainee removeTrainer(String trainerUsername, String traineeUsername, AuthContext authContext) {
+    public Trainee removeTrainer(String trainerUsername, String traineeUsername) {
         log.info("Deleting Trainer with username={} from Trainee with username={}", trainerUsername, traineeUsername);
         Trainee trainee = getByUsername(traineeUsername);
 

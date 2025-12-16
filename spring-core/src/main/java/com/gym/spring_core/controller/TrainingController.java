@@ -1,11 +1,6 @@
 package com.gym.spring_core.controller;
 
-import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.data.TrainingData;
-import com.gym.spring_core.data.TrainingListRequest;
-import com.gym.spring_core.data.TrainingListResponse;
-import com.gym.spring_core.data.TrainingTypeListResponse;
-import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
 import com.gym.spring_core.model.TrainingType;
 import com.gym.spring_core.service.TrainingService;
@@ -70,9 +65,9 @@ public class TrainingController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainer not found"),
     })
-    public List<TrainerTrainingResponse> getTrainerTrainingsList(@Valid @ModelAttribute TrainingsCriteria trainingListRequest) {
+    public List<TrainerTrainingResponse> getTrainerTrainingsList(@Valid @ModelAttribute TrainingsCriteria trainingsCriteria) {
         log.info("Incoming request: GET /trainings/trainers");
-        List<TrainerTrainingResponse> tlr = trainingService.getTrainerTrainingsByCriteria(trainingsCriteria, authContext);
+        List<TrainerTrainingResponse> tlr = trainingService.getTrainerTrainingsByCriteria(trainingsCriteria);
 
         log.info("Response: 200 OK – returned trainer={} trainings list", trainingsCriteria.username());
         return tlr;

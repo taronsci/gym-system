@@ -4,7 +4,6 @@ import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.data.TraineeProfileResponse;
 import com.gym.spring_core.data.UserData;
-import com.gym.spring_core.metric.UserMetrics;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
@@ -204,6 +203,7 @@ class TraineeServiceTest {
         existing.setPassword("abc");
 
         when(traineeRepository.deleteByUsername(username)).thenReturn(1);
+        when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(existing));
 
         assertDoesNotThrow(() -> traineeService.deleteTraineeByUsername(username));
 

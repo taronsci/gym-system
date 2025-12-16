@@ -73,11 +73,10 @@ public class TraineeController {
             @ApiResponse(responseCode = "409", description = "Trainee already has the requested status")
     })
     public void activateTrainee(@PathVariable String username,
-                                @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive,
-                                AuthContext authContext) {
+                                @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive) {
         log.info("Incoming request: PATCH /trainees/{}/status isActive={}", username, isActive);
 
-        traineeService.setActive(username, isActive, authContext);
+        traineeService.setActive(username, isActive);
         log.info("Response: 200 OK – trainee={} status set to {}", username, isActive);
     }
 

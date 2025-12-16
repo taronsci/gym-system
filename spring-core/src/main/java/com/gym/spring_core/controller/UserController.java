@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,8 +21,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 
 @RestController
@@ -58,8 +57,9 @@ public class UserController {
             @ApiResponse(responseCode = "401", description = "User login failed")
     })
     public ResponseEntity<?> login(@Valid @RequestBody AuthContext authContext) {
-        if (loginAttemptService.isBlocked(authContext.username()))
+        if (loginAttemptService.isBlocked(authContext.username())) {
             throw new InvalidCredentialsException("User blocked. Try again in 5 minutes.");
+        }
 
         try {
             Authentication auth = authManager.authenticate(
@@ -71,7 +71,12 @@ public class UserController {
 
             loginAttemptService.loginSucceeded(user.getUsername());
 
-            return ResponseEntity.ok(Map.of("token", token));
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", "Bearer " + token);
+
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .build();
 
         } catch (AuthenticationException e) {
             loginAttemptService.loginFailed(authContext.username());

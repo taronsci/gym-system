@@ -41,9 +41,6 @@ public class TrainerServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
-    @Mock
-    private UserMetrics userMetrics;
-
     @InjectMocks
     private TrainerService trainerService;
 
@@ -68,13 +65,13 @@ public class TrainerServiceTest {
                         "Miller",
                         true
                 ),
-                Specialization.GENERAL
+                "GENERAL"
         );
 
         TrainingType tt = new TrainingType();
-        tt.setTrainingName(Specialization.GENERAL);
+        tt.setTrainingName("GENERAL");
 
-        when(trainingTypeRepository.findByTrainingName(Specialization.GENERAL)).thenReturn(Optional.of(tt));
+        when(trainingTypeRepository.findByTrainingName("GENERAL")).thenReturn(Optional.of(tt));
 
         Trainer savedTrainer = new Trainer();
         savedTrainer.setUserId(1L);
@@ -105,13 +102,13 @@ public class TrainerServiceTest {
                         "Miller",
                         false
                 ),
-                Specialization.STRENGTH_AND_CONDITIONING
+                "STRENGTH_AND_CONDITIONING"
         );
 
         TrainingType tt = new TrainingType();
-        tt.setTrainingName(Specialization.STRENGTH_AND_CONDITIONING);
+        tt.setTrainingName("STRENGTH_AND_CONDITIONING");
 
-        when(trainingTypeRepository.findByTrainingName(Specialization.STRENGTH_AND_CONDITIONING)).thenReturn(Optional.of(tt));
+        when(trainingTypeRepository.findByTrainingName("STRENGTH_AND_CONDITIONING")).thenReturn(Optional.of(tt));
 
         TrainerProfileResponse updated = trainerService.updateTrainer("David.Miller", dto);
 

@@ -76,7 +76,7 @@ public class TrainingServiceTest {
 
         TrainingType tt = new TrainingType();
         tt.setId(1L);
-        tt.setTrainingName(Specialization.GENERAL);
+        tt.setTrainingName("GENERAL");
 
         AuthContext authContext = new AuthContext("John.Doe", "password123");
         when(trainerService.getByUsername("John.Doe")).thenReturn(existingTrainer);
@@ -113,7 +113,7 @@ public class TrainingServiceTest {
                 "user1",
                 "user2",
                 "Morning Session",
-                1L, //TrainingType.CARDIO,
+                1L,
                 LocalDateTime.of(2025, 10, 31, 10,30),
                 60
         );
