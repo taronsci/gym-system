@@ -15,7 +15,7 @@ public record TraineeData(
 
         @Schema(description = "Optional date of birth", example = "2000-01-15")
         @Past(message = "Day of birth must be in the past")
-        LocalDate dayOfBirth,
+        LocalDate dateOfBirth,
 
         @Schema(description = "Optional address", example = "123 Main St")
         String address

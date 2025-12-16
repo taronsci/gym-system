@@ -38,8 +38,7 @@ public class TrainerController {
             @ApiResponse(responseCode = "400", description = "Invalid request data"),
 
     })
-    public AuthContext registerTrainee(@Valid @RequestBody TrainerData trainerData,
-                                                       @RequestHeader(value = "transactionId", required = false) String transactionId) {
+    public AuthContext registerTrainer(@Valid @RequestBody TrainerData trainerData) {
         log.info("Incoming request: POST /trainers");
         Trainer tr = trainerService.createTrainer(trainerData);
         AuthContext authContext = new AuthContext(tr.getUsername(), tr.getPassword());
@@ -50,7 +49,6 @@ public class TrainerController {
 
     @GetMapping("/{username}")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Get Trainer profile",
             description = "Get Trainer profile identified by username"
@@ -71,7 +69,6 @@ public class TrainerController {
 
     @PatchMapping("/{username}")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Activate/Deactivate Trainer",
             description = "Sets active status of Trainer to the provided value"
@@ -83,8 +80,8 @@ public class TrainerController {
             @ApiResponse(responseCode = "409", description = "Trainer already has the requested status")
     })
     public void activateTrainer(@PathVariable String username,
-                                             @RequestBody boolean isActive,
-                                             AuthContext authContext) {
+                                @RequestBody boolean isActive,
+                                AuthContext authContext) {
         log.info("Incoming request: PATCH /trainers/{}/status isActive={}", username, isActive);
 
         trainerService.setActive(username, isActive, authContext);
@@ -93,7 +90,6 @@ public class TrainerController {
 
     @PutMapping("/{username}")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Update Trainer profile",
             description = "Sets fields of Trainer to the provided value"
@@ -116,7 +112,6 @@ public class TrainerController {
 
     @GetMapping("/{username}/trainees")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Get available Trainers for Trainee",
             description = "Get the available Trainers for the given Trainee identified by username"

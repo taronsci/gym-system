@@ -15,7 +15,7 @@ public class TraineeMapper {
                         trainee.getLastName(),
                         trainee.getIsActive()
                 ),
-                trainee.getDayOfBirth(),
+                trainee.getDateOfBirth(),
                 trainee.getAddress()
         );
     }
@@ -30,6 +30,7 @@ public class TraineeMapper {
 
     public static TraineeProfileResponse toTraineeProfileResponse(Trainee trainee) {
         return new TraineeProfileResponse(
+                trainee.getUsername(),
                 toTraineeData(trainee),
                 trainee.getTrainers().stream()
                         .map(TrainerMapper::toTrainerResponse)

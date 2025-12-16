@@ -40,13 +40,11 @@ public class TrainingController {
 
     })
     public void addTraining(@Valid @RequestBody TrainingData trainingData,
-                                         @RequestHeader(value = "transactionId", required = false) String transactionId,
-                                         AuthContext authContext) {
+                            AuthContext authContext) {
         trainingService.createTraining(trainingData, authContext);
     }
 
     @GetMapping("/types")
-    @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Get Training Types",
             description = "Gets all training types currently available"
@@ -54,13 +52,12 @@ public class TrainingController {
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Training types returned successfully"),
     })
-    public List<TrainingType> getTrainingTypes(@RequestHeader(value = "transactionId", required = false) String transactionId) {
+    public List<TrainingType> getTrainingTypes() {
         return trainingService.getAllTrainingTypes();
     }
 
     @GetMapping("/trainers")
     @RequiresAuth
-    @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Get Trainer Trainings list",
             description = "Get the Training list of the Trainer identified by username"
@@ -71,18 +68,17 @@ public class TrainingController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainer not found"),
     })
-    public List<TrainingResponse> getTrainerTrainingsList(@Valid @RequestBody TrainingsCriteria trainingListRequest,
-                                                        AuthContext authContext) {
+    public List<TrainerTrainingResponse> getTrainerTrainingsList(@Valid @ModelAttribute TrainingsCriteria trainingsCriteria,
+                                                                 AuthContext authContext) {
         log.info("Incoming request: GET /trainings/trainers");
-        List<TrainingResponse> tlr = trainingService.getTrainerTrainingsByCriteria(trainingListRequest, authContext);
+        List<TrainerTrainingResponse> tlr = trainingService.getTrainerTrainingsByCriteria(trainingsCriteria, authContext);
 
-        log.info("Response: 200 OK – returned trainer={} trainings list", trainingListRequest.username());
+        log.info("Response: 200 OK – returned trainer={} trainings list", trainingsCriteria.username());
         return tlr;
     }
 
     @GetMapping("/trainees")
     @RequiresAuth
-    @ResponseStatus(HttpStatus.OK)
     @Operation(
             summary = "Get Trainee Trainings list",
             description = "Get the Training list of the Trainee identified by username"
@@ -93,12 +89,12 @@ public class TrainingController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
-    public List<TrainingResponse> getTraineeTrainingsList(@Valid @RequestBody TrainingsCriteria trainingListRequest,
-                                                          AuthContext authContext) {
+    public List<TraineeTrainingResponse> getTraineeTrainingsList(@Valid @ModelAttribute TrainingsCriteria trainingsCriteria,
+                                                                 AuthContext authContext) {
         log.info("Incoming request: GET /trainees/trainings");
-        List<TrainingResponse> tlr = trainingService.getTraineeTrainingsByCriteria(trainingListRequest, authContext);
+        List<TraineeTrainingResponse> tlr = trainingService.getTraineeTrainingsByCriteria(trainingsCriteria, authContext);
 
-        log.info("Response: 200 OK – returned trainee={} trainer list", trainingListRequest.username());
+        log.info("Response: 200 OK – returned trainee={} trainer list", trainingsCriteria.username());
         return tlr;
     }
 }

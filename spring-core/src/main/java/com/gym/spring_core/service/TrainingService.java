@@ -7,6 +7,7 @@ import com.gym.spring_core.auth.TrainerAuth;
 import com.gym.spring_core.data.*;
 import com.gym.spring_core.mapper.TrainingMapper;
 import com.gym.spring_core.model.*;
+import com.gym.spring_core.repository.TrainingDAO;
 import com.gym.spring_core.repository.TrainingRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @Valid
@@ -27,17 +29,20 @@ public class TrainingService {
     private TrainerService trainerService;
     private TrainingTypeRepository trainingTypeRepository;
     private TrainingRepository trainingRepository;
+    private TrainingDAO trainingDAO;
 
     private NumberGenerator numberGenerator;
 
     public TrainingService(TrainingRepository trainingRepository,
                            TrainingTypeRepository trainingTypeRepository,
+                           TrainingDAO trainingDAO,
                            TrainerService trainerService,
                            TraineeService traineeService) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
+        this.trainingDAO = trainingDAO;
     }
 
     @Autowired
@@ -102,38 +107,41 @@ public class TrainingService {
     @RequiresAuth
     @TraineeAuth
     @Transactional(readOnly = true)
-    public List<TrainingResponse> getTraineeTrainingsByCriteria(TrainingsCriteria trainingsCriteria,
-                                                              AuthContext authContext) {
+    public List<TraineeTrainingResponse> getTraineeTrainingsByCriteria(TrainingsCriteria trainingsCriteria,
+                                                                       AuthContext authContext) {
         log.info("Fetching Trainings for Trainee with username = {}", trainingsCriteria.username());
-        TrainingType tt = getTrainingType(trainingsCriteria.trainingType().getTrainingName());
+        Optional<TrainingType> tt = Optional.ofNullable(trainingsCriteria.trainingTypeName())
+                .map(this::getTrainingType);
 
         log.info("Finding trainee trainings with criteria: {}", trainingsCriteria);
-        List<Training> trainingList = trainingRepository.findTraineeTrainings(trainingsCriteria.username(),
+        List<Training> trainingList = trainingDAO.findTraineeTrainings(
+                trainingsCriteria.username(),
                 trainingsCriteria.periodFrom(),
                 trainingsCriteria.periodTo(),
                 trainingsCriteria.trainerName(),
-                tt.getTrainingName());
+                tt.map(TrainingType::getTrainingName).orElse(null));
         log.info("Returned {} trainings for Trainee with username = {}", trainingList.size(), trainingsCriteria.username());
 
         log.info("Returning TrainingListResponse for Trainee with username = {}", trainingsCriteria.username());
-        return TrainingMapper.toTrainingResponseList(trainingList);
+        return TrainingMapper.toTraineeTrainingResponseList(trainingList);
     }
 
     @RequiresAuth
     @TrainerAuth
     @Transactional(readOnly = true)
-    public List<TrainingResponse> getTrainerTrainingsByCriteria(TrainingsCriteria trainingsCriteria,
-                                                                AuthContext authContext) {
+    public List<TrainerTrainingResponse> getTrainerTrainingsByCriteria(TrainingsCriteria trainingsCriteria,
+                                                                       AuthContext authContext) {
         log.info("Fetching Trainings for Trainer with username = {}", trainingsCriteria.username());
 
         log.info("Finding trainer trainings with criteria: {}", trainingsCriteria);
-        List<Training> trainingList = trainingRepository.findTrainerTrainings(trainingsCriteria.username(),
+        List<Training> trainingList = trainingDAO.findTrainerTrainings(
+                trainingsCriteria.username(),
                 trainingsCriteria.periodFrom(),
                 trainingsCriteria.periodTo(),
                 trainingsCriteria.traineeName());
         log.info("Returned {} trainings for Trainer with username = {}", trainingList.size(), trainingsCriteria.username());
 
         log.info("Returning TrainingListResponse for Trainer with username = {}", trainingsCriteria.username());
-        return TrainingMapper.toTrainingResponseList(trainingList);
+        return TrainingMapper.toTrainerTrainingResponseList(trainingList);
     }
 }

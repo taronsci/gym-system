@@ -11,7 +11,7 @@ public record TrainerData(
         @Valid
         UserData userData,
 
-        @Schema(description = "Specialization of the Trainer", example = "General")
+        @Schema(description = "Specialization of the Trainer", example = "GENERAL")
         @NotNull(message = "Specialization must be specified")
         Specialization specialization
 ) {

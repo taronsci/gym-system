@@ -39,7 +39,7 @@ public class UserController {
             @ApiResponse(responseCode = "200", description = "User login successful"),
             @ApiResponse(responseCode = "401", description = "User login failed")
     })
-    public ResponseEntity<?> login(@Valid @RequestBody AuthContext authContext) {
+    public ResponseEntity<?> login(@Valid @ModelAttribute AuthContext authContext) {
         return ResponseEntity.ok().build();
     }
 
@@ -55,9 +55,10 @@ public class UserController {
     })
     public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequest passwordRequest,
                                             AuthContext authContext) {
-        if (trainerService.existsByUsername(authContext)) {
+        AuthContext user = new AuthContext(passwordRequest.username(), passwordRequest.oldPassword());
+        if (trainerService.existsByUsername(user)) {
             trainerService.setPassword(passwordRequest.newPassword(), authContext);
-        } else if (traineeService.existsByUsername(authContext)) {
+        } else if (traineeService.existsByUsername(user)) {
             traineeService.setPassword(passwordRequest.newPassword(), authContext);
         }
 

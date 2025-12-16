@@ -1,9 +1,9 @@
 package com.gym.spring_core.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.gym.spring_core.auth.*;
-import com.gym.spring_core.interceptor.TransactionIdInterceptor;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityManagerFactory;
@@ -18,22 +18,17 @@ import org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import javax.sql.DataSource;
 import java.util.Properties;
 
 @Configuration
 @EnableAspectJAutoProxy
-@EnableWebMvc
 @EnableTransactionManagement
 @ComponentScan(basePackages = {"com.gym.spring_core", "org.springdoc"})
 @PropertySource("classpath:application.properties")
 @EnableJpaRepositories(basePackages = "com.gym.spring_core.repository")
-public class ApplicationConfig implements WebMvcConfigurer {
+public class ApplicationConfig {
 
     private DataBaseProperties dataBaseProperties;
 
@@ -117,25 +112,8 @@ public class ApplicationConfig implements WebMvcConfigurer {
     public ObjectMapper objectMapper() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         return mapper;
-    }
-
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/swagger-ui/**")
-                .addResourceLocations("classpath:/META-INF/resources/webjars/swagger-ui/");
-
-        registry.addResourceHandler("/webjars/**")
-                .addResourceLocations("classpath:/META-INF/resources/webjars/");
-
-        registry.addResourceHandler("/resources/**")
-                .addResourceLocations("/resources/");
-
-        registry.addResourceHandler("/swagger.html")
-                .addResourceLocations("/swagger.html");
-    }
-
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new TransactionIdInterceptor());
     }
 
 }

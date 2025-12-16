@@ -48,7 +48,6 @@ public class TraineeController {
 
     @GetMapping("/{username}")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Get Trainee profile",
             description = "Get Trainee profile identified by username"
@@ -69,7 +68,6 @@ public class TraineeController {
 
     @PatchMapping("/{username}/status")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Activate/Deactivate Trainee",
             description = "Sets active status of Trainee to the provided value"
@@ -81,8 +79,8 @@ public class TraineeController {
             @ApiResponse(responseCode = "409", description = "Trainee already has the requested status")
     })
     public void activateTrainee(@PathVariable String username,
-                                             @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive,
-                                             AuthContext authContext) {
+                                @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive,
+                                AuthContext authContext) {
         log.info("Incoming request: PATCH /trainees/{}/status isActive={}", username, isActive);
 
         traineeService.setActive(username, isActive, authContext);
@@ -91,7 +89,6 @@ public class TraineeController {
 
     @PutMapping("/{username}")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Update Trainee profile",
             description = "Sets fields of Trainee to the provided value"
@@ -134,7 +131,6 @@ public class TraineeController {
 
     @PutMapping("/{username}/trainer")
     @RequiresAuth
-    @ResponseStatus
     @Operation(
             summary = "Update Trainee Trainers list",
             description = "Updates the Trainer list of the Trainee identified by username"
