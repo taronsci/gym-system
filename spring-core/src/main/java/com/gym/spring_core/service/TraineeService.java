@@ -59,7 +59,7 @@ public class TraineeService {
         newTrainee.setLastName(lastName);
 
         newTrainee.setPassword(numberGenerator.generatePassword());
-        newTrainee.setDayOfBirth(traineeData.dayOfBirth());
+        newTrainee.setDateOfBirth(traineeData.dateOfBirth());
         newTrainee.setAddress(traineeData.address());
         newTrainee.setIsActive(true);
 
@@ -87,8 +87,8 @@ public class TraineeService {
                 .ifPresent(tr::setLastName);
         Optional.ofNullable(traineeData.userData().firstName())
                 .ifPresent(tr::setFirstName);
-        Optional.ofNullable(traineeData.dayOfBirth())
-                .ifPresent(tr::setDayOfBirth);
+        Optional.ofNullable(traineeData.dateOfBirth())
+                .ifPresent(tr::setDateOfBirth);
 
         log.debug("Trainee was successfully updated with: id= {} username = {} active status = {}",
                 tr.getUserId(),
@@ -120,6 +120,9 @@ public class TraineeService {
     @Transactional
     public void deleteTraineeByUsername(String username, AuthContext authContext) {
         log.info("Deleting Trainee with username: {}", username);
+        Trainee trainee = getByUsername(username, authContext);
+        trainee.getTrainers().forEach(trainer -> trainer.getTrainees().remove(trainee));
+        trainee.getTrainers().clear();
         int deleted = traineeRepository.deleteByUsername(username);
         if (deleted == 0) {
             throw new EntityNotFoundException(String.format("Trainee with username %s not found in storage", username));
@@ -239,7 +242,7 @@ public class TraineeService {
         Trainee trainee = getByUsername(traineeUsername, authContext);
 
         Trainer trainer = trainee.getTrainers().stream()
-                        .filter(t -> t.getUsername().equals(trainerUsername))
+                .filter(t -> t.getUsername().equals(trainerUsername))
                 .findFirst().get();
 
         if (trainee.getTrainers().contains(trainer)) {

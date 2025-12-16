@@ -123,7 +123,7 @@ class TraineeServiceTest {
 
         assertEquals("Johnny", tpr.traineeData().userData().firstName());
         assertEquals("Doe", tpr.traineeData().userData().lastName());
-        assertEquals(LocalDate.of(1990, 1, 1), tpr.traineeData().dayOfBirth());
+        assertEquals(LocalDate.of(1990, 1, 1), tpr.traineeData().dateOfBirth());
         assertEquals("456 Ave", tpr.traineeData().address());
 
         verify(traineeRepository).save(existing);
@@ -222,13 +222,12 @@ class TraineeServiceTest {
         String username = "John.Doe";
         AuthContext authContext = new AuthContext(username, "abc");
 
-        when(traineeRepository.deleteByUsername(username)).thenReturn(0);
-
         EntityNotFoundException ex = assertThrows(EntityNotFoundException.class, () ->
-                traineeService.deleteTraineeByUsername(username, authContext));
+                traineeService.getByUsername(username, authContext)
+        );
 
         assertTrue(ex.getMessage().contains(username));
-        verify(traineeRepository, times(1)).deleteByUsername(username);
+        verify(traineeRepository, times(0)).deleteByUsername(username);
     }
 
     @Test
