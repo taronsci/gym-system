@@ -1,6 +1,5 @@
 package com.gym.spring_core.repository;
 
-import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -14,14 +13,16 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
 
     @Query("""
             SELECT tr FROM Trainer tr
-            WHERE :trainee NOT MEMBER OF tr.trainees
-            AND tr.isActive = true
+            WHERE NOT EXISTS (
+                SELECT t
+                FROM tr.trainees t
+                WHERE t.username = :traineeUsername
+                )
+                AND tr.isActive = true
             """)
-    List<Trainer> findTrainersNotAssignedToTrainee(@Param("trainee") Trainee trainee);
+    List<Trainer> findTrainersNotAssignedToTrainee(@Param("traineeUsername") String traineeUsername);
 
     boolean existsByUsername(String username);
-
-    boolean existsByUsernameAndUserIdNot(String username, Long id);
 
     @Query("SELECT COUNT(t) FROM Trainer t JOIN t.trainees tr WHERE tr.username = :traineeUsername")
     int countByTraineeUsername(@Param("traineeUsername") String traineeUsername);

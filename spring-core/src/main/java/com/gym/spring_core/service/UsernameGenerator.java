@@ -19,8 +19,8 @@ public class UsernameGenerator {
         this.trainerRepository = trainerRepository;
     }
 
-    public String calculateUsername(Long userId, String firstName, String lastName) {
-        log.debug("Calculating username of trainee with id = {} first name = {} last name = {}", userId, firstName, lastName);
+    public String calculateUsername(String firstName, String lastName) {
+        log.debug("Calculating username of trainee with first name = {} last name = {}", firstName, lastName);
 
         Optional.ofNullable(firstName).orElseThrow(() -> new IllegalArgumentException("First name shouldn't be null for username calculation"));
         Optional.ofNullable(lastName).orElseThrow(() -> new IllegalArgumentException("Last name shouldn't be null for username calculation"));
@@ -31,33 +31,28 @@ public class UsernameGenerator {
 
         boolean existsInTrainees;
         boolean existsInTrainers;
-        boolean result = Optional.ofNullable(userId).isEmpty();
 
-        existsInTrainees = existsInTraineeRepo(result, username, userId);
-        existsInTrainers = existsInTrainerRepo(result, username, userId);
+        existsInTrainees = existsInTraineeRepo(username);
+        existsInTrainers = existsInTrainerRepo(username);
 
         while (existsInTrainees || existsInTrainers) {
             i++;
             username = baseUsername + i;
 
-            existsInTrainees = existsInTraineeRepo(result, username, userId);
-            existsInTrainers = existsInTrainerRepo(result, username, userId);
+            existsInTrainees = existsInTraineeRepo(username);
+            existsInTrainers = existsInTrainerRepo(username);
         }
 
-        log.info("Calculated username of trainee with id = {} is {}", userId, username);
+        log.info("Calculated username of trainee with is {}", username);
 
         return username;
     }
 
-    public boolean existsInTraineeRepo(boolean result, String username, Long userId) {
-        return result
-                ? traineeRepository.existsByUsername(username)
-                : traineeRepository.existsByUsernameAndUserIdNot(username, userId);
+    public boolean existsInTraineeRepo(String username) {
+        return traineeRepository.existsByUsername(username);
     }
 
-    public boolean existsInTrainerRepo(boolean result, String username, Long userId) {
-        return result
-                ? trainerRepository.existsByUsername(username)
-                : trainerRepository.existsByUsernameAndUserIdNot(username, userId);
+    public boolean existsInTrainerRepo(String username) {
+        return trainerRepository.existsByUsername(username);
     }
 }

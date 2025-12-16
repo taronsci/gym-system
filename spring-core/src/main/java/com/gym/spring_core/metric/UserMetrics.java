@@ -1,6 +1,6 @@
 package com.gym.spring_core.metric;
 
-import com.gym.spring_core.repository.TrainingRepository;
+import com.gym.spring_core.service.TrainingService;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -12,27 +12,18 @@ import java.time.LocalDateTime;
 @Component
 public class UserMetrics {
 
-    private Counter failedValidationCounter;
-    private TrainingRepository trainingRepository;
+    private TrainingService trainingService;
 
     public UserMetrics(MeterRegistry meterRegistry,
-                       TrainingRepository trainingRepository){
-        this.trainingRepository = trainingRepository;
-
-        this.failedValidationCounter = Counter.builder("failed_login_attempts_total")
-                .description("total number of failed login attempts")
-                .register(meterRegistry);
+                       TrainingService trainingService){
+        this.trainingService = trainingService;
 
         Gauge.builder("upcoming_trainings", this::getUpcomingTrainingsCount)
                 .description("Number of upcoming trainings")
                 .register(meterRegistry);
     }
 
-    public void incrementFailedValidationCounter(){
-        failedValidationCounter.increment();
-    }
-
     public int getUpcomingTrainingsCount(){
-        return trainingRepository.countByTrainingDateAfter(LocalDateTime.now());
+        return trainingService.getTrainingsAfterCount(LocalDateTime.now());
     }
 }

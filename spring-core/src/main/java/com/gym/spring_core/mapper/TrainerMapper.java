@@ -29,6 +29,7 @@ public class TrainerMapper {
 
     public static TrainerProfileResponse toTrainerProfileResponse(Trainer trainer) {
         return new TrainerProfileResponse(
+                trainer.getUsername(),
                 toTrainerData(trainer),
                 trainer.getTrainees().stream()
                         .map(TraineeMapper::toTraineeResponse)

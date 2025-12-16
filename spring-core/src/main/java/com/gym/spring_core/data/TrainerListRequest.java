@@ -7,7 +7,7 @@ import java.util.List;
 public record TrainerListRequest(
         @Schema(
                 description = "Usernames of the trainers",
-                example = "[\"John.Doe\", \"Michael.Smith\", \"David.Miller\"]"
+                example = "[\"Eva.Wilson\", \"Frank.Taylor\", \"David.Miller\"]"
         )
         List<String> trainerUsernameList
 ) {

@@ -27,6 +27,7 @@ import java.util.Map;
 @RestController
 @Validated
 @Tag(name = "User Controller", description = "Manage users")
+@RequestMapping("users/")
 public class UserController {
 
     private final AuthenticationManager authManager;
@@ -47,12 +48,7 @@ public class UserController {
         this.loginAttemptService = loginAttemptService;
     }
 
-    @GetMapping("/home")
-    public String home() {
-        return "app is running";
-    }
-
-    @PostMapping("/users/login")
+    @PostMapping("/login")
     @Operation(
             summary = "login",
             description = "Provide username and password to login"
@@ -96,7 +92,7 @@ public class UserController {
             @ApiResponse(responseCode = "200", description = "Password change successful"),
             @ApiResponse(responseCode = "401", description = "User verification failed")
     })
-    public ResponseEntity<?> changeLogin(@Valid @RequestBody ChangePasswordRequest passwordRequest) {
+    public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequest passwordRequest) {
         AuthContext authContext = new AuthContext(passwordRequest.username(), passwordRequest.oldPassword());
         if (trainerService.existsByUsername(authContext.username()))
             trainerService.setPassword(passwordRequest.newPassword(), authContext);

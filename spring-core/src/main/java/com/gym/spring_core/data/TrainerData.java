@@ -1,6 +1,5 @@
 package com.gym.spring_core.data;
 
-import com.gym.spring_core.model.Specialization;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -11,8 +10,8 @@ public record TrainerData(
         @Valid
         UserData userData,
 
-        @Schema(description = "Specialization of the Trainer", example = "General")
+        @Schema(description = "Specialization of the Trainer", example = "GENERAL")
         @NotNull(message = "Specialization must be specified")
-        Specialization specialization
+        String specialization
 ) {
 }

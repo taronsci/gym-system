@@ -10,13 +10,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
 @Validated
+@RequestMapping("/trainees")
 public class TraineeController {
 
     private TraineeService traineeService;
@@ -25,7 +25,7 @@ public class TraineeController {
         this.traineeService = traineeService;
     }
 
-    @PostMapping("/trainees")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Trainee registration",
@@ -43,8 +43,7 @@ public class TraineeController {
         return authContext;
     }
 
-    @GetMapping("/trainees/{username}")
-    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{username}")
     @Operation(
             summary = "Get Trainee profile",
             description = "Get Trainee profile identified by username"
@@ -62,7 +61,7 @@ public class TraineeController {
         return response;
     }
 
-    @PatchMapping("/trainees/{username}/status")
+    @PatchMapping("/{username}/status")
     @Operation(
             summary = "Activate/Deactivate Trainee",
             description = "Sets active status of Trainee to the provided value"
@@ -73,21 +72,16 @@ public class TraineeController {
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
             @ApiResponse(responseCode = "409", description = "Trainee already has the requested status")
     })
-    public ResponseEntity<?> activateTrainee(@PathVariable String username,
-                                             @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive) {
+    public void activateTrainee(@PathVariable String username,
+                                @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive,
+                                AuthContext authContext) {
         log.info("Incoming request: PATCH /trainees/{}/status isActive={}", username, isActive);
 
-        if (traineeService.setActive(username, isActive)) {
-            log.info("Response: 200 OK – trainee={} status set to {}", username, isActive);
-            return ResponseEntity.ok().build();
-        } else {
-            log.info("Response: 409 CONFLICT – trainee={} already has status={}", username, isActive);
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+        traineeService.setActive(username, isActive, authContext);
+        log.info("Response: 200 OK – trainee={} status set to {}", username, isActive);
     }
 
-    @PutMapping("/trainees/{username}")
-    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{username}")
     @Operation(
             summary = "Update Trainee profile",
             description = "Sets fields of Trainee to the provided value"
@@ -107,7 +101,7 @@ public class TraineeController {
         return tpr;
     }
 
-    @DeleteMapping("/trainees/{username}")
+    @DeleteMapping("/{username}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete Trainee profile",
@@ -125,8 +119,7 @@ public class TraineeController {
         log.info("Response: 204 NO CONTENT – trainee={} profile deleted", username);
     }
 
-    @PutMapping("trainees/{username}/trainer")
-    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{username}/trainer")
     @Operation(
             summary = "Update Trainee Trainers list",
             description = "Updates the Trainer list of the Trainee identified by username"

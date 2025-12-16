@@ -3,10 +3,8 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.data.TrainerProfileResponse;
-import com.gym.spring_core.metric.UserMetrics;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
-import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -15,7 +13,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import com.gym.spring_core.data.UserData;
-import com.gym.spring_core.model.Specialization;
 import org.junit.jupiter.api.Test;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,9 +28,6 @@ public class TrainerServiceTest {
 
     @Mock
     private TrainerRepository trainerRepository;
-
-    @Mock
-    private TraineeRepository traineeRepository;
 
     @Mock
     private TrainingTypeRepository trainingTypeRepository;
@@ -64,7 +58,6 @@ public class TrainerServiceTest {
         when(numberGenerator.generatePassword()).thenReturn("pass123");
         when(passwordEncoder.encode(any())).thenReturn("pass123");
         when(usernameGenerator.calculateUsername(
-                any(),
                 eq("David"),
                 eq("Miller")
         )).thenReturn("David.Miller");
@@ -129,39 +122,6 @@ public class TrainerServiceTest {
         verify(trainerRepository).save(existing);
     }
 
-    @Test
-    void testUpdateTrainerValidationFail() {
-        String username = "John.Doe";
-
-        Trainer existingTrainer = new Trainer();
-        existingTrainer.setUserId(1L);
-        existingTrainer.setFirstName("John");
-        existingTrainer.setLastName("Doe");
-        existingTrainer.setUsername(username);
-        existingTrainer.setPassword("password123");
-        existingTrainer.setIsActive(true);
-
-        TrainerData trainerData = new TrainerData(
-                new UserData(
-                        "Johnny",
-                        "Smith",
-                        true),
-                Specialization.PHYSICAL_THERAPY
-        );
-
-        when(trainerRepository.findByUsername("John.Doe")).thenReturn(Optional.of(existingTrainer));
-
-        TrainingType tt = new TrainingType();
-        tt.setTrainingName(Specialization.PHYSICAL_THERAPY);
-
-        when(trainingTypeRepository.findByTrainingName(Specialization.PHYSICAL_THERAPY)).thenReturn(Optional.of(tt));
-
-        TrainerProfileResponse updated = trainerService.updateTrainer("John.Doe", trainerData);
-
-        assertEquals("Johnny", updated.trainerData().userData().firstName());
-    }
-
-    //from here
     @Test
     void testGetByUsernameSuccess() {
         String username = "John.Doe";

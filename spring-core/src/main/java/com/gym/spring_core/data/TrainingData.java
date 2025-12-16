@@ -9,11 +9,11 @@ import jakarta.validation.constraints.Positive;
 import java.time.LocalDateTime;
 
 public record TrainingData(
-        @Schema(description = "Username of the trainer", example = "John.Doe")
+        @Schema(description = "Username of the trainer", example = "David.Miller")
         @NotBlank(message = "Trainer username must not be blank")
         String trainerUsername,
 
-        @Schema(description = "Username of the trainee", example = "Michael.Smith")
+        @Schema(description = "Username of the trainee", example = "Carol.Davis")
         @NotBlank(message = "Trainee username must not be blank")
         String traineeUsername,
 

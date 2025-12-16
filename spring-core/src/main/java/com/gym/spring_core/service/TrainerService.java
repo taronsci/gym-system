@@ -1,12 +1,14 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
+import com.gym.spring_core.auth.TraineeAuth;
+import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.data.*;
+import com.gym.spring_core.exception.ResourceConflictException;
 import com.gym.spring_core.mapper.TrainerMapper;
 import com.gym.spring_core.model.Trainer;
 import jakarta.validation.Valid;
 import com.gym.spring_core.model.*;
-import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import com.gym.spring_core.repository.TrainingTypeRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,19 +29,16 @@ public class TrainerService {
 
     private final PasswordEncoder passwordEncoder;
     private TrainerRepository trainerRepository;
-    private TraineeRepository traineeRepository;
     private TrainingTypeRepository trainingTypeRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
     @Autowired
     public TrainerService(TrainerRepository trainerRepository,
-                          TraineeRepository traineeRepository,
                           TrainingTypeRepository trainingTypeRepository,
                           PasswordEncoder passwordEncoder) {
         this.trainerRepository = trainerRepository;
         this.trainingTypeRepository = trainingTypeRepository;
-        this.traineeRepository = traineeRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -69,7 +68,7 @@ public class TrainerService {
         String unencryptedPass = numberGenerator.generatePassword();
         newTrainer.setPassword(passwordEncoder.encode(unencryptedPass));
 
-        String username = usernameGenerator.calculateUsername(null, firstName, lastName);
+        String username = usernameGenerator.calculateUsername(firstName, lastName);
         newTrainer.setUsername(username);
 
         log.info("Creating Trainer with username {}", username);
@@ -110,7 +109,7 @@ public class TrainerService {
     }
 
     @Transactional(readOnly = true)
-    private TrainingType getTrainingType(Specialization specialization) {
+    private TrainingType getTrainingType(String specialization) {
         return trainingTypeRepository.findByTrainingName(specialization)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Invalid specialization %s", specialization)));
     }
@@ -149,18 +148,17 @@ public class TrainerService {
     }
 
     @Transactional
-    public boolean setActive(String username, boolean isActive) {
+    public void setActive(String username, boolean isActive) {
         log.info("Changing Trainee status with username = {}", username);
         Trainer trainer = getByUsername(username);
 
-        if (trainer.getIsActive() == isActive)
-            return false;
+        if (trainer.getIsActive() == isActive) {
+            throw new ResourceConflictException(String.format("Trainer status is already set to %s", isActive));
+        }
 
         trainer.setIsActive(isActive);
         trainerRepository.save(trainer);
         log.info("Successfully changed active status of Trainer with id = {} to {}", trainer.getUserId(), isActive);
-
-        return true;
     }
 
     @Transactional
@@ -176,13 +174,12 @@ public class TrainerService {
         return trainer;
     }
 
+    @TraineeAuth
     @Transactional(readOnly = true)
     public TrainerListResponse getAvailableTrainersForTrainee(String traineeUsername) {
         log.info("Fetching available Trainers for Trainee with username = {} ", traineeUsername);
-        Trainee trainee = traineeRepository.findByUsername(traineeUsername)
-                .orElseThrow(() -> new EntityNotFoundException("No Trainee found with username: " + traineeUsername));
 
-        List<Trainer> lt = trainerRepository.findTrainersNotAssignedToTrainee(trainee);
+        List<Trainer> lt = trainerRepository.findTrainersNotAssignedToTrainee(traineeUsername);
 
         log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
         return TrainerMapper.toTrainerListResponse(lt);

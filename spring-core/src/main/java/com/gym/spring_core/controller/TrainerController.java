@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @Validated
+@RequestMapping("/trainers")
 public class TrainerController {
 
     private TrainerService trainerService;
@@ -24,7 +25,7 @@ public class TrainerController {
         this.trainerService = trainerService;
     }
 
-    @PostMapping("/trainers")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Trainer registration",
@@ -35,7 +36,7 @@ public class TrainerController {
             @ApiResponse(responseCode = "400", description = "Invalid request data"),
 
     })
-    public AuthContext registerTrainee(@Valid @RequestBody TrainerData trainerData) {
+    public AuthContext registerTrainer(@Valid @RequestBody TrainerData trainerData) {
         log.info("Incoming request: POST /trainers");
         AuthContext authContext = trainerService.createTrainer(trainerData);
 
@@ -43,8 +44,7 @@ public class TrainerController {
         return authContext;
     }
 
-    @GetMapping("/trainers/{username}")
-    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{username}")
     @Operation(
             summary = "Get Trainer profile",
             description = "Get Trainer profile identified by username"
@@ -62,7 +62,7 @@ public class TrainerController {
         return response;
     }
 
-    @PatchMapping("/trainers/{username}")
+    @PatchMapping("/{username}")
     @Operation(
             summary = "Activate/Deactivate Trainer",
             description = "Sets active status of Trainer to the provided value"
@@ -73,21 +73,15 @@ public class TrainerController {
             @ApiResponse(responseCode = "404", description = "Trainer not found"),
             @ApiResponse(responseCode = "409", description = "Trainer already has the requested status")
     })
-    public ResponseEntity<?> activateTrainer(@PathVariable String username,
-                                             @RequestBody boolean isActive) {
+    public void activateTrainer(@PathVariable String username,
+                                @RequestBody boolean isActive) {
         log.info("Incoming request: PATCH /trainers/{}/status isActive={}", username, isActive);
 
-        if (trainerService.setActive(username, isActive)) {
-            log.info("Response: 200 OK – trainer={} status set to {}", username, isActive);
-            return ResponseEntity.ok().build();
-        } else {
-            log.info("Response: 409 CONFLICT – trainer={} already has status={}", username, isActive);
-            return ResponseEntity.status(HttpStatus.CONFLICT).build();
-        }
+        trainerService.setActive(username, isActive);
+        log.info("Response: 200 OK – trainer={} status set to {}", username, isActive);
     }
 
-    @PutMapping("/trainers/{username}")
-    @ResponseStatus(HttpStatus.OK)
+    @PutMapping("/{username}")
     @Operation(
             summary = "Update Trainer profile",
             description = "Sets fields of Trainer to the provided value"
@@ -107,8 +101,7 @@ public class TrainerController {
         return tpr;
     }
 
-    @GetMapping("/trainers/{username}/trainees")
-    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{username}/trainees")
     @Operation(
             summary = "Get available Trainers for Trainee",
             description = "Get the available Trainers for the given Trainee identified by username"

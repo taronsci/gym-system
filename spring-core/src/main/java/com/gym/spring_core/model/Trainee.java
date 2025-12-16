@@ -17,7 +17,7 @@ import java.util.List;
 public class Trainee extends User {
 
     @Column(name = "date_of_birth")
-    private LocalDate dayOfBirth;
+    private LocalDate dateOfBirth;
 
     @Column
     private String address;
