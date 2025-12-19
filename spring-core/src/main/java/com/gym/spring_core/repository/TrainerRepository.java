@@ -18,10 +18,10 @@ public interface TrainerRepository extends JpaRepository<Trainer, Long> {
                 FROM tr.trainees t
                 WHERE t.username = :traineeUsername
                 )
+                AND tr.isActive = true
             """)
     List<Trainer> findTrainersNotAssignedToTrainee(@Param("traineeUsername") String traineeUsername);
 
     boolean existsByUsername(String username);
 
-    boolean existsByUsernameAndUserIdNot(String username, Long id);
 }

@@ -1,0 +1,134 @@
+package com.gym.spring_core.controller;
+
+import com.gym.spring_core.auth.AuthContext;
+import com.gym.spring_core.auth.RequiresAuth;
+import com.gym.spring_core.data.*;
+import com.gym.spring_core.model.Trainer;
+import com.gym.spring_core.service.TrainerService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+@Slf4j
+@RestController
+@Validated
+@RequestMapping("/trainers")
+public class TrainerController {
+
+    private TrainerService trainerService;
+
+    public TrainerController(TrainerService trainerService) {
+        this.trainerService = trainerService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(
+            summary = "Trainer registration",
+            description = "Creates a new Trainer"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Trainer created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request data"),
+
+    })
+    public AuthContext registerTrainer(@Valid @RequestBody TrainerData trainerData) {
+        log.info("Incoming request: POST /trainers");
+        Trainer tr = trainerService.createTrainer(trainerData);
+        AuthContext authContext = new AuthContext(tr.getUsername(), tr.getPassword());
+
+        log.info("Response: 201 CREATED – trainer = {} with id = {}", tr.getUsername(), tr.getUserId());
+        return authContext;
+    }
+
+    @GetMapping("/{username}")
+    @RequiresAuth
+    @Operation(
+            summary = "Get Trainer profile",
+            description = "Get Trainer profile identified by username"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainer profile returned successfully"),
+            @ApiResponse(responseCode = "401", description = "User verification failed"),
+            @ApiResponse(responseCode = "404", description = "Trainer not found"),
+    })
+    public TrainerProfileResponse getTrainerProfile(@PathVariable String username,
+                                                    AuthContext authContext) {
+        log.info("Incoming request: GET /trainers/{}", username);
+        TrainerProfileResponse response = trainerService.getTrainerProfile(username, authContext);
+
+        log.info("Response: 200 OK – retrieved trainer={}", username);
+        return response;
+    }
+
+    @PatchMapping("/{username}")
+    @RequiresAuth
+    @Operation(
+            summary = "Activate/Deactivate Trainer",
+            description = "Sets active status of Trainer to the provided value"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainer status was set successfully"),
+            @ApiResponse(responseCode = "401", description = "User verification failed"),
+            @ApiResponse(responseCode = "404", description = "Trainer not found"),
+            @ApiResponse(responseCode = "409", description = "Trainer already has the requested status")
+    })
+    public void activateTrainer(@PathVariable String username,
+                                @RequestBody boolean isActive,
+                                AuthContext authContext) {
+        log.info("Incoming request: PATCH /trainers/{}/status isActive={}", username, isActive);
+
+        trainerService.setActive(username, isActive, authContext);
+        log.info("Response: 200 OK – trainer={} status set to {}", username, isActive);
+    }
+
+    @PutMapping("/{username}")
+    @RequiresAuth
+    @Operation(
+            summary = "Update Trainer profile",
+            description = "Sets fields of Trainer to the provided value"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainer was updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request data"),
+            @ApiResponse(responseCode = "401", description = "User verification failed"),
+            @ApiResponse(responseCode = "404", description = "Trainer not found"),
+    })
+    public TrainerProfileResponse updateTrainerProfile(@PathVariable String username,
+                                                       @Valid @RequestBody TrainerData trainerData,
+                                                       AuthContext authContext) {
+        log.info("Incoming request: PUT /trainers/{}", username);
+        TrainerProfileResponse tpr = trainerService.updateTrainer(username, trainerData, authContext);
+
+        log.info("Response: 200 OK – trainer={} profile updated", username);
+        return tpr;
+    }
+
+    @GetMapping("/{username}/trainees")
+    @RequiresAuth
+    @Operation(
+            summary = "Get available Trainers for Trainee",
+            description = "Get the available Trainers for the given Trainee identified by username"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Trainer list was returned successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request data"),
+            @ApiResponse(responseCode = "401", description = "User verification failed"),
+            @ApiResponse(responseCode = "404", description = "Trainee not found"),
+    })
+    public TrainerListResponse getNotAssignedOnTraineeActiveTrainers(@PathVariable String username,
+                                                                     AuthContext authContext) {
+        log.info("Incoming request: GET /trainers/{}/trainees", username);
+        TrainerListResponse tlr = trainerService.getAvailableTrainersForTrainee(username, authContext);
+
+        log.info("Response: 200 OK – returned available trainers list for trainee={}", username);
+        return tlr;
+    }
+
+}

@@ -1,5 +1,6 @@
 package com.gym.spring_core.auth;
 
+import com.gym.spring_core.data.TrainingsCriteria;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
@@ -14,6 +15,11 @@ public class TrainerValidatorAspect {
 
     public TrainerValidatorAspect(TrainerValidator trainerValidator) {
         this.trainerValidator = trainerValidator;
+    }
+
+    @Before("@annotation(TrainerAuth) && args(trainingsCriteria, ..)")
+    public void validateBefore(TrainingsCriteria trainingsCriteria) {
+        trainerValidator.validate(trainingsCriteria.username());
     }
 
     @Before(value = "@annotation(TrainerAuth) && args(trainerUsername, ..)", argNames = "trainerUsername")

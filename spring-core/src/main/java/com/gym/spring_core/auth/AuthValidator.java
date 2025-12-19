@@ -1,9 +1,9 @@
 package com.gym.spring_core.auth;
 
+import com.gym.spring_core.exception.InvalidCredentialsException;
 import com.gym.spring_core.model.User;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -22,11 +22,16 @@ public class AuthValidator {
         User user = traineeRepository.findByUsername(authContext.username())
                 .map(u -> (User) u)
                 .or(() -> trainerRepository.findByUsername(authContext.username()))
-                .orElseThrow(() -> new EntityNotFoundException(String.format("User with username %s not found", authContext.username())));
+                .orElseThrow(() -> {
+                    log.warn("Validation failed: username = {} not found", authContext.username());
+                    return new InvalidCredentialsException();
+                });
 
         if (!user.getPassword().equals(authContext.password())) {
-            throw new IllegalArgumentException("Validation Failed");
+            log.warn("Validation failed: incorrect password for username = {}", authContext.username());
+            throw new InvalidCredentialsException();
         }
+
         log.info("Successfully validated user with username = {}", authContext.username());
     }
 }

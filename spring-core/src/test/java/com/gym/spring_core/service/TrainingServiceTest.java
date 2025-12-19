@@ -51,9 +51,8 @@ public class TrainingServiceTest {
     @Test
     void testTrainingCreation() {
         trainingData = new TrainingData(
-                1L,
-                101L,
-                202L,
+                "John.Doe",
+                "John.Doe1",
                 "Morning Session",
                 1L,
                 LocalDateTime.of(2025, 10, 31, 11,0),
@@ -71,7 +70,7 @@ public class TrainingServiceTest {
         existingTrainee.setUserId(202L);
         existingTrainee.setFirstName("John");
         existingTrainee.setLastName("Doe");
-        existingTrainee.setUsername("John.Doe");
+        existingTrainee.setUsername("John.Doe1");
         existingTrainee.setPassword("password123");
         existingTrainee.setIsActive(true);
 
@@ -80,8 +79,8 @@ public class TrainingServiceTest {
         tt.setTrainingName(Specialization.GENERAL);
 
         AuthContext authContext = new AuthContext("John.Doe", "password123");
-        when(trainerService.getTrainer(101L, authContext)).thenReturn(existingTrainer);
-        when(traineeService.getTrainee(202L, authContext)).thenReturn(existingTrainee);
+        when(trainerService.getByUsername("John.Doe", authContext)).thenReturn(existingTrainer);
+        when(traineeService.getByUsername("John.Doe1", authContext)).thenReturn(existingTrainee);
         when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(tt));
 
         when(trainingRepository.save(any(Training.class))).thenAnswer(invocation -> {
@@ -106,16 +105,13 @@ public class TrainingServiceTest {
         assertEquals(trainingData.trainingTypeId(), capturedTraining.getTrainingType().getId());
         assertEquals(trainingData.trainingDuration(), capturedTraining.getTrainingDuration());
         assertEquals(trainingData.trainingDate(), capturedTraining.getTrainingDate());
-        assertEquals(trainingData.trainerId(), capturedTraining.getTrainer().getUserId());
-        assertEquals(trainingData.traineeId(), capturedTraining.getTrainee().getUserId());
     }
 
     @Test
     void testGetTrainingFound() {
         trainingData = new TrainingData(
-                1L,
-                101L,
-                202L,
+                "user1",
+                "user2",
                 "Morning Session",
                 1L, //TrainingType.CARDIO,
                 LocalDateTime.of(2025, 10, 31, 10,30),

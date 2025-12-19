@@ -1,12 +1,12 @@
 package com.gym.spring_core.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.gym.spring_core.auth.*;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityManagerFactory;
-
 import org.springframework.context.annotation.*;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
 
@@ -25,12 +25,12 @@ import java.util.Properties;
 @Configuration
 @EnableAspectJAutoProxy
 @EnableTransactionManagement
-@ComponentScan(basePackages = "com.gym.spring_core")
+@ComponentScan(basePackages = {"com.gym.spring_core", "org.springdoc"})
 @PropertySource("classpath:application.properties")
 @EnableJpaRepositories(basePackages = "com.gym.spring_core.repository")
 public class ApplicationConfig {
 
-    private final DataBaseProperties dataBaseProperties;
+    private DataBaseProperties dataBaseProperties;
 
     public ApplicationConfig(DataBaseProperties dataBaseProperties) {
         this.dataBaseProperties = dataBaseProperties;
@@ -52,6 +52,7 @@ public class ApplicationConfig {
         emf.setDataSource(dataSource);
         emf.setPackagesToScan("com.gym.spring_core.model");
         emf.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+        emf.setEntityManagerFactoryInterface(EntityManagerFactory.class);
 
         Properties props = new java.util.Properties();
         props.put("hibernate.dialect", dataBaseProperties.getDialect());
@@ -111,6 +112,7 @@ public class ApplicationConfig {
     public ObjectMapper objectMapper() {
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new JavaTimeModule());
+        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         return mapper;
     }
 
