@@ -16,8 +16,8 @@ public class TrainingType {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-//    @Enumerated(EnumType.STRING)
-    @Column(name = "training_type_name", nullable = false)
-//    @JdbcType(PostgreSQLEnumJdbcType.class)
-    private String trainingName;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "training_type_name", nullable = false, columnDefinition = "Specialization")
+    @JdbcType(PostgreSQLEnumJdbcType.class)
+    private Specialization trainingName;
 }

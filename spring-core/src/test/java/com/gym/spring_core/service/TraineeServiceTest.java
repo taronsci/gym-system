@@ -208,7 +208,7 @@ class TraineeServiceTest {
         existing.setPassword("abc");
 
         AuthContext authContext = new AuthContext(username, "abc");
-
+        when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(existing));
         when(traineeRepository.deleteByUsername(username)).thenReturn(1);
 
         assertDoesNotThrow(() -> traineeService.deleteTraineeByUsername(username, authContext));
