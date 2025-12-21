@@ -3,6 +3,7 @@ package com.gym.spring_core.service;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.data.TrainerData;
 import com.gym.spring_core.data.TrainerProfileResponse;
+import com.gym.spring_core.model.Specialization;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.model.TrainingType;
 import com.gym.spring_core.repository.TrainerRepository;
@@ -65,13 +66,13 @@ public class TrainerServiceTest {
                         "Miller",
                         true
                 ),
-                "GENERAL"
+                Specialization.GENERAL
         );
 
         TrainingType tt = new TrainingType();
-        tt.setTrainingName("GENERAL");
+        tt.setTrainingName(Specialization.GENERAL);
 
-        when(trainingTypeRepository.findByTrainingName("GENERAL")).thenReturn(Optional.of(tt));
+        when(trainingTypeRepository.findByTrainingName(Specialization.GENERAL)).thenReturn(Optional.of(tt));
 
         Trainer savedTrainer = new Trainer();
         savedTrainer.setUserId(1L);
@@ -102,13 +103,13 @@ public class TrainerServiceTest {
                         "Miller",
                         false
                 ),
-                "STRENGTH_AND_CONDITIONING"
+                Specialization.STRENGTH_AND_CONDITIONING
         );
 
         TrainingType tt = new TrainingType();
-        tt.setTrainingName("STRENGTH_AND_CONDITIONING");
+        tt.setTrainingName(Specialization.STRENGTH_AND_CONDITIONING);
 
-        when(trainingTypeRepository.findByTrainingName("STRENGTH_AND_CONDITIONING")).thenReturn(Optional.of(tt));
+        when(trainingTypeRepository.findByTrainingName(Specialization.STRENGTH_AND_CONDITIONING)).thenReturn(Optional.of(tt));
 
         TrainerProfileResponse updated = trainerService.updateTrainer("David.Miller", dto);
 

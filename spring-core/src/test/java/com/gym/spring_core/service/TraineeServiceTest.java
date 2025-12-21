@@ -377,7 +377,7 @@ class TraineeServiceTest {
 
         TrainerListRequest a = new TrainerListRequest(new ArrayList<>(Collections.singleton(trainerUsername)));
 
-        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername, authContext);
+        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername);
 
         assertEquals(1, result.trainerResponseList().size());
         assertEquals(1, trainer.getTrainees().size());
@@ -400,7 +400,7 @@ class TraineeServiceTest {
         when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
 
         TrainerListRequest a = new TrainerListRequest(new ArrayList<>());
-        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername, authContext);
+        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername);
 
         assertTrue(result.trainerResponseList().isEmpty());
         assertFalse(trainer.getTrainees().contains(trainee));

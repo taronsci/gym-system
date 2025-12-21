@@ -76,7 +76,7 @@ public class TrainingServiceTest {
 
         TrainingType tt = new TrainingType();
         tt.setId(1L);
-        tt.setTrainingName("GENERAL");
+        tt.setTrainingName(Specialization.GENERAL);
 
         AuthContext authContext = new AuthContext("John.Doe", "password123");
         when(trainerService.getByUsername("John.Doe")).thenReturn(existingTrainer);

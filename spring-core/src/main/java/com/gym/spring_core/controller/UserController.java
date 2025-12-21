@@ -72,7 +72,7 @@ public class UserController {
             loginAttemptService.loginSucceeded(user.getUsername());
 
             HttpHeaders headers = new HttpHeaders();
-            headers.set("Authorization", "Bearer " + token);
+            headers.set("Authorization", String.format("Bearer %s", token));
 
             return ResponseEntity.ok()
                     .headers(headers)
@@ -88,7 +88,7 @@ public class UserController {
         }
     }
 
-    @PutMapping("/users/login")
+    @PutMapping("/password")
     @Operation(
             summary = "change password",
             description = "Provide username, password and new password to change password"
@@ -99,10 +99,11 @@ public class UserController {
     })
     public ResponseEntity<?> changePassword(@Valid @RequestBody ChangePasswordRequest passwordRequest) {
         AuthContext authContext = new AuthContext(passwordRequest.username(), passwordRequest.oldPassword());
-        if (trainerService.existsByUsername(authContext.username()))
+        if (trainerService.existsByUsername(authContext.username())) {
             trainerService.setPassword(passwordRequest.newPassword(), authContext);
-        else if (traineeService.existsByUsername(authContext.username()))
+        } else if (traineeService.existsByUsername(authContext.username())) {
             traineeService.setPassword(passwordRequest.newPassword(), authContext);
+        }
 
         return ResponseEntity.ok().build();
     }

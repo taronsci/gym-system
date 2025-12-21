@@ -1,11 +1,13 @@
 package com.gym.spring_core.service;
 
+import lombok.Getter;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Getter
 @Service
 public class LoginAttemptService {
 
@@ -21,13 +23,13 @@ public class LoginAttemptService {
 
     public void loginFailed(String username) {
         attempts.compute(username, (key, attempt) -> {
-            if (attempt == null)
-                attempt = new Attempt();
+            attempt = Optional.ofNullable(attempt).orElse(new Attempt());
 
             attempt.count++;
 
-            if (attempt.count >= MAX_ATTEMPTS)
+            if (attempt.count >= MAX_ATTEMPTS) {
                 attempt.blockTime = Instant.now().toEpochMilli() + BLOCK_TIME_MS;
+            }
 
             return attempt;
         });
@@ -39,8 +41,9 @@ public class LoginAttemptService {
 
     public boolean isBlocked(String username) {
         Optional<Attempt> attempt = Optional.ofNullable(attempts.get(username));
-        if (attempt.isEmpty())
+        if (attempt.isEmpty()) {
             return false;
+        }
 
         if (attempt.get().blockTime > Instant.now().toEpochMilli()) {
             return true;

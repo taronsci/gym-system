@@ -132,7 +132,7 @@ public class TraineeController {
     public TrainerListResponse updateTraineeTrainerList(@PathVariable String username,
                                                         @Valid @RequestBody TrainerListRequest trainerListRequest) {
         log.info("Incoming request: PUT /trainees/{}/trainer", username);
-        TrainerListResponse tlr = traineeService.addTrainers(username, trainerListRequest);
+        TrainerListResponse tlr = traineeService.updateTrainers(trainerListRequest, username);
 
         log.info("Response: 200 OK – trainee={} trainer list updated", username);
         return tlr;
