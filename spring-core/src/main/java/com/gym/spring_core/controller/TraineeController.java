@@ -1,9 +1,7 @@
 package com.gym.spring_core.controller;
 
 import com.gym.spring_core.auth.AuthContext;
-import com.gym.spring_core.auth.RequiresAuth;
 import com.gym.spring_core.data.*;
-import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.service.TraineeService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -39,15 +37,13 @@ public class TraineeController {
     })
     public AuthContext registerTrainee(@Valid @RequestBody TraineeData traineeData) {
         log.info("Incoming request: POST /trainees");
-        Trainee tr = traineeService.createTrainee(traineeData);
-        AuthContext authContext = new AuthContext(tr.getUsername(), tr.getPassword());
+        AuthContext authContext = traineeService.createTrainee(traineeData);
 
-        log.info("Response: 201 CREATED – trainee={} with id={}", tr.getUsername(), tr.getUserId());
+        log.info("Response: 201 CREATED – trainee={}", authContext.username());
         return authContext;
     }
 
     @GetMapping("/{username}")
-    @RequiresAuth
     @Operation(
             summary = "Get Trainee profile",
             description = "Get Trainee profile identified by username"
@@ -57,17 +53,15 @@ public class TraineeController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
-    public TraineeProfileResponse getTraineeProfile(@PathVariable String username,
-                                                    AuthContext authContext) {
+    public TraineeProfileResponse getTraineeProfile(@PathVariable String username) {
         log.info("Incoming request: GET /trainees/{}", username);
-        TraineeProfileResponse response = traineeService.getTraineeProfile(username, authContext);
+        TraineeProfileResponse response = traineeService.getTraineeProfile(username);
 
         log.info("Response: 200 OK – retrieved trainee={}", username);
         return response;
     }
 
     @PatchMapping("/{username}/status")
-    @RequiresAuth
     @Operation(
             summary = "Activate/Deactivate Trainee",
             description = "Sets active status of Trainee to the provided value"
@@ -79,16 +73,14 @@ public class TraineeController {
             @ApiResponse(responseCode = "409", description = "Trainee already has the requested status")
     })
     public void activateTrainee(@PathVariable String username,
-                                @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive,
-                                AuthContext authContext) {
+                                @RequestParam @Schema(description = "Set to true to activate, false to deactivate") boolean isActive) {
         log.info("Incoming request: PATCH /trainees/{}/status isActive={}", username, isActive);
 
-        traineeService.setActive(username, isActive, authContext);
+        traineeService.setActive(username, isActive);
         log.info("Response: 200 OK – trainee={} status set to {}", username, isActive);
     }
 
     @PutMapping("/{username}")
-    @RequiresAuth
     @Operation(
             summary = "Update Trainee profile",
             description = "Sets fields of Trainee to the provided value"
@@ -100,17 +92,15 @@ public class TraineeController {
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
     public TraineeProfileResponse updateTraineeProfile(@PathVariable String username,
-                                                       @Valid @RequestBody TraineeData traineeData,
-                                                       AuthContext authContext) {
+                                                       @Valid @RequestBody TraineeData traineeData) {
         log.info("Incoming request: PUT /trainees/{}", username);
-        TraineeProfileResponse tpr = traineeService.updateTrainee(username, traineeData, authContext);
+        TraineeProfileResponse tpr = traineeService.updateTrainee(username, traineeData);
 
         log.info("Response: 200 OK – trainee={} profile updated", username);
         return tpr;
     }
 
     @DeleteMapping("/{username}")
-    @RequiresAuth
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Operation(
             summary = "Delete Trainee profile",
@@ -121,16 +111,14 @@ public class TraineeController {
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
-    public void deleteTraineeProfile(@PathVariable String username,
-                                     AuthContext authContext) {
+    public void deleteTraineeProfile(@PathVariable String username) {
         log.info("Incoming request: DELETE /trainees/{}", username);
-        traineeService.deleteTraineeByUsername(username, authContext);
+        traineeService.deleteTraineeByUsername(username);
 
         log.info("Response: 204 NO CONTENT – trainee={} profile deleted", username);
     }
 
     @PutMapping("/{username}/trainer")
-    @RequiresAuth
     @Operation(
             summary = "Update Trainee Trainers list",
             description = "Updates the Trainer list of the Trainee identified by username"
@@ -142,10 +130,9 @@ public class TraineeController {
             @ApiResponse(responseCode = "404", description = "Trainee not found"),
     })
     public TrainerListResponse updateTraineeTrainerList(@PathVariable String username,
-                                                        @Valid @RequestBody TrainerListRequest trainerListRequest,
-                                                        AuthContext authContext) {
+                                                        @Valid @RequestBody TrainerListRequest trainerListRequest) {
         log.info("Incoming request: PUT /trainees/{}/trainer", username);
-        TrainerListResponse tlr = traineeService.updateTrainers(trainerListRequest, username, authContext);
+        TrainerListResponse tlr = traineeService.updateTrainers(trainerListRequest, username);
 
         log.info("Response: 200 OK – trainee={} trainer list updated", username);
         return tlr;

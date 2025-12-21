@@ -1,7 +1,9 @@
 package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
-import com.gym.spring_core.auth.AuthValidator;
+import com.gym.spring_core.data.TraineeData;
+import com.gym.spring_core.data.TraineeProfileResponse;
+import com.gym.spring_core.data.UserData;
 import com.gym.spring_core.data.*;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
@@ -20,6 +22,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -46,7 +49,7 @@ class TraineeServiceTest {
     private UsernameGenerator usernameGenerator;
 
     @Mock
-    private AuthValidator authValidator;
+    private PasswordEncoder passwordEncoder;
 
     @InjectMocks
     private TraineeService traineeService;
@@ -60,6 +63,8 @@ class TraineeServiceTest {
     @Test
     void testCreateTrainee() {
         when(numberGenerator.generatePassword()).thenReturn("pass123");
+        when(passwordEncoder.encode(any())).thenReturn("pass123");
+
         when(usernameGenerator.calculateUsername(
                 eq("John"),
                 eq("Doe")
@@ -81,9 +86,7 @@ class TraineeServiceTest {
         savedTrainee.setLastName("Doe");
         when(traineeRepository.save(any(Trainee.class))).thenReturn(savedTrainee);
 
-        Trainee tr = traineeService.createTrainee(dto);
-
-        assertEquals(1L, tr.getUserId());
+        AuthContext tr = traineeService.createTrainee(dto);
 
         ArgumentCaptor<Trainee> captor = ArgumentCaptor.forClass(Trainee.class);
         verify(traineeRepository).save(captor.capture());
@@ -121,9 +124,7 @@ class TraineeServiceTest {
 
         when(traineeRepository.findByUsername("John.Doe")).thenReturn(Optional.of(existing));
 
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
-
-        TraineeProfileResponse tpr = traineeService.updateTrainee("John.Doe", dto, authContext);
+        TraineeProfileResponse tpr = traineeService.updateTrainee("John.Doe", dto);
 
         assertEquals("Johnny", tpr.traineeData().userData().firstName());
         assertEquals("Doe", tpr.traineeData().userData().lastName());
@@ -177,11 +178,9 @@ class TraineeServiceTest {
         existing.setUsername("John.Doe");
         existing.setPassword("abc");
 
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
-
         when(traineeRepository.findById(id)).thenReturn(Optional.of(existing));
 
-        String username = traineeService.deleteTraineeById(id, authContext);
+        String username = traineeService.deleteTraineeById(id);
 
         assertEquals("John.Doe", username);
         verify(traineeRepository).deleteById(id);
@@ -191,12 +190,11 @@ class TraineeServiceTest {
     @Test
     void testDeleteTraineeByIdNotFound() {
         Long userId = 1L;
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
 
         when(traineeRepository.findById(userId)).thenReturn(Optional.empty());
 
         EntityNotFoundException ex = assertThrows(EntityNotFoundException.class, () ->
-                traineeService.deleteTraineeById(userId, authContext));
+                traineeService.deleteTraineeById(userId));
 
         assertTrue(ex.getMessage().contains("Trainee"));
         verify(traineeRepository, never()).deleteById(any());
@@ -211,11 +209,10 @@ class TraineeServiceTest {
         existing.setUsername(username);
         existing.setPassword("abc");
 
-        AuthContext authContext = new AuthContext(username, "abc");
-        when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(existing));
         when(traineeRepository.deleteByUsername(username)).thenReturn(1);
+        when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(existing));
 
-        assertDoesNotThrow(() -> traineeService.deleteTraineeByUsername(username, authContext));
+        assertDoesNotThrow(() -> traineeService.deleteTraineeByUsername(username));
 
         verify(traineeRepository).deleteByUsername(username);
         verify(traineeRepository, times(1)).deleteByUsername(username);
@@ -224,10 +221,9 @@ class TraineeServiceTest {
     @Test
     void testDeleteTraineeByUsernameNotFound() {
         String username = "John.Doe";
-        AuthContext authContext = new AuthContext(username, "abc");
 
         EntityNotFoundException ex = assertThrows(EntityNotFoundException.class, () ->
-                traineeService.getByUsername(username, authContext)
+                traineeService.deleteTraineeByUsername(username)
         );
 
         assertTrue(ex.getMessage().contains(username));
@@ -242,10 +238,9 @@ class TraineeServiceTest {
         existing.setUsername("John.Doe");
         existing.setPassword("abc");
 
-        AuthContext authContext = new AuthContext("John.Doe", "abc");
         when(traineeRepository.findById(id)).thenReturn(Optional.of(existing));
 
-        String username = traineeService.getUsername(id, authContext);
+        String username = traineeService.getUsername(id);
 
         assertEquals("John.Doe", username);
     }
@@ -258,10 +253,9 @@ class TraineeServiceTest {
         trainee.setUserId(1L);
         trainee.setPassword("abc");
 
-        AuthContext authContext = new AuthContext(username, "abc");
         when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(trainee));
 
-        Trainee result = traineeService.getByUsername(username, authContext);
+        Trainee result = traineeService.getByUsername(username);
 
         assertNotNull(result);
         assertEquals(username, result.getUsername());
@@ -271,12 +265,11 @@ class TraineeServiceTest {
     @Test
     void testGetByUsernameNotFound() {
         String username = "John.Doe";
-        AuthContext authContext = new AuthContext(username, "abc");
 
         when(traineeRepository.findByUsername(username)).thenReturn(Optional.empty());
 
         EntityNotFoundException ex = assertThrows(EntityNotFoundException.class, () ->
-                traineeService.getByUsername(username, authContext));
+                traineeService.getByUsername(username));
 
         assertTrue(ex.getMessage().contains(username));
         verify(traineeRepository, times(1)).findByUsername(username);
@@ -297,7 +290,7 @@ class TraineeServiceTest {
         when(traineeRepository.save(any(Trainee.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        Trainee updated = traineeService.changeActive(userId, authContext);
+        Trainee updated = traineeService.changeActive(userId);
 
         assertNotNull(updated);
         assertFalse(updated.getIsActive());
@@ -317,13 +310,13 @@ class TraineeServiceTest {
         when(traineeRepository.findById(userId)).thenReturn(Optional.of(trainee));
         when(traineeRepository.save(any(Trainee.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Trainee first = traineeService.changeActive(userId, authContext);
+        Trainee first = traineeService.changeActive(userId);
         assertFalse(first.getIsActive());
 
-        Trainee second = traineeService.changeActive(userId, authContext);
+        Trainee second = traineeService.changeActive(userId);
         assertTrue(second.getIsActive());
 
-        Trainee third = traineeService.changeActive(userId, authContext);
+        Trainee third = traineeService.changeActive(userId);
         assertFalse(third.getIsActive());
 
         verify(traineeRepository, times(3)).save(trainee);
@@ -370,7 +363,6 @@ class TraineeServiceTest {
     void testAddTrainerAlreadyPresent() {
         String traineeUsername = "John.Doe";
         String trainerUsername = "Jane.Smith";
-        AuthContext authContext = new AuthContext(traineeUsername, "abc");
 
         Trainee trainee = new Trainee();
         trainee.setUsername(traineeUsername);
@@ -385,7 +377,7 @@ class TraineeServiceTest {
 
         TrainerListRequest a = new TrainerListRequest(new ArrayList<>(Collections.singleton(trainerUsername)));
 
-        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername, authContext);
+        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername);
 
         assertEquals(1, result.trainerResponseList().size());
         assertEquals(1, trainer.getTrainees().size());
@@ -408,7 +400,7 @@ class TraineeServiceTest {
         when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
 
         TrainerListRequest a = new TrainerListRequest(new ArrayList<>());
-        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername, authContext);
+        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername);
 
         assertTrue(result.trainerResponseList().isEmpty());
         assertFalse(trainer.getTrainees().contains(trainee));
