@@ -3,6 +3,7 @@ package com.gym.spring_core.controller;
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.data.ChangePasswordRequest;
 import com.gym.spring_core.exception.InvalidCredentialsException;
+import com.gym.spring_core.security.JwtBlackList;
 import com.gym.spring_core.security.JwtUtil;
 import com.gym.spring_core.service.LoginAttemptService;
 import com.gym.spring_core.service.TraineeService;
@@ -11,8 +12,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -21,6 +24,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 
 @RestController
@@ -31,6 +36,7 @@ public class UserController {
 
     private final AuthenticationManager authManager;
     private final JwtUtil jwtUtil;
+    private final JwtBlackList jwtBlackList;
     private LoginAttemptService loginAttemptService;
     private TraineeService traineeService;
     private TrainerService trainerService;
@@ -39,11 +45,13 @@ public class UserController {
                           TrainerService trainerService,
                           AuthenticationManager authManager,
                           JwtUtil jwtUtil,
+                          JwtBlackList jwtBlackList,
                           LoginAttemptService loginAttemptService) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.authManager = authManager;
         this.jwtUtil = jwtUtil;
+        this.jwtBlackList = jwtBlackList;
         this.loginAttemptService = loginAttemptService;
     }
 
@@ -81,11 +89,32 @@ public class UserController {
         } catch (AuthenticationException e) {
             loginAttemptService.loginFailed(authContext.username());
 
-            if (loginAttemptService.isBlocked(authContext.username()))
+            if (loginAttemptService.isBlocked(authContext.username())) {
                 throw new InvalidCredentialsException("User blocked. Try again in 5 minutes.");
+            }
 
             throw new InvalidCredentialsException();
         }
+    }
+
+    @PostMapping("/logout")
+    @Operation(
+            summary = "logout",
+            description = "logout from the service"
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "User log out successful"),
+            @ApiResponse(responseCode = "401", description = "User log out failed")
+    })
+    public void logout(HttpServletRequest request) {
+        Optional.ofNullable(request.getHeader("Authorization"))
+                .filter(header -> header.startsWith("Bearer "))
+                .map(header -> {
+                    String token = header.substring(7);
+                    long expiration = jwtUtil.extractExpiration(token).getTime();
+                    jwtBlackList.blacklistToken(token, expiration);
+                    return null;
+                });
     }
 
     @PutMapping("/password")

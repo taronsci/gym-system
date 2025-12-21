@@ -39,6 +39,9 @@ public class JwtFilterTest {
     @Mock
     private FilterChain filterChain;
 
+    @Mock
+    private JwtBlackList jwtBlackList;
+
     @InjectMocks
     private JwtFilter jwtFilter;
 
