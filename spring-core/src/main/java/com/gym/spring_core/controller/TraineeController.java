@@ -145,7 +145,7 @@ public class TraineeController {
                                                         @Valid @RequestBody TrainerListRequest trainerListRequest,
                                                         AuthContext authContext) {
         log.info("Incoming request: PUT /trainees/{}/trainer", username);
-        TrainerListResponse tlr = traineeService.addTrainers(username, trainerListRequest, authContext);
+        TrainerListResponse tlr = traineeService.updateTrainers(trainerListRequest, username, authContext);
 
         log.info("Response: 200 OK – trainee={} trainer list updated", username);
         return tlr;

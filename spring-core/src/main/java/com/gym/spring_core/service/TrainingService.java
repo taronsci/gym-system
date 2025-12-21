@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -143,5 +144,17 @@ public class TrainingService {
 
         log.info("Returning TrainingListResponse for Trainer with username = {}", trainingsCriteria.username());
         return TrainingMapper.toTrainerTrainingResponseList(trainingList);
+    }
+
+    @Transactional(readOnly = true)
+    public int getTrainingTypeCount() {
+        log.info("Fetching Training Type count");
+        return (int) trainingTypeRepository.count();
+    }
+
+    @Transactional(readOnly = true)
+    public int getTrainingsAfterCount(LocalDateTime dateTime) {
+        log.info("Fetching Trainings count after {}", dateTime);
+        return trainingRepository.countByTrainingDateAfter(dateTime);
     }
 }

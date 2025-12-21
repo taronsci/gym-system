@@ -2,6 +2,7 @@ package com.gym.spring_core.auth;
 
 import com.gym.spring_core.data.TrainingsCriteria;
 import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
@@ -19,13 +20,22 @@ public class TraineeValidatorAspect {
     }
 
     @Before("@annotation(TraineeAuth) && args(trainingsCriteria, ..)")
-    public void validateBefore(TrainingsCriteria trainingsCriteria) {
-        String traineeUsername = trainingsCriteria.username();
-        traineeValidator.validate(traineeUsername);
+    public void validateBefore(JoinPoint joinPoint, TrainingsCriteria trainingsCriteria) {
+        log.debug(
+                "TrainerAuth aspect before method {} trainerUsernameInCriteria={}",
+                joinPoint.getSignature().toShortString(),
+                trainingsCriteria.username()
+        );
+        traineeValidator.validate(trainingsCriteria.username());
     }
 
     @Before(value = "@annotation(TraineeAuth) && args(traineeUsername, ..)", argNames = "traineeUsername")
-    public void validateBefore(String traineeUsername) {
+    public void validateBefore(JoinPoint joinPoint, String traineeUsername) {
+        log.debug(
+                "TraineeAuth aspect before method {} traineeUsername={}",
+                joinPoint.getSignature().toShortString(),
+                traineeUsername
+        );
         traineeValidator.validate(traineeUsername);
     }
 }

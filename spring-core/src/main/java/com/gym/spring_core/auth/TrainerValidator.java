@@ -3,8 +3,10 @@ package com.gym.spring_core.auth;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Slf4j
+@Component
 public class TrainerValidator {
 
     private TrainerRepository trainerRepository;
