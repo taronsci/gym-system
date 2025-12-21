@@ -29,12 +29,14 @@ import java.util.Optional;
 public class TraineeService {
 
     private TraineeRepository traineeRepository;
+    private TrainerRepository trainerRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
     @Autowired
-    public TraineeService(TraineeRepository traineeRepository) {
+    public TraineeService(TraineeRepository traineeRepository, TrainerRepository trainerRepository) {
         this.traineeRepository = traineeRepository;
+        this.trainerRepository = trainerRepository;
     }
 
     @Autowired
@@ -204,54 +206,19 @@ public class TraineeService {
     }
 
     @TrainerAuth
-    @Transactional
-    public Trainee addTrainer(String trainerUsername, Trainee trainee) {
-        log.info("Adding Trainer with username {} to Trainee with username {}", trainerUsername, trainee.getUsername());
-        Trainer trainer = trainee.getTrainers().stream()
-                .filter(t -> t.getUsername().equals(trainerUsername))
-                .findFirst().get();
-
-        if (!trainee.getTrainers().contains(trainer)) {
-            trainee.getTrainers().add(trainer);
-            trainer.getTrainees().add(trainee);
-        }
-
-        log.info("Saving Trainer {} to Trainee {}", trainerUsername, trainee.getUsername());
-        return traineeRepository.save(trainee);
-    }
-
     @RequiresAuth
     @Transactional
-    public TrainerListResponse addTrainers(String traineeUsername, TrainerListRequest trainerList, AuthContext authContext) {
-        log.info("Adding Trainers to Trainee with username {}", traineeUsername);
+    public TrainerListResponse updateTrainers(TrainerListRequest trainerList, String traineeUsername, AuthContext authContext) {
+        log.info("Adding Trainers {} to Trainee with username {}", trainerList.trainerUsernameList(), traineeUsername);
         Trainee trainee = getByUsername(traineeUsername, authContext);
 
-        trainerList.trainerUsernameList()
-                .forEach(t -> addTrainer(t, trainee));
-
-        List<Trainer> ltr = getByUsername(traineeUsername, authContext).getTrainers();
+        List<Trainer> trainers = trainerList.trainerUsernameList().stream()
+                .map(t -> trainerRepository.findByUsername(t).get())
+                .toList();
+        trainee.setTrainers(trainers);
 
         log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
-        return TrainerMapper.toTrainerListResponse(ltr);
-    }
-
-    @RequiresAuth
-    @TrainerAuth
-    @Transactional
-    public Trainee removeTrainer(String trainerUsername, String traineeUsername, AuthContext authContext) {
-        Trainee trainee = getByUsername(traineeUsername, authContext);
-
-        Trainer trainer = trainee.getTrainers().stream()
-                .filter(t -> t.getUsername().equals(trainerUsername))
-                .findFirst().get();
-
-        if (trainee.getTrainers().contains(trainer)) {
-            trainee.getTrainers().remove(trainer);
-            trainer.getTrainees().remove(trainee);
-        }
-
-        log.info("Removing Trainer with username {} from Trainee with username {}", trainer.getUsername(), trainee.getUsername());
-        return traineeRepository.save(trainee);
+        return TrainerMapper.toTrainerListResponse(trainers);
     }
 
     @RequiresAuth

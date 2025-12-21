@@ -2,12 +2,11 @@ package com.gym.spring_core.service;
 
 import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.AuthValidator;
-import com.gym.spring_core.data.TraineeData;
-import com.gym.spring_core.data.TraineeProfileResponse;
-import com.gym.spring_core.data.UserData;
+import com.gym.spring_core.data.*;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
@@ -23,6 +22,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 
@@ -34,6 +35,9 @@ class TraineeServiceTest {
 
     @Mock
     private TraineeRepository traineeRepository;
+
+    @Mock
+    private TrainerRepository trainerRepository;
 
     @Mock
     private NumberGenerator numberGenerator;
@@ -366,6 +370,7 @@ class TraineeServiceTest {
     void testAddTrainerAlreadyPresent() {
         String traineeUsername = "John.Doe";
         String trainerUsername = "Jane.Smith";
+        AuthContext authContext = new AuthContext(traineeUsername, "abc");
 
         Trainee trainee = new Trainee();
         trainee.setUsername(traineeUsername);
@@ -373,16 +378,17 @@ class TraineeServiceTest {
         Trainer trainer = new Trainer();
         trainer.setUsername(trainerUsername);
 
-        trainee.getTrainers().add(trainer);
-        trainer.getTrainees().add(trainee);
+        trainee.addTrainer(trainer);
 
-        when(traineeRepository.save(trainee)).thenReturn(trainee);
+        when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
+        when(trainerRepository.findByUsername(trainerUsername)).thenReturn(Optional.of(trainer));
 
-        Trainee result = traineeService.addTrainer(trainer.getUsername(), trainee);
+        TrainerListRequest a = new TrainerListRequest(new ArrayList<>(Collections.singleton(trainerUsername)));
 
-        assertEquals(1, result.getTrainers().size());
+        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername, authContext);
+
+        assertEquals(1, result.trainerResponseList().size());
         assertEquals(1, trainer.getTrainees().size());
-        verify(traineeRepository, times(1)).save(trainee);
     }
 
     @Test
@@ -397,17 +403,15 @@ class TraineeServiceTest {
         Trainer trainer = new Trainer();
         trainer.setUsername(trainerUsername);
 
-        trainee.getTrainers().add(trainer);
-        trainer.getTrainees().add(trainee);
+        trainee.addTrainer(trainer);
 
         when(traineeRepository.findByUsername(traineeUsername)).thenReturn(Optional.of(trainee));
-        when(traineeRepository.save(trainee)).thenReturn(trainee);
 
-        Trainee result = traineeService.removeTrainer(trainerUsername, traineeUsername, authContext);
+        TrainerListRequest a = new TrainerListRequest(new ArrayList<>());
+        TrainerListResponse result = traineeService.updateTrainers(a, traineeUsername, authContext);
 
-        assertFalse(result.getTrainers().contains(trainer));
+        assertTrue(result.trainerResponseList().isEmpty());
         assertFalse(trainer.getTrainees().contains(trainee));
-        verify(traineeRepository, times(1)).save(trainee);
     }
 
 }
