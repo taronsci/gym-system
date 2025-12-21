@@ -10,6 +10,7 @@ import com.gym.spring_core.data.TraineeData;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
 import com.gym.spring_core.repository.TraineeRepository;
+import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -29,13 +30,16 @@ public class TraineeService {
 
     private final PasswordEncoder passwordEncoder;
     private TraineeRepository traineeRepository;
+    private TrainerRepository trainerRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
 
     @Autowired
     public TraineeService(TraineeRepository traineeRepository,
+                          TrainerRepository trainerRepository,
                           PasswordEncoder passwordEncoder) {
         this.traineeRepository = traineeRepository;
+        this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -198,52 +202,17 @@ public class TraineeService {
 
     @TrainerAuth
     @Transactional
-    public Trainee addTrainer(String trainerUsername, Trainee trainee) {
-        log.info("Adding Trainer with username {} to Trainee with username {}", trainerUsername, trainee.getUsername());
-        Trainer trainer = trainee.getTrainers().stream()
-                .filter(t -> t.getUsername().equals(trainerUsername))
-                .findFirst().get();
-
-        if (!trainee.getTrainers().contains(trainer)) {
-            trainee.getTrainers().add(trainer);
-            trainer.getTrainees().add(trainee);
-        }
-
-        log.info("Saving Trainer {} to Trainee {}", trainerUsername, trainee.getUsername());
-        return traineeRepository.save(trainee);
-    }
-
-    @Transactional
-    public TrainerListResponse addTrainers(String traineeUsername, TrainerListRequest trainerList) {
-        log.info("Adding Trainers to Trainee with username {}", traineeUsername);
+    public TrainerListResponse updateTrainers(TrainerListRequest trainerList, String traineeUsername) {
+        log.info("Adding Trainers {} to Trainee with username {}", trainerList.trainerUsernameList(), traineeUsername);
         Trainee trainee = getByUsername(traineeUsername);
 
-        trainerList.trainerUsernameList()
-                .forEach(t -> addTrainer(t, trainee));
-
-        List<Trainer> ltr = getByUsername(traineeUsername).getTrainers();
+        List<Trainer> trainers = trainerList.trainerUsernameList().stream()
+                .map(t -> trainerRepository.findByUsername(t).get())
+                .toList();
+        trainee.setTrainers(trainers);
 
         log.info("Returning TrainerListResponse for Trainee with username = {}", traineeUsername);
-        return TrainerMapper.toTrainerListResponse(ltr);
-    }
-
-    @TrainerAuth
-    @Transactional
-    public Trainee removeTrainer(String trainerUsername, String traineeUsername) {
-        log.info("Deleting Trainer with username={} from Trainee with username={}", trainerUsername, traineeUsername);
-        Trainee trainee = getByUsername(traineeUsername);
-
-        Trainer trainer = trainee.getTrainers().stream()
-                .filter(t -> t.getUsername().equals(trainerUsername))
-                .findFirst().get();
-
-        if (trainee.getTrainers().contains(trainer)) {
-            trainee.getTrainers().remove(trainer);
-            trainer.getTrainees().remove(trainee);
-        }
-
-        log.info("Removing Trainer with username {} from Trainee with username {}", trainer.getUsername(), trainee.getUsername());
-        return traineeRepository.save(trainee);
+        return TrainerMapper.toTrainerListResponse(trainers);
     }
 
     public boolean existsByUsername(String username) {

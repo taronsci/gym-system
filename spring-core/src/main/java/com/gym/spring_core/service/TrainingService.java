@@ -91,7 +91,7 @@ public class TrainingService {
     }
 
     @Transactional(readOnly = true)
-    public TrainingType getTrainingType(String specialization) {
+    public TrainingType getTrainingType(Specialization specialization) {
         return trainingTypeRepository.findByTrainingName(specialization)
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Training Type with name %s not found", specialization)));
     }
@@ -140,13 +140,13 @@ public class TrainingService {
     }
 
     @Transactional(readOnly = true)
-    public int getTrainingTypeCount(){
+    public int getTrainingTypeCount() {
         log.info("Fetching Training Type count");
         return (int) trainingTypeRepository.count();
     }
 
     @Transactional(readOnly = true)
-    public int getTrainingsAfterCount(LocalDateTime dateTime){
+    public int getTrainingsAfterCount(LocalDateTime dateTime) {
         log.info("Fetching Trainings count after {}", dateTime);
         return trainingRepository.countByTrainingDateAfter(dateTime);
     }

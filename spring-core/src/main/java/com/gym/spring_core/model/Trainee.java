@@ -27,4 +27,27 @@ public class Trainee extends User {
 
     @ManyToMany(mappedBy = "trainees")
     private List<Trainer> trainers = new ArrayList<>();
+
+    public Trainee addTrainer(Trainer trainer){
+        if (!trainers.contains(trainer)) {
+            trainers.add(trainer);
+            trainer.getTrainees().add(this);
+        }
+        return this;
+    }
+
+    public void removeTrainer(Trainer trainer){
+        trainers.remove(trainer);
+        trainer.getTrainees().remove(this);
+    }
+
+    public void setTrainers(List<Trainer> newTrainers) {
+        for (Trainer trainer : new ArrayList<>(trainers)) {
+            removeTrainer(trainer);
+        }
+
+        for (Trainer trainer : newTrainers) {
+            addTrainer(trainer);
+        }
+    }
 }

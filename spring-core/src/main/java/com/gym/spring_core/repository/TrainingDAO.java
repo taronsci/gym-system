@@ -1,5 +1,6 @@
 package com.gym.spring_core.repository;
 
+import com.gym.spring_core.model.Specialization;
 import com.gym.spring_core.model.Training;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
@@ -63,7 +64,7 @@ public class TrainingDAO {
                                                LocalDateTime fromDate,
                                                LocalDateTime toDate,
                                                String trainerName,
-                                               String trainingTypeName) {
+                                               Specialization trainingTypeName) {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<Training> cq = cb.createQuery(Training.class);
         Root<Training> root = cq.from(Training.class);

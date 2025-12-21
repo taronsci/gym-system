@@ -1,5 +1,6 @@
 package com.gym.spring_core.data;
 
+import com.gym.spring_core.model.Specialization;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -26,6 +27,6 @@ public record TrainingsCriteria(
         String traineeName,
 
         @Schema(description = "The type of training", example = "PHYSICAL_THERAPY")
-        String trainingTypeName
+        Specialization trainingTypeName
 ) {
 }
