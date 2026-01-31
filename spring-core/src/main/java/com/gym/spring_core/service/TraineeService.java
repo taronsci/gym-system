@@ -7,8 +7,10 @@ import com.gym.spring_core.mapper.TraineeMapper;
 import com.gym.spring_core.mapper.TrainerMapper;
 import com.gym.spring_core.auth.TrainerAuth;
 import com.gym.spring_core.data.TraineeData;
+import com.gym.spring_core.mapper.TrainingMapper;
 import com.gym.spring_core.model.Trainee;
 import com.gym.spring_core.model.Trainer;
+import com.gym.spring_core.model.Training;
 import com.gym.spring_core.repository.TraineeRepository;
 import com.gym.spring_core.repository.TrainerRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -20,8 +22,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Validated
@@ -33,14 +37,17 @@ public class TraineeService {
     private TrainerRepository trainerRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
+    private TrainerMicroserviceClient trainerMicroserviceClient;
 
     @Autowired
     public TraineeService(TraineeRepository traineeRepository,
                           TrainerRepository trainerRepository,
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder,
+                          TrainerMicroserviceClient trainerMicroserviceClient) {
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
+        this.trainerMicroserviceClient = trainerMicroserviceClient;
     }
 
     @Autowired
@@ -115,10 +122,23 @@ public class TraineeService {
     @Transactional
     public String deleteTraineeById(Long userId) {
         log.info("Deleting Trainee with id: {}", userId);
-        Trainee tr = getTrainee(userId);
+        Trainee trainee = getTrainee(userId);
+
+        trainee.getTrainers().forEach(trainer -> trainer.getTrainees().remove(trainee));
+        trainee.getTrainers().clear();
+
+        LocalDateTime now = LocalDateTime.now();
+        List<Training> futureTrainings = trainee.getCurrentTrainings().stream()
+                .filter(t -> t.getTrainingDate().isAfter(now))
+                .toList();
+        log.info("Deleting Trainee={} future Trainings {}", trainee.getUsername(), futureTrainings);
+        futureTrainings.forEach(t ->
+                trainerMicroserviceClient.deleteTrainerHours(TrainingMapper.toTrainerHoursRequest(t))
+        );
+
         traineeRepository.deleteById(userId);
         log.info("Successfully deleted Trainee with id: {}", userId);
-        return tr.getUsername();
+        return trainee.getUsername();
     }
 
     @Transactional
@@ -127,6 +147,16 @@ public class TraineeService {
         Trainee trainee = getByUsername(username);
         trainee.getTrainers().forEach(trainer -> trainer.getTrainees().remove(trainee));
         trainee.getTrainers().clear();
+
+        LocalDateTime now = LocalDateTime.now();
+        List<Training> futureTrainings = trainee.getCurrentTrainings().stream()
+                .filter(t -> t.getTrainingDate().isAfter(now))
+                .toList();
+        log.info("Deleting Trainee {} future Trainings {}", username, futureTrainings);
+        futureTrainings.forEach(t ->
+                trainerMicroserviceClient.deleteTrainerHours(TrainingMapper.toTrainerHoursRequest(t))
+        );
+
         int deleted = traineeRepository.deleteByUsername(username);
         if (deleted == 0) {
             throw new EntityNotFoundException(String.format("Trainee with username %s not found in storage", username));
