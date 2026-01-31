@@ -1,5 +1,6 @@
 package com.gym.spring_core.exception;
 
+import feign.FeignException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -49,5 +50,39 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(errors);
+    }
+
+    @ExceptionHandler(FeignException.NotFound.class)
+    public ResponseEntity<String> handleFeignEntityNotFound(FeignException.NotFound ex) {
+        log.warn("Returning 404 NOT FOUND from downstream service: {}", ex.getMessage());
+
+        String message = extractMessageFromFeign(ex.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(message);
+    }
+
+    @ExceptionHandler(FeignException.Conflict.class)
+    public ResponseEntity<String> handleFeignConflict(FeignException.Conflict ex) {
+        log.warn("Returning 409 CONFLICT from downstream service: {}", ex.getMessage());
+
+        String message = extractMessageFromFeign(ex.getMessage());
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(message);
+    }
+
+    private String extractMessageFromFeign(String feignMessage) {
+        if (feignMessage == null || !feignMessage.contains("[")) {
+            return "Resource not found in downstream service";
+        }
+
+        int lastOpen = feignMessage.lastIndexOf('[');
+        int lastClose = feignMessage.lastIndexOf(']');
+        if (lastOpen >= 0 && lastClose > lastOpen) {
+            return feignMessage.substring(lastOpen + 1, lastClose);
+        }
+
+        return "Resource not found in downstream service";
     }
 }

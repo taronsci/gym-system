@@ -1,6 +1,24 @@
 # WCA Java Specialization 2025
 
+To start the microservices follow the steps below:
+- Start Eureka discovery server: run main method of eureka-server module
+- Start trainer-service microservice: run main method of trainer-service module
+- Start the main app microservice: run main method of spring-core module
 
+The Eureka discovery service can be accessed via the following URL  
+http://127.0.0.1:8761  
+
+You can access the database (h2) of the trainer-service microservice via the following URL  
+http://127.0.0.1:8082/h2-console
+
+The service API's can be accessed via the following URL  
+http://127.0.0.1:8080/swagger-ui/index.html  
+
+Refer to README.md of spring-core module for more info about how to try out endpoints.  
+
+Notes on implementation:  
+- I have used Feign client to access endpoints of trainer-service microservice.  
+- Authentication is done via API-KEY
 
 ## Getting started
 

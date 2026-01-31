@@ -1,0 +1,21 @@
+package com.gym.spring_core.interceptor;
+
+import feign.RequestInterceptor;
+import feign.RequestTemplate;
+import org.slf4j.MDC;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FeignTransactionIdInterceptor implements RequestInterceptor {
+
+    private static final String TRANSACTION_ID_HEADER = "X-Transaction-Id";
+
+    @Override
+    public void apply(RequestTemplate requestTemplate) {
+        String transactionId = MDC.get("transactionId");
+
+        if (transactionId != null) {
+            requestTemplate.header(TRANSACTION_ID_HEADER, transactionId);
+        }
+    }
+}

@@ -14,6 +14,7 @@ import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -37,9 +38,11 @@ public class TrainingServiceTest {
     @Mock
     private NumberGenerator numberGenerator;
 
+    @Mock
+    private TrainerMicroserviceClient trainerMicroserviceClient;
+
     @InjectMocks
     private TrainingService trainingService;
-
 
     private TrainingData trainingData;
 
@@ -91,6 +94,8 @@ public class TrainingServiceTest {
 
         trainingService.createTraining(trainingData);
 
+        verify(trainerMicroserviceClient, times(1)).addTrainerHours(any());
+
         ArgumentCaptor<Training> trainingCaptor = ArgumentCaptor.forClass(Training.class);
         verify(trainingRepository).save(trainingCaptor.capture());
         Training capturedTraining = trainingCaptor.getValue();
@@ -130,13 +135,110 @@ public class TrainingServiceTest {
 
     @Test
     void testGetTrainingNotFound() {
-        long trainerId = 99L;
-        long traineeId = 100L;
-
         when(trainingRepository.findById(any())).thenReturn(Optional.empty());
 
         assertThrows(EntityNotFoundException.class, () -> trainingService.getTraining(2L));
 
         verify(trainingRepository, times(1)).findById(any(Long.class));
+    }
+
+    @Test
+    void testDeleteTrainingTrainerNotFoundThrowsEntityNotFound() {
+        String trainerUsername = "trainer1";
+        String traineeUsername = "trainee1";
+        LocalDateTime date = LocalDateTime.of(2026, 1, 31, 10, 0);
+
+        when(trainerService.getByUsername(trainerUsername))
+                .thenThrow(new EntityNotFoundException("Trainer not found"));
+
+        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
+                () -> trainingService.deleteTraining(traineeUsername, trainerUsername, date));
+
+        assertTrue(ex.getMessage().contains("Trainer not found"));
+        verifyNoInteractions(traineeService, trainingRepository, trainerMicroserviceClient);
+    }
+
+    @Test
+    void testDeleteTrainingTraineeNotFoundThrowsEntityNotFound() {
+        String trainerUsername = "trainer1";
+        String traineeUsername = "trainee1";
+        LocalDateTime date = LocalDateTime.of(2026, 1, 31, 10, 0);
+        Trainer trainer = new Trainer();
+        trainer.setUsername(trainerUsername);
+
+        when(trainerService.getByUsername(trainerUsername))
+                .thenReturn(trainer);
+        when(traineeService.getByUsername(traineeUsername))
+                .thenThrow(new EntityNotFoundException("Trainee not found"));
+
+        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
+                () -> trainingService.deleteTraining(traineeUsername, trainerUsername, date));
+
+        assertTrue(ex.getMessage().contains("Trainee not found"));
+        verifyNoInteractions(trainingRepository, trainerMicroserviceClient);
+    }
+
+    @Test
+    void testDeleteTraining_trainingNotFound_throwsEntityNotFound() {
+        String trainerUsername = "trainer1";
+        String traineeUsername = "trainee1";
+        LocalDateTime date = LocalDateTime.of(2026, 1, 31, 10, 0);
+
+        Trainer trainer = new Trainer();
+        trainer.setUsername(trainerUsername);
+        Trainee trainee = new Trainee();
+        trainee.setUsername(traineeUsername);
+
+        when(trainerService.getByUsername(trainerUsername))
+                .thenReturn(trainer);
+        when(traineeService.getByUsername(traineeUsername))
+                .thenReturn(trainee);
+        when(trainingRepository.findByTraineeAndTrainerAndTrainingDate(trainee, trainer, date))
+                .thenReturn(Optional.empty());
+
+        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
+                () -> trainingService.deleteTraining(traineeUsername, trainerUsername, date));
+
+        assertTrue(ex.getMessage().contains("Training with trainee"));
+        verifyNoInteractions(trainerMicroserviceClient);
+    }
+
+    @Test
+    void testDeleteTraining_successfulDeletion() {
+        String trainerUsername = "trainer1";
+        String traineeUsername = "trainee1";
+        LocalDateTime date = LocalDateTime.of(2026, 1, 31, 10, 0);
+
+        Trainer trainer = new Trainer();
+        trainer.setUsername(trainerUsername);
+        trainer.setCurrentTrainings(new ArrayList<>());
+
+        Trainee trainee = new Trainee();
+        trainee.setUsername(traineeUsername);
+        trainee.setCurrentTrainings(new ArrayList<>());
+
+        Training training = new Training();
+        training.setTrainer(trainer);
+        training.setTrainee(trainee);
+        training.setTrainingDate(date);
+
+        trainer.getCurrentTrainings().add(training);
+        trainee.getCurrentTrainings().add(training);
+
+        when(trainerService.getByUsername(trainerUsername))
+                .thenReturn(trainer);
+        when(traineeService.getByUsername(traineeUsername))
+                .thenReturn(trainee);
+        when(trainingRepository.findByTraineeAndTrainerAndTrainingDate(trainee, trainer, date))
+                .thenReturn(Optional.of(training));
+
+        trainingService.deleteTraining(traineeUsername, trainerUsername, date);
+
+        assertFalse(trainer.getCurrentTrainings().contains(training));
+        assertFalse(trainee.getCurrentTrainings().contains(training));
+
+        verify(trainerMicroserviceClient).deleteTrainerHours(any());
+
+        verify(trainingRepository).delete(training);
     }
 }

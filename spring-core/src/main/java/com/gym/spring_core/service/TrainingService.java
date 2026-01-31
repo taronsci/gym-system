@@ -1,7 +1,7 @@
 package com.gym.spring_core.service;
 
+import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.spring_core.data.TrainingData;
-import com.gym.spring_core.auth.AuthContext;
 import com.gym.spring_core.auth.TraineeAuth;
 import com.gym.spring_core.auth.TrainerAuth;
 import com.gym.spring_core.data.*;
@@ -31,6 +31,7 @@ public class TrainingService {
     private TrainingTypeRepository trainingTypeRepository;
     private TrainingRepository trainingRepository;
     private TrainingDAO trainingDAO;
+    private TrainerMicroserviceClient trainerMicroserviceClient;
 
     private NumberGenerator numberGenerator;
 
@@ -38,12 +39,14 @@ public class TrainingService {
                            TrainingTypeRepository trainingTypeRepository,
                            TrainingDAO trainingDAO,
                            TrainerService trainerService,
-                           TraineeService traineeService) {
+                           TraineeService traineeService,
+                           TrainerMicroserviceClient trainerMicroserviceClient) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
         this.trainingDAO = trainingDAO;
+        this.trainerMicroserviceClient = trainerMicroserviceClient;
     }
 
     @Autowired
@@ -80,7 +83,31 @@ public class TrainingService {
         log.info("Adding Training with trainerId = {} and traineeId = {}", trainer.getUserId(), trainee.getUserId());
         Training t = trainingRepository.save(newTraining);
 
+        trainerMicroserviceClient.addTrainerHours(TrainingMapper.toTrainerHoursRequest(t));
+
         return t.getTrainingId();
+    }
+
+    @Transactional
+    public void deleteTraining(String traineeUsername, String trainerUsername, LocalDateTime date) {
+        log.info("Deleting Training with trainee {} trainer {} date {}", traineeUsername, trainerUsername, date);
+        Trainer trainer = trainerService.getByUsername(trainerUsername);
+        Trainee trainee = traineeService.getByUsername(traineeUsername);
+
+        Training training = trainingRepository
+                .findByTraineeAndTrainerAndTrainingDate(trainee, trainer, date)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        String.format("Training with trainee %s trainer %s date %s not found",
+                                traineeUsername, trainerUsername, date)
+                ));
+
+        trainer.getCurrentTrainings().remove(training);
+        trainee.getCurrentTrainings().remove(training);
+
+        trainerMicroserviceClient.deleteTrainerHours(TrainingMapper.toTrainerHoursRequest(training));
+
+        trainingRepository.delete(training);
+        log.info("Successfully deleted Training with trainee {} trainer {} date {}", traineeUsername, trainerUsername, date);
     }
 
     @Transactional(readOnly = true)
@@ -149,5 +176,10 @@ public class TrainingService {
     public int getTrainingsAfterCount(LocalDateTime dateTime) {
         log.info("Fetching Trainings count after {}", dateTime);
         return trainingRepository.countByTrainingDateAfter(dateTime);
+    }
+
+    @TrainerAuth
+    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername){
+        return trainerMicroserviceClient.getTrainerHours(trainerUsername);
     }
 }
