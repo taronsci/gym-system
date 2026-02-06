@@ -14,14 +14,16 @@
     <modules>
         <module>shared</module>
         <module>eureka-server</module>
-        <module>trainer-service</module>
-        <module>spring-core</module>
+        <module>trainer-analytics-service</module>
+        <module>gym-service</module>
     </modules>
 
     <properties>
         <spring-cloud.version>2025.0.0</spring-cloud.version>
         <spring-boot.version>3.5.7</spring-boot.version>
         <maven.compiler.release>17</maven.compiler.release>
+        <shared.version>1.0.0-SNAPSHOT</shared.version>
+        <lombok.version>1.18.42</lombok.version>
     </properties>
 
     <dependencyManagement>
@@ -32,6 +34,19 @@
                 <version>${spring-cloud.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${lombok.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>shared</artifactId>
+                <version>${shared.version}</version>
             </dependency>
 
             <dependency>
