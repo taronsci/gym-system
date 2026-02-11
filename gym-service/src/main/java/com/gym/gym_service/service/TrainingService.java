@@ -182,13 +182,6 @@ public class TrainingService {
         return trainingRepository.countByTrainingDateAfter(dateTime);
     }
 
-    @Transactional
-    public void setTrainingStatus(Training training, TrainingStatus trainingStatus) {
-        log.info("Setting Training status of training with uuid {} to {}", training.getUuid(), trainingStatus);
-        training.setStatus(trainingStatus);
-        trainingRepository.save(training);
-    }
-
     @TrainerAuth
     public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) throws JMSException, JsonProcessingException {
         log.info("Fetching Trainer analytics for {}", trainerUsername);

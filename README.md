@@ -14,7 +14,7 @@ http://127.0.0.1:8082/h2-console
 The service API's can be accessed via the following URL  
 http://127.0.0.1:8080/swagger-ui/index.html  
 
-Refer to README.md's of [spring-core](gym-service/README.md) and [trainer](trainer-analytics-service/README.md) modules for more info about how to try out endpoints.  
+Refer to README.md's of [gym-service](gym-service/README.md) and [trainer-analytics-service](trainer-analytics-service/README.md) modules for more info about how to try out endpoints.  
 
 Notes on implementation:  
 - I have used Feign client to access endpoints of trainer-analytics-service microservice.  

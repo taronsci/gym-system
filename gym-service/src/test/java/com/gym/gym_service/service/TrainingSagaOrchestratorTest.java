@@ -6,7 +6,6 @@ import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.mapper.TrainingMapper;
 import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.model.Training;
-import com.gym.gym_service.model.TrainingStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -54,11 +53,6 @@ public class TrainingSagaOrchestratorTest {
 
             verify(trainingService).createTraining(trainingData);
             verify(trainerClient).sendTrainerHours(request);
-            verify(trainingService)
-                    .setTrainingStatus(training, TrainingStatus.CONFIRMED);
-
-            verify(trainingService, never())
-                    .setTrainingStatus(training, TrainingStatus.FAILED);
         }
     }
 
@@ -87,11 +81,7 @@ public class TrainingSagaOrchestratorTest {
 
             assertSame(failure, thrown);
 
-            verify(trainingService)
-                    .setTrainingStatus(training, TrainingStatus.FAILED);
-
-            verify(trainingService, never())
-                    .setTrainingStatus(training, TrainingStatus.CONFIRMED);
+            verify(trainingService).deleteTraining(training.getUuid());
         }
     }
     @Test
@@ -111,9 +101,6 @@ public class TrainingSagaOrchestratorTest {
             verify(trainingService).getTraining(trainingUuid);
             verify(trainerClient).sendDeleteTrainerHours(request);
             verify(trainingService).deleteTraining(trainingUuid);
-
-            verify(trainingService, never())
-                    .setTrainingStatus(any(), any());
         }
     }
 
@@ -141,9 +128,6 @@ public class TrainingSagaOrchestratorTest {
             );
 
             assertSame(failure, thrown);
-
-            verify(trainingService)
-                    .setTrainingStatus(training, TrainingStatus.DELETED);
 
             verify(trainingService, never())
                     .deleteTraining(trainingUuid);

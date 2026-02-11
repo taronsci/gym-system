@@ -40,7 +40,4 @@ public class Training {
 
     @Column(name = "training_duration", nullable = false)
     private Integer trainingDuration;
-
-    @Enumerated(EnumType.STRING)
-    private TrainingStatus status = TrainingStatus.PENDING;
 }

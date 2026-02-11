@@ -45,7 +45,7 @@ public class TrainingController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Training created successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid request data"),
-            @ApiResponse(responseCode = "409", description = "Training created with FAILED status due to downstream service unavailability")
+            @ApiResponse(responseCode = "409", description = "Unable to create Training due to downstream service unavailability")
     })
     public UUID addTraining(@Valid @RequestBody TrainingData trainingData) {
         log.info("Incoming request: POST /trainings");
@@ -119,7 +119,7 @@ public class TrainingController {
             @ApiResponse(responseCode = "204", description = "Training was deleted successfully"),
             @ApiResponse(responseCode = "401", description = "User verification failed"),
             @ApiResponse(responseCode = "404", description = "Training not found. The training may not exist in this service or in a downstream service."),
-            @ApiResponse(responseCode = "409", description = "Training marked as DELETED but not removed due to downstream service unavailability")
+            @ApiResponse(responseCode = "409", description = "Unable to delete Training due to downstream service unavailability")
     })
     public void deleteTraining(@PathVariable UUID uuid) {
         log.info("Incoming request: DELETE /training/{}", uuid);

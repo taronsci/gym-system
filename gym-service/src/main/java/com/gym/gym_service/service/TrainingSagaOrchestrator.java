@@ -4,7 +4,6 @@ import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.mapper.TrainingMapper;
 import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.model.Training;
-import com.gym.gym_service.model.TrainingStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -29,11 +28,10 @@ public class TrainingSagaOrchestrator {
 
         try {
             sender.sendTrainerHours(TrainingMapper.toTrainerHoursRequest(training));
-            trainingService.setTrainingStatus(training, TrainingStatus.CONFIRMED);
             log.info("Orchestrator: Training with UUID {} added successfully", training.getUuid());
         } catch (Exception e) {
-            trainingService.setTrainingStatus(training, TrainingStatus.FAILED);
-            log.error("Orchestrator: saga failed for training: {}", trainingData, e);
+            trainingService.deleteTraining(training.getUuid());
+            log.error("Orchestrator: Saga failed for training creation: {}", trainingData, e);
             throw e;
         }
 
@@ -49,8 +47,7 @@ public class TrainingSagaOrchestrator {
             trainingService.deleteTraining(trainingUuid);
             log.info("Orchestrator: Training with UUID {} deleted successfully", trainingUuid);
         } catch (Exception e) {
-            trainingService.setTrainingStatus(training, TrainingStatus.DELETED);
-            log.error("Orchestrator: Failed to delete training with UUID {}: {}", trainingUuid, e.getMessage());
+            log.error("Orchestrator: Saga failed for training deletion with UUID {}", trainingUuid, e);
             throw e;
         }
     }

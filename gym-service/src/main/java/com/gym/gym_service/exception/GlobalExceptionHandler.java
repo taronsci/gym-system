@@ -1,6 +1,5 @@
 package com.gym.gym_service.exception;
 
-//import feign.FeignException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -64,24 +63,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExternalServiceUnavailableException.class)
     public ResponseEntity<String> handleExternalServiceUUnavailable(ExternalServiceUnavailableException ex) {
-        log.warn("Returning 409 CONFLICT because of downstream service unavailability: {}", ex.getMessage());
+        log.warn("Returning 409 CONFLICT because of downstream service unavailability: {}", ex.getCause().getMessage());
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(String.format("Downstream service: %s", ex.getMessage()));
-    }
-
-    private String extractMessageFromFeign(String feignMessage) {
-        if (feignMessage == null || !feignMessage.contains("[")) {
-            return "Resource not found in downstream service";
-        }
-
-        int lastOpen = feignMessage.lastIndexOf('[');
-        int lastClose = feignMessage.lastIndexOf(']');
-        if (lastOpen >= 0 && lastClose > lastOpen) {
-            return feignMessage.substring(lastOpen + 1, lastClose);
-        }
-
-        return "Resource not found in downstream service";
     }
 }
