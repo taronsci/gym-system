@@ -2,6 +2,7 @@ package com.gym.gym_service.service;
 
 import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.mapper.TrainingMapper;
+import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.model.Training;
 import com.gym.gym_service.model.TrainingStatus;
 import lombok.extern.slf4j.Slf4j;
@@ -14,12 +15,12 @@ import java.util.UUID;
 public class TrainingSagaOrchestrator {
 
     private final TrainingService trainingService;
-    private final TrainerAnalyticsMicroserviceClient trainerClient;
+    private final TrainerAnalyticsSender sender;
 
     public TrainingSagaOrchestrator(TrainingService trainingService,
-                                    TrainerAnalyticsMicroserviceClient trainerClient) {
+                                    TrainerAnalyticsSender sender) {
         this.trainingService = trainingService;
-        this.trainerClient = trainerClient;
+        this.sender = sender;
     }
 
     public Training createTrainingSaga(TrainingData trainingData) {
@@ -27,7 +28,7 @@ public class TrainingSagaOrchestrator {
         Training training = trainingService.createTraining(trainingData);
 
         try {
-            trainerClient.addTrainerHours(TrainingMapper.toTrainerHoursRequest(training));
+            sender.sendTrainerHours(TrainingMapper.toTrainerHoursRequest(training));
             trainingService.setTrainingStatus(training, TrainingStatus.CONFIRMED);
             log.info("Orchestrator: Training with UUID {} added successfully", training.getUuid());
         } catch (Exception e) {
@@ -44,7 +45,7 @@ public class TrainingSagaOrchestrator {
         Training training = trainingService.getTraining(trainingUuid);
 
         try {
-            trainerClient.deleteTrainerHours(TrainingMapper.toTrainerHoursDeleteRequest(training));
+            sender.sendDeleteTrainerHours(TrainingMapper.toTrainerHoursDeleteRequest(training));
             trainingService.deleteTraining(trainingUuid);
             log.info("Orchestrator: Training with UUID {} deleted successfully", trainingUuid);
         } catch (Exception e) {

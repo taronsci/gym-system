@@ -1,6 +1,6 @@
 package com.gym.trainer_analytics_service.mapper;
 
-import com.gym.dto.TrainerHoursRequest;
+import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.trainer_analytics_service.model.Trainer;
 import com.gym.trainer_analytics_service.model.TrainingSummary;
@@ -9,23 +9,23 @@ import java.util.List;
 
 public class SummaryMapper {
 
-    public static Trainer toTrainer(TrainerHoursRequest trainerHoursRequest) {
+    public static Trainer toTrainer(TrainerHoursAddRequest trainerHoursAddRequest) {
         Trainer trainer = new Trainer();
 
-        trainer.setTrainerUsername(trainerHoursRequest.trainerUsername());
-        trainer.setTrainerFirstName(trainerHoursRequest.trainerFirstName());
-        trainer.setTrainerLastName(trainerHoursRequest.trainerLastName());
-        trainer.setTrainerStatus(trainerHoursRequest.isActive());
+        trainer.setTrainerUsername(trainerHoursAddRequest.trainerUsername());
+        trainer.setTrainerFirstName(trainerHoursAddRequest.trainerFirstName());
+        trainer.setTrainerLastName(trainerHoursAddRequest.trainerLastName());
+        trainer.setTrainerStatus(trainerHoursAddRequest.isActive());
 
         return trainer;
     }
 
-    public static TrainingSummary toTrainingHours(TrainerHoursRequest trainerHoursRequest, Trainer trainer) {
+    public static TrainingSummary toTrainingHours(TrainerHoursAddRequest trainerHoursAddRequest, Trainer trainer) {
         TrainingSummary trainingHours = new TrainingSummary();
 
-        trainingHours.setYear(trainerHoursRequest.trainingDate().getYear());
-        trainingHours.setMonth(trainerHoursRequest.trainingDate().getMonthValue());
-        trainingHours.setMinutes(trainerHoursRequest.trainingDuration());
+        trainingHours.setYear(trainerHoursAddRequest.trainingDate().getYear());
+        trainingHours.setMonth(trainerHoursAddRequest.trainingDate().getMonthValue());
+        trainingHours.setMinutes(trainerHoursAddRequest.trainingDuration());
         trainingHours.setTrainer(trainer);
 
         return trainingHours;

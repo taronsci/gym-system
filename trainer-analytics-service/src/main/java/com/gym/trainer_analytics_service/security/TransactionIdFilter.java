@@ -22,7 +22,7 @@ public class TransactionIdFilter extends OncePerRequestFilter {
         String transactionId = request.getHeader("X-Transaction-Id");
 
         if (transactionId != null) {
-            System.out.println("adding transaction id");
+            System.out.println("adding transaction id"); //delete later
             MDC.put("transactionId", transactionId);
         }
 

@@ -2,6 +2,7 @@ package com.gym.gym_service.service;
 
 
 import com.gym.gym_service.data.TrainingData;
+import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.model.*;
 import com.gym.gym_service.repository.TrainingRepository;
 import com.gym.gym_service.repository.TrainingTypeRepository;
@@ -39,7 +40,7 @@ public class  TrainingServiceTest {
     private NumberGenerator numberGenerator;
 
     @Mock
-    private TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient;
+    private TrainerAnalyticsSender trainerAnalyticsSender;
 
     @InjectMocks
     private TrainingService trainingService;
@@ -149,7 +150,7 @@ public class  TrainingServiceTest {
                 () -> trainingService.deleteTraining(uuid));
 
         assertTrue(ex.getMessage().contains("Training with uuid"));
-        verifyNoInteractions(trainerAnalyticsMicroserviceClient);
+        verifyNoInteractions(trainerAnalyticsSender);
     }
 
     @Test
@@ -184,7 +185,7 @@ public class  TrainingServiceTest {
         assertFalse(trainer.getCurrentTrainings().contains(training));
         assertFalse(trainee.getCurrentTrainings().contains(training));
 
-        verify(trainerAnalyticsMicroserviceClient).deleteTrainerHours(any());
+        verifyNoInteractions(trainerAnalyticsSender);
 
         verify(trainingRepository).delete(training);
     }

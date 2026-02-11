@@ -1,5 +1,6 @@
 package com.gym.gym_service.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.data.*;
@@ -10,6 +11,7 @@ import com.gym.gym_service.service.TrainingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import jakarta.jms.JMSException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -136,7 +138,7 @@ public class TrainingController {
             @ApiResponse(responseCode = "404", description = "Trainer not found. The trainer may not exist in this service or in a downstream service."),
             @ApiResponse(responseCode = "409", description = "Training analytics receival failed due to downstream service unavailability")
     })
-    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHourSummary(@PathVariable String username) {
+    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHourSummary(@PathVariable String username) throws JMSException, JsonProcessingException {
         log.info("Incoming request: GET /trainings/trainers/{username}/hours");
         List<TrainingMonthlyDurationResponse> resp = trainingService.getTrainerTrainingHoursSummary(username);
 

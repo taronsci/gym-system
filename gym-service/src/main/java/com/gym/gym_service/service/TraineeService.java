@@ -8,6 +8,7 @@ import com.gym.gym_service.mapper.TrainerMapper;
 import com.gym.gym_service.auth.TrainerAuth;
 import com.gym.gym_service.data.TraineeData;
 import com.gym.gym_service.mapper.TrainingMapper;
+import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.model.Trainee;
 import com.gym.gym_service.model.Trainer;
 import com.gym.gym_service.model.Training;
@@ -36,17 +37,17 @@ public class TraineeService {
     private TrainerRepository trainerRepository;
     private NumberGenerator numberGenerator;
     private UsernameGenerator usernameGenerator;
-    private TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient;
+    private TrainerAnalyticsSender trainerAnalyticsSender;
 
     @Autowired
     public TraineeService(TraineeRepository traineeRepository,
                           TrainerRepository trainerRepository,
                           PasswordEncoder passwordEncoder,
-                          TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient) {
+                          TrainerAnalyticsSender trainerAnalyticsSender) {
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
         this.passwordEncoder = passwordEncoder;
-        this.trainerAnalyticsMicroserviceClient = trainerAnalyticsMicroserviceClient;
+        this.trainerAnalyticsSender = trainerAnalyticsSender;
     }
 
     @Autowired
@@ -132,7 +133,7 @@ public class TraineeService {
                 .toList();
         log.info("Deleting Trainee={} future Trainings {}", trainee.getUsername(), futureTrainings);
         futureTrainings.forEach(t ->
-                trainerAnalyticsMicroserviceClient.deleteTrainerHours(TrainingMapper.toTrainerHoursDeleteRequest(t))
+                trainerAnalyticsSender.sendDeleteTrainerHours((TrainingMapper.toTrainerHoursDeleteRequest(t)))
         );
 
         traineeRepository.deleteById(userId);
@@ -153,7 +154,7 @@ public class TraineeService {
                 .toList();
         log.info("Deleting Trainee {} future Trainings {}", username, futureTrainings);
         futureTrainings.forEach(t ->
-                trainerAnalyticsMicroserviceClient.deleteTrainerHours(TrainingMapper.toTrainerHoursDeleteRequest(t))
+                trainerAnalyticsSender.sendDeleteTrainerHours((TrainingMapper.toTrainerHoursDeleteRequest(t)))
         );
 
         int deleted = traineeRepository.deleteByUsername(username);

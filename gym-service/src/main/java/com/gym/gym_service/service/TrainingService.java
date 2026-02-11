@@ -1,15 +1,19 @@
 package com.gym.gym_service.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.gym.dto.TrainerHoursRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.auth.TraineeAuth;
 import com.gym.gym_service.auth.TrainerAuth;
 import com.gym.gym_service.data.*;
+import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.repository.TrainingDAO;
 import com.gym.gym_service.mapper.TrainingMapper;
 import com.gym.gym_service.model.*;
 import com.gym.gym_service.repository.TrainingRepository;
 import com.gym.gym_service.repository.TrainingTypeRepository;
+import jakarta.jms.JMSException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +36,7 @@ public class TrainingService {
     private TrainingTypeRepository trainingTypeRepository;
     private TrainingRepository trainingRepository;
     private TrainingDAO trainingDAO;
-    private TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient;
+    private TrainerAnalyticsSender trainerAnalyticsSender;
 
     private NumberGenerator numberGenerator;
 
@@ -41,13 +45,13 @@ public class TrainingService {
                            TrainingDAO trainingDAO,
                            TrainerService trainerService,
                            TraineeService traineeService,
-                           TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient) {
+                           TrainerAnalyticsSender trainerAnalyticsSender) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
         this.trainingDAO = trainingDAO;
-        this.trainerAnalyticsMicroserviceClient = trainerAnalyticsMicroserviceClient;
+        this.trainerAnalyticsSender = trainerAnalyticsSender;
     }
 
     @Autowired
@@ -98,8 +102,6 @@ public class TrainingService {
 
         trainer.getCurrentTrainings().remove(training);
         trainee.getCurrentTrainings().remove(training);
-
-        trainerAnalyticsMicroserviceClient.deleteTrainerHours(TrainingMapper.toTrainerHoursDeleteRequest(training));
 
         trainingRepository.delete(training);
         log.info("Successfully deleted Training with uuid {}. trainee={} trainer={} date={}", uuid, trainee.getUsername(), trainer.getUsername(), training.getTrainingDate());
@@ -188,8 +190,8 @@ public class TrainingService {
     }
 
     @TrainerAuth
-    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) {
+    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) throws JMSException, JsonProcessingException {
         log.info("Fetching Trainer analytics for {}", trainerUsername);
-        return trainerAnalyticsMicroserviceClient.getTrainerHours(trainerUsername);
+        return trainerAnalyticsSender.sendTrainerHoursQuery(new TrainerHoursRequest(trainerUsername));
     }
 }
