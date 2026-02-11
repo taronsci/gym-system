@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDateTime;
 
-public record TrainerHoursRequest(
+public record TrainerHoursAddRequest(
 
         @NotBlank(message = "username must be specified")
         String trainerUsername,

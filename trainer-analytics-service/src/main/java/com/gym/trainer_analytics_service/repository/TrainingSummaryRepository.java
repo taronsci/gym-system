@@ -17,9 +17,11 @@ public interface TrainingSummaryRepository extends JpaRepository<TrainingSummary
 
     @Modifying
     @Transactional
-    @Query("UPDATE TrainingSummary th " +
-            "SET th.minutes = th.minutes + :minutes " +
-            "WHERE th.trainer = :trainer AND th.year = :year AND th.month = :month")
+    @Query("""
+            UPDATE TrainingSummary th
+            SET th.minutes = th.minutes + :minutes
+            WHERE th.trainer = :trainer AND th.year = :year AND th.month = :month
+            """)
     int addMinutesToExistingTrainer(Trainer trainer, int year, int month, double minutes);
 
     Optional<TrainingSummary> findByTrainerAndYearAndMonth(Trainer trainer, int year, int month);

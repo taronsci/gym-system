@@ -1,7 +1,7 @@
 package com.gym.gym_service.mapper;
 
 import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.dto.TrainerHoursRequest;
+import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.gym_service.data.TraineeTrainingResponse;
 import com.gym.gym_service.data.TrainerTrainingResponse;
 import com.gym.gym_service.model.Trainer;
@@ -43,9 +43,9 @@ public class TrainingMapper {
                 .map(TrainingMapper::toTrainerTrainingResponse).toList();
     }
 
-    public static TrainerHoursRequest toTrainerHoursRequest(Training training) {
+    public static TrainerHoursAddRequest toTrainerHoursRequest(Training training) {
         Trainer tr = training.getTrainer();
-        return new TrainerHoursRequest(
+        return new TrainerHoursAddRequest(
                 tr.getUsername(),
                 tr.getFirstName(),
                 tr.getLastName(),

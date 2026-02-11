@@ -1,6 +1,6 @@
 package com.gym.trainer_analytics_service.controller;
 
-import com.gym.dto.TrainerHoursRequest;
+import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainerHoursDeleteRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.trainer_analytics_service.service.TrainerService;
@@ -26,9 +26,9 @@ public class TrainerController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void registerTrainerHours(@Valid @RequestBody TrainerHoursRequest trainerHoursRequest) {
+    public void registerTrainerHours(@Valid @RequestBody TrainerHoursAddRequest trainerHoursAddRequest) {
         log.info("Incoming request: POST /trainers/training-summary");
-        trainerService.addTrainerSummary(trainerHoursRequest);
+        trainerService.addTrainerSummary(trainerHoursAddRequest);
         log.info("Response: 201 CREATED - trainer hours added");
     }
 

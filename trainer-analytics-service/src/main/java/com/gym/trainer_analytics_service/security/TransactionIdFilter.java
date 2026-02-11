@@ -4,12 +4,15 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Optional;
 
+@Slf4j
 @Component
 public class TransactionIdFilter extends OncePerRequestFilter {
 
@@ -21,10 +24,10 @@ public class TransactionIdFilter extends OncePerRequestFilter {
 
         String transactionId = request.getHeader("X-Transaction-Id");
 
-        if (transactionId != null) {
-            System.out.println("adding transaction id");
-            MDC.put("transactionId", transactionId);
-        }
+        Optional.ofNullable(transactionId).ifPresent(id ->{
+            log.info("Starting transaction with id={}", id);
+            MDC.put("transactionId", id);
+        });
 
         try {
             filterChain.doFilter(request, response);

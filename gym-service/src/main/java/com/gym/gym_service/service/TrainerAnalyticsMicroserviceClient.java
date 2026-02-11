@@ -1,13 +1,15 @@
 package com.gym.gym_service.service;
 
 import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.dto.TrainerHoursRequest;
+import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.gym_service.eureka.TrainerAnalyticsClient;
 import com.gym.gym_service.exception.ExternalServiceUnavailableException;
-import feign.FeignException;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -23,18 +25,24 @@ public class TrainerAnalyticsMicroserviceClient {
         this.client = client;
     }
 
+    @RateLimiter(name = "trainerAnalyticsService")
+    @Bulkhead(name = "trainerAnalyticsService", type = Bulkhead.Type.THREADPOOL)
     @CircuitBreaker(name = "trainerAnalyticsServiceCB", fallbackMethod = "fallbackAddHours")
-    public void addTrainerHours(TrainerHoursRequest request) {
+    public void addTrainerHours(TrainerHoursAddRequest request) {
         log.info("Calling microservice 'trainer-analytics-service' to add training hours {}", request);
         client.addTrainingHours(request);
     }
 
+    @RateLimiter(name = "trainerAnalyticsService")
+    @Bulkhead(name = "trainerAnalyticsService", type = Bulkhead.Type.THREADPOOL)
     @CircuitBreaker(name = "trainerAnalyticsServiceCB", fallbackMethod = "fallbackDeleteHours")
     public void deleteTrainerHours(TrainerHoursDeleteRequest request) {
         log.info("Calling microservice 'trainer-analytics-service' to delete training hours {}", request);
         client.deleteTrainingHours(request);
     }
 
+    @RateLimiter(name = "trainerAnalyticsService")
+    @Bulkhead(name = "trainerAnalyticsService", type = Bulkhead.Type.THREADPOOL)
     @CircuitBreaker(name = "trainerAnalyticsServiceCB", fallbackMethod = "fallbackGetHours")
     @Retry(name = "trainerAnalyticsServiceRetry")
     public List<TrainingMonthlyDurationResponse> getTrainerHours(String username) {
@@ -42,12 +50,12 @@ public class TrainerAnalyticsMicroserviceClient {
         return client.getTrainerHoursSummary(username);
     }
 
-    public void fallbackAddHours(TrainerHoursRequest request, Throwable t) {
+    public void fallbackAddHours(TrainerHoursAddRequest request, Throwable t) {
         log.warn("Fallback method: ExternalServiceUnavailable, trainer {}. Action: ADD", request.trainerUsername());
         throw new ExternalServiceUnavailableException("Failed Add", t);
     }
 
-    public void fallbackDeleteHours(TrainerHoursDeleteRequest request, FeignException.NotFound t) {
+    public void fallbackDeleteHours(TrainerHoursDeleteRequest request, EntityNotFoundException t) {
         log.warn("Fallback method: Feign NOT FOUND, trainer {}. Action: DELETE, request={}", request.trainerUsername(), request);
         throw t;
     }
@@ -57,12 +65,12 @@ public class TrainerAnalyticsMicroserviceClient {
         throw new ExternalServiceUnavailableException("Failed Delete", t);
     }
 
-    public List<TrainingMonthlyDurationResponse> fallbackGetHours(String username, FeignException.NotFound t) {
+    public List<TrainingMonthlyDurationResponse> fallbackGetHours(String username, EntityNotFoundException t) {
         log.warn("Fallback method: Feign NOT FOUND for trainer {}. Action: GET", username);
         throw t;
     }
 
-    public List<TrainingMonthlyDurationResponse> fallbackGetHours(String username, Throwable t) throws Throwable {
+    public List<TrainingMonthlyDurationResponse> fallbackGetHours(String username, Throwable t) {
         log.warn("Fallback method: ExternalServiceUnavailable, trainer {}. Action: GET", username);
         throw new ExternalServiceUnavailableException("Failed Get", t);
     }

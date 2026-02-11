@@ -99,8 +99,6 @@ public class TrainingService {
         trainer.getCurrentTrainings().remove(training);
         trainee.getCurrentTrainings().remove(training);
 
-        trainerAnalyticsMicroserviceClient.deleteTrainerHours(TrainingMapper.toTrainerHoursDeleteRequest(training));
-
         trainingRepository.delete(training);
         log.info("Successfully deleted Training with uuid {}. trainee={} trainer={} date={}", uuid, trainee.getUsername(), trainer.getUsername(), training.getTrainingDate());
     }
@@ -178,13 +176,6 @@ public class TrainingService {
     public int getTrainingsAfterCount(LocalDateTime dateTime) {
         log.info("Fetching Trainings count after {}", dateTime);
         return trainingRepository.countByTrainingDateAfter(dateTime);
-    }
-
-    @Transactional
-    public void setTrainingStatus(Training training, TrainingStatus trainingStatus) {
-        log.info("Setting Training status of training with uuid {} to {}", training.getUuid(), trainingStatus);
-        training.setStatus(trainingStatus);
-        trainingRepository.save(training);
     }
 
     @TrainerAuth

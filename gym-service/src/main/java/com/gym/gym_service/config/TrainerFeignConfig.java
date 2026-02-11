@@ -1,6 +1,7 @@
 package com.gym.gym_service.config;
 
 import feign.RequestInterceptor;
+import feign.codec.ErrorDecoder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 
@@ -12,5 +13,10 @@ public class TrainerFeignConfig {
             requestTemplate.header("X-API-KEY", props.apiKey());
             log.debug("Added X-API-KEY header to outgoing Feign request to {}", requestTemplate.url());
         };
+    }
+
+    @Bean
+    public ErrorDecoder errorDecoder(){
+        return new FeignErrorDecoder();
     }
 }

@@ -184,8 +184,6 @@ public class  TrainingServiceTest {
         assertFalse(trainer.getCurrentTrainings().contains(training));
         assertFalse(trainee.getCurrentTrainings().contains(training));
 
-        verify(trainerAnalyticsMicroserviceClient).deleteTrainerHours(any());
-
         verify(trainingRepository).delete(training);
     }
 }

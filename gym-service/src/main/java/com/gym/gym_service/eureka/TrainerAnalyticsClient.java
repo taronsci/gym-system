@@ -1,7 +1,7 @@
 package com.gym.gym_service.eureka;
 
 import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.dto.TrainerHoursRequest;
+import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.gym_service.config.TrainerFeignConfig;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -16,7 +16,7 @@ import java.util.List;
 public interface TrainerAnalyticsClient {
 
     @PostMapping("/trainers/training-summary")
-    void addTrainingHours(@RequestBody TrainerHoursRequest trainerHoursRequest);
+    void addTrainingHours(@RequestBody TrainerHoursAddRequest trainerHoursAddRequest);
 
     @DeleteMapping("/trainers/training-summary")
     void deleteTrainingHours(@RequestBody TrainerHoursDeleteRequest trainerHoursRequest);

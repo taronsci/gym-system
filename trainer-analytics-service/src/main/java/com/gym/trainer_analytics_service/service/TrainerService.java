@@ -1,7 +1,7 @@
 package com.gym.trainer_analytics_service.service;
 
 import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.dto.TrainerHoursRequest;
+import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.trainer_analytics_service.mapper.SummaryMapper;
 import com.gym.trainer_analytics_service.model.Trainer;
@@ -30,24 +30,24 @@ public class TrainerService {
     }
 
     @Transactional
-    public void addTrainerSummary(TrainerHoursRequest trainerHoursRequest) {
-        Trainer trainer = trainerRepository.findByTrainerUsername(trainerHoursRequest.trainerUsername())
+    public void addTrainerSummary(TrainerHoursAddRequest trainerHoursAddRequest) {
+        Trainer trainer = trainerRepository.findByTrainerUsername(trainerHoursAddRequest.trainerUsername())
                 .orElseGet(() -> {
-                    log.info("Creating trainer {} and adding to database", trainerHoursRequest.trainerUsername());
-                    Trainer tr = SummaryMapper.toTrainer(trainerHoursRequest);
+                    log.info("Creating trainer {} and adding to database", trainerHoursAddRequest.trainerUsername());
+                    Trainer tr = SummaryMapper.toTrainer(trainerHoursAddRequest);
                     return trainerRepository.save(tr);
                 });
 
-        log.info("Attempting to update trainings summary for trainer {}, request {}", trainerHoursRequest.trainerUsername(), trainerHoursRequest);
+        log.info("Attempting to update trainings summary for trainer {}, request {}", trainerHoursAddRequest.trainerUsername(), trainerHoursAddRequest);
         int updatedRows = trainingSummaryRepository.addMinutesToExistingTrainer(
                 trainer,
-                trainerHoursRequest.trainingDate().getYear(),
-                trainerHoursRequest.trainingDate().getMonthValue(),
-                trainerHoursRequest.trainingDuration());
+                trainerHoursAddRequest.trainingDate().getYear(),
+                trainerHoursAddRequest.trainingDate().getMonthValue(),
+                trainerHoursAddRequest.trainingDuration());
 
         if (updatedRows == 0) {
-            log.info("Creating new trainings summary for trainer {}", trainerHoursRequest.trainerUsername());
-            TrainingSummary newEntry = SummaryMapper.toTrainingHours(trainerHoursRequest, trainer);
+            log.info("Creating new trainings summary for trainer {}", trainerHoursAddRequest.trainerUsername());
+            TrainingSummary newEntry = SummaryMapper.toTrainingHours(trainerHoursAddRequest, trainer);
             trainingSummaryRepository.save(newEntry);
         }
     }

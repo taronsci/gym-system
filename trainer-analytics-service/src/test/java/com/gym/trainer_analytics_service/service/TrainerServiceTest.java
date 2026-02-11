@@ -1,7 +1,7 @@
 package com.gym.trainer_analytics_service.service;
 
 import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.dto.TrainerHoursRequest;
+import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.trainer_analytics_service.mapper.SummaryMapper;
 import com.gym.trainer_analytics_service.model.Trainer;
@@ -43,7 +43,7 @@ public class TrainerServiceTest {
     @Test
     void testAddTrainerSummaryExistingTrainerExistingSummaryUpdatesSummary() {
         String trainerUsername = "John.Doe";
-        TrainerHoursRequest request = new TrainerHoursRequest(
+        TrainerHoursAddRequest request = new TrainerHoursAddRequest(
                 trainerUsername,
                 "John",
                 "Doe",
@@ -70,7 +70,7 @@ public class TrainerServiceTest {
     @Test
     void testAddTrainerSummaryExistingTrainerNoExistingSummaryCreatesSummary() {
         String trainerUsername = "John.Doe";
-        TrainerHoursRequest request = new TrainerHoursRequest(
+        TrainerHoursAddRequest request = new TrainerHoursAddRequest(
                 trainerUsername,
                 "John",
                 "Doe",
@@ -97,7 +97,7 @@ public class TrainerServiceTest {
     @Test
     void testAddTrainerSummaryNewTrainerCreatesTrainerAndSummary() {
         String trainerUsername = "John.Doe";
-        TrainerHoursRequest request = new TrainerHoursRequest(
+        TrainerHoursAddRequest request = new TrainerHoursAddRequest(
                 trainerUsername,
                 "John",
                 "Doe",

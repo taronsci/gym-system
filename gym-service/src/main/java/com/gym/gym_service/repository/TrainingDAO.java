@@ -2,7 +2,6 @@ package com.gym.gym_service.repository;
 
 import com.gym.gym_service.model.Specialization;
 import com.gym.gym_service.model.Training;
-import com.gym.gym_service.model.TrainingStatus;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -35,8 +34,6 @@ public class TrainingDAO {
 
         Set<Predicate> predicates = new HashSet<>(5);
         predicates.add(cb.equal(root.get("trainer").get("username"), username));
-
-        predicates.add(cb.equal(root.get("status"), TrainingStatus.CONFIRMED));
 
         Optional.ofNullable(fromDate)
                 .ifPresent(date ->
@@ -74,8 +71,6 @@ public class TrainingDAO {
 
         Set<Predicate> predicates = new HashSet<>(5);
         predicates.add(cb.equal(root.get("trainee").get("username"), username));
-
-        predicates.add(cb.equal(root.get("status"), TrainingStatus.CONFIRMED));
 
         Optional.ofNullable(fromDate)
                 .ifPresent(date ->
