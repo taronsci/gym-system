@@ -69,7 +69,7 @@ public class TrainerService {
                         trainer,
                         trainerHoursDeleteRequest.trainingDate().getYear(),
                         trainerHoursDeleteRequest.trainingDate().getMonthValue())
-                .orElseThrow(() -> new EntityNotFoundException("Cannot update hours for a non-existent month"));
+                .orElseThrow(() -> new IllegalStateException("Cannot update hours for a non-existent month"));
 
         int newTotal = entry.getMinutes() - trainerHoursDeleteRequest.trainingDuration();
 
@@ -78,7 +78,7 @@ public class TrainerService {
         trainingSummaryRepository.save(entry);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, noRollbackFor = EntityNotFoundException.class)//?
     public List<TrainingMonthlyDurationResponse> getTrainerSummary(String trainerUsername) {
         Trainer trainer = getByUsername(trainerUsername);
         log.info("Fetching Trainer {} Trainings summary", trainerUsername);

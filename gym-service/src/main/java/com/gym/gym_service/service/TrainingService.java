@@ -1,6 +1,5 @@
 package com.gym.gym_service.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.gym.dto.TrainerHoursRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.gym_service.data.TrainingData;
@@ -13,7 +12,6 @@ import com.gym.gym_service.mapper.TrainingMapper;
 import com.gym.gym_service.model.*;
 import com.gym.gym_service.repository.TrainingRepository;
 import com.gym.gym_service.repository.TrainingTypeRepository;
-import jakarta.jms.JMSException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
@@ -183,7 +181,7 @@ public class TrainingService {
     }
 
     @TrainerAuth
-    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) throws JMSException, JsonProcessingException {
+    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) {
         log.info("Fetching Trainer analytics for {}", trainerUsername);
         return trainerAnalyticsSender.sendTrainerHoursQuery(new TrainerHoursRequest(trainerUsername));
     }

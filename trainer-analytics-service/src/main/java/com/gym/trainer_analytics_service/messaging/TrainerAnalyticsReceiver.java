@@ -1,17 +1,20 @@
 package com.gym.trainer_analytics_service.messaging;
 
-import com.gym.dto.TrainerHoursAddRequest;
-import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.dto.TrainerHoursRequest;
-import com.gym.dto.TrainingMonthlyDurationResponse;
+import com.gym.dto.*;
+import com.gym.trainer_analytics_service.aop.AddTransactionId;
 import com.gym.trainer_analytics_service.service.TrainerService;
 import jakarta.jms.*;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.jms.core.JmsTemplate;
+import org.springframework.messaging.handler.annotation.Headers;
+import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 
+import java.lang.IllegalStateException;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -27,40 +30,64 @@ public class TrainerAnalyticsReceiver {
     }
 
     @JmsListener(destination = "${activemq.queue.trainer.analytics.add}")
-    public void receiveTrainerHours(TrainerHoursAddRequest trainerHoursAddRequest){
+    @AddTransactionId
+    public void receiveTrainerHours(@Payload TrainerHoursAddRequest trainerHoursAddRequest,
+                                    @Headers Map<String, Object> headers) {
         log.info("Incoming message: trainer-analytics.add.queue");
         trainerService.addTrainerSummary(trainerHoursAddRequest);
         log.info("Processed message: trainer hours added");
     }
 
     @JmsListener(destination = "${activemq.queue.trainer.analytics.delete}")
-    public void receiveDeleteRequest(TrainerHoursDeleteRequest trainerHoursDeleteRequest) {
+    @AddTransactionId
+    public void receiveDeleteRequest(@Payload TrainerHoursDeleteRequest trainerHoursDeleteRequest,
+                                     @Headers Map<String, Object> headers) {
         log.info("Incoming message: trainer-analytics-delete.queue");
-        trainerService.deleteTrainerSummary(trainerHoursDeleteRequest);
+        try {
+            trainerService.deleteTrainerSummary(trainerHoursDeleteRequest);
+        } catch (IllegalStateException e) {
+            log.info("Processed message: Illegal state");
+            throw e;
+        }
         log.info("Processed message: trainer hours deleted");
     }
 
     @JmsListener(destination = "${activemq.queue.trainer.analytics.summary}")
-    public void handleQuery(Message requestMessage, Session session) throws JMSException {
-        if(jmsTemplate.getMessageConverter() == null){
-            System.out.println("NULLLLLLLL");
-        }
-        TrainerHoursRequest request = (TrainerHoursRequest) jmsTemplate.getMessageConverter().fromMessage(requestMessage);
+    @AddTransactionId
+    public TrainerAnalyticsResponse handleQuery(@Payload TrainerHoursRequest request,
+                                                @Headers Map<String, Object> headers) {
+        log.info("Incoming message: trainer-analytics-summary.queue");
         String username = request.trainerUsername();
-        log.info("Incoming query message for username={}", username);
 
-        List<TrainingMonthlyDurationResponse> result = trainerService.getTrainerSummary(username);
-        System.out.println("Received-1 username="+ username);
+        try {
+            List<TrainingMonthlyDurationResponse> result = trainerService.getTrainerSummary(username);
 
-        Destination replyTo = requestMessage.getJMSReplyTo();
-        System.out.println("Received-2 replyTo="+ replyTo);
-        if (replyTo != null) {
-            jmsTemplate.convertAndSend(replyTo, result);
-            log.info("Sent reply to {}", replyTo);
-        } else {
-            log.warn("No JMSReplyTo found, cannot send reply");
+            log.info("Processed message: Returning success response {}", result);
+            return success(result);
+        } catch (EntityNotFoundException e) {
+            log.info("Processed message: Returning failure response", e);
+            return notFoundError(e.getMessage());
         }
-
-        System.out.println("Received-3 "+ result.get(0).toString());
     }
+
+    private TrainerAnalyticsResponse notFoundError(String msg) {
+        log.info("Creating not found response");
+        return new TrainerAnalyticsResponse(
+                false,
+                null,
+                "TRAINER NOT FOUND",
+                msg
+        );
+    }
+
+    private TrainerAnalyticsResponse success(List<TrainingMonthlyDurationResponse> list) {
+        log.info("Creating success response");
+        return new TrainerAnalyticsResponse(
+                true,
+                list,
+                null,
+                null
+        );
+    }
+
 }

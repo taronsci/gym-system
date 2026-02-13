@@ -3,8 +3,12 @@ package com.gym.trainer_analytics_service.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.gym.trainer_analytics_service.aop.TransactionIdMdcInterceptor;
 import jakarta.jms.ConnectionFactory;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.aop.Advisor;
+import org.springframework.aop.aspectj.AspectJExpressionPointcut;
+import org.springframework.aop.support.DefaultPointcutAdvisor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jms.annotation.EnableJms;
@@ -18,6 +22,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 @EnableJms
 @Configuration
 public class JmsConfig {
+
+    private final TransactionIdMdcInterceptor interceptor;
+
+    public JmsConfig(TransactionIdMdcInterceptor interceptor) {
+        this.interceptor = interceptor;
+    }
 
     @Bean
     public MappingJackson2MessageConverter jacksonJmsMessageConverter() {
@@ -47,10 +57,17 @@ public class JmsConfig {
         factory.setConcurrency("1-5");
 
         factory.setErrorHandler(t ->
-            log.error("Error: Handling error in listener", t)
+            log.error("Error: Handling error in listener. Sending to default DLQ", t)
         );
 
         return factory;
+    }
+
+    @Bean
+    public Advisor transacionIdAdvisor(){
+        AspectJExpressionPointcut pointcut = new AspectJExpressionPointcut();
+        pointcut.setExpression("@annotation(com.gym.trainer_analytics_service.aop.AddTransactionId)");
+        return new DefaultPointcutAdvisor(pointcut, interceptor);
     }
 
 }

@@ -51,18 +51,8 @@ public class GlobalExceptionHandler {
                 .body(errors);
     }
 
-//    @ExceptionHandler(FeignException.NotFound.class)
-//    public ResponseEntity<String> handleFeignEntityNotFound(FeignException.NotFound ex) {
-//        log.warn("Returning 404 NOT FOUND from downstream service: {}", ex.getMessage());
-//
-//        String message = extractMessageFromFeign(ex.getMessage());
-//        return ResponseEntity
-//                .status(HttpStatus.NOT_FOUND)
-//                .body(String.format("Downstream service: %s", message));
-//    }
-
     @ExceptionHandler(ExternalServiceUnavailableException.class)
-    public ResponseEntity<String> handleExternalServiceUUnavailable(ExternalServiceUnavailableException ex) {
+    public ResponseEntity<String> handleExternalServiceUnavailable(ExternalServiceUnavailableException ex) {
         log.warn("Returning 409 CONFLICT because of downstream service unavailability: {}", ex.getCause().getMessage());
 
         return ResponseEntity

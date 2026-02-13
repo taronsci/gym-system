@@ -161,7 +161,7 @@ public class TrainerServiceTest {
         when(trainingSummaryRepository.findByTrainerAndYearAndMonth(trainer, 2026, 1))
                 .thenReturn(Optional.empty());
 
-        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> trainerService.deleteTrainerSummary(request));
 
         assertTrue(ex.getMessage().contains("Cannot update hours for a non-existent month"));
