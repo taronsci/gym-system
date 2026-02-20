@@ -20,12 +20,12 @@ public class SummaryMapper {
         return trainer;
     }
 
-    public static TrainingSummary toTrainingHours(TrainerHoursAddRequest trainerHoursAddRequest, Trainer trainer) {
+    public static TrainingSummary toTrainingHours(int year, int month, int duration, Trainer trainer) {
         TrainingSummary trainingHours = new TrainingSummary();
 
-        trainingHours.setYear(trainerHoursAddRequest.trainingDate().getYear());
-        trainingHours.setMonth(trainerHoursAddRequest.trainingDate().getMonthValue());
-        trainingHours.setMinutes(trainerHoursAddRequest.trainingDuration());
+        trainingHours.setYear(year);
+        trainingHours.setMonth(month);
+        trainingHours.setMinutes(duration);
         trainingHours.setTrainer(trainer);
 
         return trainingHours;

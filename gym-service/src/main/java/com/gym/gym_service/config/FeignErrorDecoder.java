@@ -1,34 +1,46 @@
 package com.gym.gym_service.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.Response;
 import feign.codec.ErrorDecoder;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 
 public class FeignErrorDecoder implements ErrorDecoder {
 
     private final ErrorDecoder defaultDecoder = new Default();
+    private final ObjectMapper objectMapper;
+
+    public FeignErrorDecoder(ObjectMapper objectMapper){
+        this.objectMapper = objectMapper;
+    }
 
     @Override
     public Exception decode(String s, Response response) {
 
-        String msg = Optional.ofNullable(response.body())
+        ProblemDetail msg = Optional.ofNullable(response.body())
                 .map(body -> {
                     try (InputStream is = body.asInputStream()){
-                        return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                        return objectMapper.readValue(is, ProblemDetail.class);
                     } catch (IOException e) {
-                        return "Failed to read error message";
+                        return ProblemDetail.forStatusAndDetail(
+                                HttpStatusCode.valueOf(response.status()),
+                                "Failed to read error message"
+                        );
                     }
                 })
-                .orElse("Unknown error");
+                .orElse(ProblemDetail.forStatusAndDetail(
+                        HttpStatusCode.valueOf(response.status()),
+                        "Unknown error"));
 
-        String message = String.format("Downstream service: %s", msg);
+        String message = String.format("Downstream service: %s", msg.getDetail());
 
-        switch(response.status()){
+        switch(msg.getStatus()){
             case 404:
                 return new EntityNotFoundException(message);
 

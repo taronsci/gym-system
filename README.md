@@ -2,8 +2,8 @@
 
 To start the microservices follow the steps below:
 - Start Eureka discovery server: run main method of eureka-server module
-- Start trainer-analytics-service microservice: run main method of trainer-analytics-service module
-- Start the main app microservice: run main method of spring-core module
+- Start trainer-analytics-service microservice: run main method of [trainer-analytics-service](trainer-analytics-service/README.md) module
+- Start the gym-service: run main method of [gym-service](gym-service/README.md) module
 
 The Eureka discovery service can be accessed via the following URL  
 http://127.0.0.1:8761  

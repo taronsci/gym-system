@@ -1,5 +1,6 @@
 package com.gym.gym_service.config;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.RequestInterceptor;
 import feign.codec.ErrorDecoder;
 import lombok.extern.slf4j.Slf4j;
@@ -16,7 +17,7 @@ public class TrainerFeignConfig {
     }
 
     @Bean
-    public ErrorDecoder errorDecoder(){
-        return new FeignErrorDecoder();
+    public ErrorDecoder errorDecoder(ObjectMapper objectMapper){
+        return new FeignErrorDecoder(objectMapper);
     }
 }
