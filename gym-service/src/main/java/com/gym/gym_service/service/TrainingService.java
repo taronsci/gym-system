@@ -1,12 +1,10 @@
 package com.gym.gym_service.service;
 
-import com.gym.dto.TrainerHoursRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.auth.TraineeAuth;
 import com.gym.gym_service.auth.TrainerAuth;
 import com.gym.gym_service.data.*;
-import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.repository.TrainingDAO;
 import com.gym.gym_service.mapper.TrainingMapper;
 import com.gym.gym_service.model.*;
@@ -34,7 +32,7 @@ public class TrainingService {
     private TrainingTypeRepository trainingTypeRepository;
     private TrainingRepository trainingRepository;
     private TrainingDAO trainingDAO;
-    private TrainerAnalyticsSender trainerAnalyticsSender;
+    private TrainerAnalyticsMicroserviceClient feignClient;
 
     private NumberGenerator numberGenerator;
 
@@ -43,13 +41,13 @@ public class TrainingService {
                            TrainingDAO trainingDAO,
                            TrainerService trainerService,
                            TraineeService traineeService,
-                           TrainerAnalyticsSender trainerAnalyticsSender) {
+                           TrainerAnalyticsMicroserviceClient feignClient) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
         this.trainingDAO = trainingDAO;
-        this.trainerAnalyticsSender = trainerAnalyticsSender;
+        this.feignClient = feignClient;
     }
 
     @Autowired
@@ -183,6 +181,6 @@ public class TrainingService {
     @TrainerAuth
     public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) {
         log.info("Fetching Trainer analytics for {}", trainerUsername);
-        return trainerAnalyticsSender.sendTrainerHoursQuery(new TrainerHoursRequest(trainerUsername));
+        return feignClient.getTrainerHours(trainerUsername);
     }
 }

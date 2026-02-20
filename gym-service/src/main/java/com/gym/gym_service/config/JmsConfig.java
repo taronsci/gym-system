@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.jms.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jms.annotation.EnableJms;
@@ -16,6 +17,7 @@ import org.springframework.jms.support.converter.MessageType;
 @Slf4j
 @EnableJms
 @Configuration
+@EnableConfigurationProperties(JmsProperties.class)
 public class JmsConfig {
 
     @Bean
