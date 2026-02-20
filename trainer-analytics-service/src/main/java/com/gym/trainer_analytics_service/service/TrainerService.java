@@ -17,6 +17,7 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 
 @Slf4j
@@ -34,6 +35,7 @@ public class TrainerService {
 
     @Transactional
     public void addTrainerSummary(TrainerHoursAddRequest trainerHoursAddRequest) {
+        log.info("Adding Trainer summary for trainer: {}", trainerHoursAddRequest.trainerUsername());
         Trainer trainer = trainerRepository.findByTrainerUsername(trainerHoursAddRequest.trainerUsername())
                 .orElseGet(() -> {
                     log.info("Creating trainer {} and adding to database", trainerHoursAddRequest.trainerUsername());
@@ -41,42 +43,62 @@ public class TrainerService {
                     return trainerRepository.save(tr);
                 });
 
-        log.info("Updating trainings summary for trainer {}, request {}", trainer.getTrainerUsername(), trainerHoursAddRequest);
-        int duration = trainerHoursAddRequest.trainingDuration();
-        LocalDateTime start = trainerHoursAddRequest.trainingDate();
-        LocalDateTime end = start.plusMinutes(duration);
-
-        LocalDateTime temp = start;
-        while(temp.isBefore(end)){
-            YearMonth currentMonth = YearMonth.from(temp);
-            LocalDateTime endOfCurrentMonth = currentMonth.atEndOfMonth().plusDays(1).atStartOfDay();
-
-            LocalDateTime boundary = end.isBefore(endOfCurrentMonth) ? end : endOfCurrentMonth;
-            long minutes = Duration.between(temp, boundary).toMinutes();
-
-            addMinutesToExistingTrainer(
-                    trainer,
-                    temp.getYear(),
-                    temp.getMonthValue(),
-                    (int) minutes
-            );
-
-            temp = boundary;
-        }
+        applyPerMonth(trainerHoursAddRequest.trainingDate(),
+                trainerHoursAddRequest.trainingDuration(),
+                ((yearMonth, minutes) ->
+                        addMinutes(trainer, yearMonth, minutes))
+        );
     }
 
-    public void addMinutesToExistingTrainer(Trainer trainer, int year, int month, int duration){
-        log.info("Attempting to update trainings summary for trainer {}, Year/Month {}, {} minutes", trainer.getTrainerUsername(), YearMonth.of(year, month), duration);
+    private void addMinutes(Trainer trainer,
+                            YearMonth yearMonth,
+                            int duration) {
+        log.info("Attempting to update trainings summary for trainer {}, Year/Month {}, {} minutes", trainer.getTrainerUsername(), yearMonth, duration);
         int updatedRows = trainingSummaryRepository.addMinutesToExistingTrainer(
                 trainer,
-                year,
-                month,
+                yearMonth.getYear(),
+                yearMonth.getMonthValue(),
                 duration);
 
         if (updatedRows == 0) {
             log.info("Creating new trainings summary for trainer {}", trainer.getTrainerUsername());
-            TrainingSummary newEntry = SummaryMapper.toTrainingHours(year, month, duration, trainer);
+            TrainingSummary newEntry = SummaryMapper.toTrainingHours(yearMonth.getYear(), yearMonth.getMonthValue(), duration, trainer);
             trainingSummaryRepository.save(newEntry);
+        }
+    }
+
+    private void subtractMinutes(Trainer trainer,
+                                 YearMonth yearMonth,
+                                 int duration) {
+        log.info("Attempting to delete trainings summary for trainer {}, Year/Month {}, {} minutes", trainer.getTrainerUsername(), yearMonth, duration);
+        TrainingSummary entry = trainingSummaryRepository
+                .findByTrainerAndYearAndMonth(
+                        trainer,
+                        yearMonth.getYear(),
+                        yearMonth.getMonthValue())
+                .orElseThrow(() -> new EntityNotFoundException("Cannot delete hours for a non-existent month"));
+
+        int newTotal = entry.getMinutes() - duration;
+
+        log.info("Setting Trainer {} Training summary", trainer.getTrainerUsername());
+        entry.setMinutes(newTotal);
+        trainingSummaryRepository.save(entry);
+    }
+
+    private void applyPerMonth(LocalDateTime start, int duration, BiConsumer<YearMonth, Integer> monthOperation) {
+        LocalDateTime end = start.plusMinutes(duration);
+        LocalDateTime temp = start;
+
+        while (temp.isBefore(end)) {
+            YearMonth currentMonth = YearMonth.from(temp);
+            LocalDateTime endOfCurrentMonth = currentMonth.atEndOfMonth().plusDays(1).atStartOfDay();
+
+            LocalDateTime boundary = end.isBefore(endOfCurrentMonth) ? end : endOfCurrentMonth;
+            int minutes = (int) Duration.between(temp, boundary).toMinutes();
+
+            monthOperation.accept(currentMonth, minutes);
+
+            temp = boundary;
         }
     }
 
@@ -89,36 +111,14 @@ public class TrainerService {
 
     @Transactional
     public void deleteTrainerSummary(TrainerHoursDeleteRequest trainerHoursDeleteRequest) {
+        log.info("Deleting Trainer summary for trainer: {}", trainerHoursDeleteRequest.trainerUsername());
         Trainer trainer = getByUsername(trainerHoursDeleteRequest.trainerUsername());
-        log.info("Deleting Trainer summary with username: {}", trainer.getTrainerUsername());
 
-        int duration = trainerHoursDeleteRequest.trainingDuration();
-        LocalDateTime start = trainerHoursDeleteRequest.trainingDate();
-        LocalDateTime end = start.plusMinutes(duration);
-
-        LocalDateTime temp = start;
-        while(temp.isBefore(end)){
-            YearMonth currentMonth = YearMonth.from(temp);
-            LocalDateTime endOfCurrentMonth = currentMonth.atEndOfMonth().plusDays(1).atStartOfDay();
-
-            LocalDateTime boundary = end.isBefore(endOfCurrentMonth) ? end : endOfCurrentMonth;
-            long minutes = Duration.between(temp, boundary).toMinutes();
-
-            TrainingSummary entry = trainingSummaryRepository
-                    .findByTrainerAndYearAndMonth(
-                            trainer,
-                            temp.getYear(),
-                            temp.getMonthValue())
-                    .orElseThrow(() -> new EntityNotFoundException("Cannot update hours for a non-existent month"));
-
-            int newTotal = entry.getMinutes() - (int) minutes;
-
-            log.info("Setting Trainer {} Training summary", trainer.getTrainerUsername());
-            entry.setMinutes(newTotal);
-            trainingSummaryRepository.save(entry);
-
-            temp = boundary;
-        }
+        applyPerMonth(trainerHoursDeleteRequest.trainingDate(),
+                trainerHoursDeleteRequest.trainingDuration(),
+                ((yearMonth, minutes) ->
+                        subtractMinutes(trainer, yearMonth, minutes))
+        );
     }
 
     @Transactional(readOnly = true)

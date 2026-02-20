@@ -164,7 +164,7 @@ public class TrainerServiceTest {
         EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
                 () -> trainerService.deleteTrainerSummary(request));
 
-        assertTrue(ex.getMessage().contains("Cannot update hours for a non-existent month"));
+        assertTrue(ex.getMessage().contains("Cannot delete hours for a non-existent month"));
     }
 
     @Test
