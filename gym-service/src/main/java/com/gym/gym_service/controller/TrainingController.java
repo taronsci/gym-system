@@ -130,7 +130,7 @@ public class TrainingController {
     @GetMapping("/trainers/{username}/hours")
     @Operation(
             summary = "Get Trainer Trainings summary",
-            description = "Get the Training hours of the Trainer identified by username"
+            description = "Get the Training hours (in minutes) of the Trainer identified by username"
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Trainings summary was returned successfully"),

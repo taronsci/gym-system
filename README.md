@@ -3,8 +3,8 @@
 To start the microservices follow the steps below:
 - Start an ActiveMQ broker
 - Start Eureka discovery server: run main method of eureka-server module
-- Start trainer-analytics-service microservice: run main method of trainer-analytics-service module
-- Start the main app microservice: run main method of spring-core module
+- Start trainer-analytics-service microservice: run main method of [trainer-analytics-service](trainer-analytics-service/README.md) module
+- Start the gym-service: run main method of [gym-service](gym-service/README.md) module
 
 The activeMQ web console can be accessed via the following URL  
 http://localhost:8161/admin
