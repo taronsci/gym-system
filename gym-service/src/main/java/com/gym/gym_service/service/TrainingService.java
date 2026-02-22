@@ -1,6 +1,7 @@
 package com.gym.gym_service.service;
 
 import com.gym.dto.TrainingMonthlyDurationResponse;
+import com.gym.dto.YearDataResponse;
 import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.auth.TraineeAuth;
 import com.gym.gym_service.auth.TrainerAuth;
@@ -179,7 +180,7 @@ public class TrainingService {
     }
 
     @TrainerAuth
-    public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) {
+    public List<YearDataResponse> getTrainerTrainingHoursSummary(String trainerUsername) {
         log.info("Fetching Trainer analytics for {}", trainerUsername);
         return feignClient.getTrainerHours(trainerUsername);
     }

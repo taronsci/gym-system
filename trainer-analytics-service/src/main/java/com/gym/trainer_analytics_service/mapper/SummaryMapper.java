@@ -1,47 +1,40 @@
 package com.gym.trainer_analytics_service.mapper;
 
+import com.gym.dto.MonthDataResponse;
 import com.gym.dto.TrainerHoursAddRequest;
-import com.gym.dto.TrainingMonthlyDurationResponse;
-import com.gym.trainer_analytics_service.model.Trainer;
-import com.gym.trainer_analytics_service.model.TrainingSummary;
+import com.gym.dto.YearDataResponse;
+import com.gym.trainer_analytics_service.model.*;
 
 import java.util.List;
 
 public class SummaryMapper {
 
-    public static Trainer toTrainer(TrainerHoursAddRequest trainerHoursAddRequest) {
-        Trainer trainer = new Trainer();
+    public static TrainerTrainingSummary toTrainerTrainingSummary(TrainerHoursAddRequest trainerHoursAddRequest) {
+        TrainerTrainingSummary summary = new TrainerTrainingSummary();
 
-        trainer.setTrainerUsername(trainerHoursAddRequest.trainerUsername());
-        trainer.setTrainerFirstName(trainerHoursAddRequest.trainerFirstName());
-        trainer.setTrainerLastName(trainerHoursAddRequest.trainerLastName());
-        trainer.setTrainerStatus(trainerHoursAddRequest.isActive());
+        summary.setTrainerUsername(trainerHoursAddRequest.trainerUsername());
+        summary.setTrainerFirstName(trainerHoursAddRequest.trainerFirstName());
+        summary.setTrainerLastName(trainerHoursAddRequest.trainerLastName());
+        summary.setTrainerStatus(trainerHoursAddRequest.isActive());
 
-        return trainer;
+        return summary;
     }
 
-    public static TrainingSummary toTrainingHours(int year, int month, int duration, Trainer trainer) {
-        TrainingSummary trainingHours = new TrainingSummary();
-
-        trainingHours.setYear(year);
-        trainingHours.setMonth(month);
-        trainingHours.setMinutes(duration);
-        trainingHours.setTrainer(trainer);
-
-        return trainingHours;
+    private static MonthDataResponse toMonthDataResponse(MonthData monthData) {
+        return new MonthDataResponse(monthData.getMonth(), monthData.getMinutes());
     }
 
-    private static TrainingMonthlyDurationResponse toTrainingMonthlyDuration(TrainingSummary summary) {
-        return new TrainingMonthlyDurationResponse(
-                summary.getYear(),
-                summary.getMonth(),
-                summary.getMinutes()
-        );
-    }
-
-    public static List<TrainingMonthlyDurationResponse> toTrainingMonthlyDurationList(List<TrainingSummary> summary) {
-        return summary.stream()
-                .map(SummaryMapper::toTrainingMonthlyDuration)
+    private static YearDataResponse toYearDataResponse(YearData yearData) {
+        List<MonthDataResponse> months = yearData.getMonths().stream()
+                .map(SummaryMapper::toMonthDataResponse)
                 .toList();
+
+        return new YearDataResponse(yearData.getYear(), months);
+    }
+
+    public static List<YearDataResponse> toYearDataResponseList(TrainerTrainingSummary summary) {
+         return summary.getTrainingHours().stream()
+                 .map(SummaryMapper::toYearDataResponse)
+                 .toList();
     }
 }

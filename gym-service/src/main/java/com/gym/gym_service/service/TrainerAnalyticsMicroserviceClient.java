@@ -2,6 +2,7 @@ package com.gym.gym_service.service;
 
 
 import com.gym.dto.TrainingMonthlyDurationResponse;
+import com.gym.dto.YearDataResponse;
 import com.gym.gym_service.feign.TrainerAnalyticsClient;
 import com.gym.gym_service.exception.ExternalServiceUnavailableException;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
@@ -28,7 +29,7 @@ public class TrainerAnalyticsMicroserviceClient {
     @Bulkhead(name = "trainerAnalyticsService", type = Bulkhead.Type.THREADPOOL)
     @CircuitBreaker(name = "trainerAnalyticsServiceCB", fallbackMethod = "fallbackGetHours")
     @Retry(name = "trainerAnalyticsServiceRetry")
-    public List<TrainingMonthlyDurationResponse> getTrainerHours(String username) {
+    public List<YearDataResponse> getTrainerHours(String username) {
         log.info("Calling microservice 'trainer-analytics-service' to get training hours for trainer{}", username);
         return client.getTrainerHoursSummary(username);
     }

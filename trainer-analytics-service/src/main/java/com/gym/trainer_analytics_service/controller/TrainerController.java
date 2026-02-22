@@ -1,6 +1,6 @@
 package com.gym.trainer_analytics_service.controller;
 
-import com.gym.dto.TrainingMonthlyDurationResponse;
+import com.gym.dto.YearDataResponse;
 import com.gym.trainer_analytics_service.service.TrainerService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
@@ -20,9 +20,9 @@ public class TrainerController {
     }
 
     @GetMapping("/{username}")
-    public List<TrainingMonthlyDurationResponse> getTraineeProfile(@PathVariable String username) {
+    public List<YearDataResponse> getTraineeProfile(@PathVariable String username) {
         log.info("Incoming request: GET /trainers/training-summary/{}", username);
-        List<TrainingMonthlyDurationResponse> resp = trainerService.getTrainerSummary(username);
+        List<YearDataResponse> resp = trainerService.getTrainerSummary(username);
         log.info("Response: 200 OK – retrieved trainer summary={}", username);
         return resp;
     }

@@ -12,8 +12,9 @@ http://localhost:8161/admin
 The Eureka discovery service can be accessed via the following URL  
 http://127.0.0.1:8761  
 
-You can access the database (h2) of the trainer-analytics-service microservice via the following URL  
-http://127.0.0.1:8082/h2-console
+The database(mongoDB) that the trainer-analytics-service microservice uses is run on the following connection  
+mongodb://localhost:27017/trainerDatabase  
+The name of the collection is trainerTrainingSummary (default, from document class)
 
 The service API's can be accessed via the following URL  
 http://127.0.0.1:8080/swagger-ui/index.html  
