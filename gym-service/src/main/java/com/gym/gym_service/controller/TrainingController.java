@@ -126,10 +126,10 @@ public class TrainingController {
         log.info("Response: 204 NO CONTENT – training deleted");
     }
 
-    @GetMapping("/trainers/{username}/hours")
+    @GetMapping("/trainers/{username}/summary")
     @Operation(
             summary = "Get Trainer Trainings summary",
-            description = "Get the Training hours (in minutes) of the Trainer identified by username"
+            description = "Get the Training summary (in minutes) of the Trainer identified by username"
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Trainings summary was returned successfully"),
@@ -137,8 +137,8 @@ public class TrainingController {
             @ApiResponse(responseCode = "404", description = "Trainer not found. The trainer may not exist in this service or in a downstream service."),
             @ApiResponse(responseCode = "409", description = "Training analytics receival failed due to downstream service unavailability")
     })
-    public List<YearDataResponse> getTrainerTrainingHourSummary(@PathVariable String username) {
-        log.info("Incoming request: GET /trainings/trainers/{username}/hours");
+    public List<YearDataResponse> getTrainerTrainingSummary(@PathVariable String username) {
+        log.info("Incoming request: GET /trainings/trainers/{username}/summary");
         List<YearDataResponse> resp = trainingService.getTrainerTrainingHoursSummary(username);
 
         log.info("Response: 200 OK – returned trainer={} summary list", username);
