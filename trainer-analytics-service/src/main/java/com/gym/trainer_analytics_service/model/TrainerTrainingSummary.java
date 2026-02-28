@@ -2,6 +2,8 @@ package com.gym.trainer_analytics_service.model;
 
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
@@ -25,12 +27,16 @@ public class TrainerTrainingSummary {
     @Id
     private String id;
 
+    @NotBlank
     private String trainerUsername;
 
+    @NotBlank
     private String trainerFirstName;
 
+    @NotBlank
     private String trainerLastName;
 
+    @NotNull
     private Boolean trainerStatus;
 
     @Valid
