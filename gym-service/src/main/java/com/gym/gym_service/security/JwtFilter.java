@@ -1,6 +1,7 @@
 package com.gym.gym_service.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -47,7 +48,17 @@ public class JwtFilter extends OncePerRequestFilter {
                     return;
                 }
 
-                String username = jwtUtil.extractUsername(token);
+                String username;
+                try {
+                    username = jwtUtil.extractUsername(token);
+                } catch (ExpiredJwtException e) {
+                    if (request.getRequestURI().equals("/users/login")) {
+                        log.info("Expired token - proceeding with login request");
+                        filterChain.doFilter(request, response);
+                        return;
+                    }
+                    throw e;
+                }
 
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(username);
