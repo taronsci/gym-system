@@ -21,27 +21,28 @@ public class TrainerAnalyticsReceiver {
         this.trainerService = trainerService;
     }
 
-    @JmsListener(destination = "${activemq.queue.trainer.analytics.queue}")
+    @JmsListener(destination = "${activemq.trainer.analytics.queue}")
     @AddTransactionId
-    public void receiveAddMessage(Message<TrainerHoursAddRequest> message) {
-        log.info("Incoming message: ADD {}", message);
-        TrainerHoursAddRequest request = message.getPayload();
-        trainerService.addTrainerSummary(request);
-        log.info("Processed message: trainer hours added");
-    }
+    public void receiveMessage(Message<?> message) {
+        log.info("Incoming message: {}", message);
 
+        Object payload = message.getPayload();
 
-    @JmsListener(destination = "${activemq.queue.trainer.analytics.queue}")
-    @AddTransactionId
-    public void receiveDeleteMessage(Message<TrainerHoursDeleteRequest> message) {
-        log.info("Incoming message: DELETE {}", message);
-        TrainerHoursDeleteRequest request = message.getPayload();
-        try {
-            trainerService.deleteTrainerSummary(request);
-        } catch (IllegalStateException e) {
-            log.info("Processed message: Illegal state");
-            throw e;
+        if (payload instanceof TrainerHoursAddRequest addRequest) {
+            trainerService.addTrainerSummary(addRequest);
+            log.info("Processed message: trainer hours added");
+
+        } else if (payload instanceof TrainerHoursDeleteRequest deleteRequest) {
+            try {
+                trainerService.deleteTrainerSummary(deleteRequest);
+                log.info("Processed message: trainer hours deleted");
+            } catch (IllegalStateException e) {
+                log.info("Processed message: Illegal state");
+                throw e;
+            }
+
+        } else {
+            log.warn("Unknown message type: {}", payload.getClass());
         }
-        log.info("Processed message: trainer hours deleted");
     }
 }
