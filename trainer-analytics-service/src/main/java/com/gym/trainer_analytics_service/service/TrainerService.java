@@ -121,7 +121,7 @@ public class TrainerService {
         );
     }
 
-    @Transactional(readOnly = true, noRollbackFor = EntityNotFoundException.class)//?
+    @Transactional(readOnly = true)
     public List<TrainingMonthlyDurationResponse> getTrainerSummary(String trainerUsername) {
         Trainer trainer = getByUsername(trainerUsername);
         log.info("Fetching Trainer {} Trainings summary", trainerUsername);
