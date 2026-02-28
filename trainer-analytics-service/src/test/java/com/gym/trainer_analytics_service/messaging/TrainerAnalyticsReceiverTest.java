@@ -36,7 +36,7 @@ public class TrainerAnalyticsReceiverTest {
         Message<TrainerHoursAddRequest> message = mock(Message.class);
         when(message.getPayload()).thenReturn(addRequest);
 
-        receiver.receiveAddMessage(message);
+        receiver.receiveMessage(message);
 
         verify(trainerService, times(1)).addTrainerSummary(addRequest);
     }
@@ -51,7 +51,7 @@ public class TrainerAnalyticsReceiverTest {
         Message<TrainerHoursDeleteRequest> message = mock(Message.class);
         when(message.getPayload()).thenReturn(deleteRequest);
 
-        receiver.receiveDeleteMessage(message);
+        receiver.receiveMessage(message);
 
         verify(trainerService, times(1)).deleteTrainerSummary(deleteRequest);
     }
@@ -69,7 +69,7 @@ public class TrainerAnalyticsReceiverTest {
                 .when(trainerService).deleteTrainerSummary(deleteRequest);
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
-            receiver.receiveDeleteMessage(message);
+            receiver.receiveMessage(message);
         });
 
         assertEquals("Test exception", exception.getMessage());
