@@ -53,10 +53,10 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExternalServiceUnavailableException.class)
     public ResponseEntity<String> handleExternalServiceUUnavailable(ExternalServiceUnavailableException ex) {
-        log.warn("Returning 409 CONFLICT because of downstream service unavailability: {}", ex.getCause().getMessage());
+        log.warn("Returning 503 SERVICE UNAVAILABLE because of downstream service unavailability: {}", ex.getCause().getMessage());
 
         return ResponseEntity
-                .status(HttpStatus.CONFLICT)
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(String.format("Downstream service: %s", ex.getMessage()));
     }
 }
