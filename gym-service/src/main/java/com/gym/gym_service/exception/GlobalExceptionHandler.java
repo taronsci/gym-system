@@ -30,8 +30,8 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
-    @ExceptionHandler(ResourceConflictException.class)
-    public ResponseEntity<String> handleNotIdempotentRequest(ResourceConflictException ex) {
+    @ExceptionHandler({ResourceConflictException.class, TrainingOverlapException.class})
+    public ResponseEntity<String> handleConflict(RuntimeException ex) {
         log.warn("Returning 409 CONFLICT: {}", ex.getMessage());
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)

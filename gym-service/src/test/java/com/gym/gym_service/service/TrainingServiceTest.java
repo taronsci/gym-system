@@ -2,6 +2,7 @@ package com.gym.gym_service.service;
 
 
 import com.gym.gym_service.data.TrainingData;
+import com.gym.gym_service.exception.TrainingOverlapException;
 import com.gym.gym_service.model.*;
 import com.gym.gym_service.repository.TrainingRepository;
 import com.gym.gym_service.repository.TrainingTypeRepository;
@@ -13,9 +14,7 @@ import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -107,6 +106,72 @@ public class  TrainingServiceTest {
         assertEquals(trainingData.trainingTypeId(), capturedTraining.getTrainingType().getId());
         assertEquals(trainingData.trainingDuration(), capturedTraining.getTrainingDuration());
         assertEquals(trainingData.trainingDate(), capturedTraining.getTrainingDate());
+    }
+
+    @Test
+    void testCreateTrainingThrowsExceptionWhenOverlap() {
+        String traineeUsername = "Alice.Smith";
+        LocalDateTime start = LocalDateTime.of(2026, 3, 5, 10, 0);
+        LocalDateTime end = start.plusMinutes(60);
+
+        Trainee trainee = mock(Trainee.class);
+        when(trainee.getUserId()).thenReturn(1L);
+        when(trainee.getUsername()).thenReturn(traineeUsername);
+
+        when(traineeService.getByUsername(traineeUsername)).thenReturn(trainee);
+        when(trainerService.getByUsername(anyString())).thenReturn(mock(Trainer.class));
+
+        when(trainingRepository.countOverlappingTrainingsForTrainee(1L, start, end)).thenReturn(1);
+
+        TrainingData data = new TrainingData(
+                "tr.tr",
+                traineeUsername,
+                "training1",
+                1L,
+                start,
+                60);
+
+        TrainingOverlapException ex = assertThrows(
+                TrainingOverlapException.class,
+                () -> trainingService.createTraining(data)
+        );
+        String exceptionMessage = String.format("Trainee %s already has a training during this time", traineeUsername);
+        assertEquals(exceptionMessage, ex.getMessage());
+    }
+
+    @Test
+    void testCreateTrainingDoesNotThrowWhenNoOverlap() {
+        LocalDateTime start = LocalDateTime.of(2026, 3, 5, 10, 0);
+        LocalDateTime end = start.plusMinutes(60);
+
+        Trainer existingTrainer = new Trainer();
+        existingTrainer.setUserId(101L);
+        existingTrainer.setUsername("John.Doe");
+        existingTrainer.setCurrentTrainings(new ArrayList<>());
+
+        Trainee existingTrainee = new Trainee();
+        long traineeId = 202L;
+        existingTrainee.setUserId(traineeId);
+        existingTrainee.setUsername("John.Doe1");
+        existingTrainee.setCurrentTrainings(new ArrayList<>());
+
+        when(traineeService.getByUsername("John.Doe1")).thenReturn(existingTrainee);
+        when(trainerService.getByUsername("John.Doe")).thenReturn(existingTrainer);
+
+        when(trainingRepository.countOverlappingTrainingsForTrainee(traineeId, start, end)).thenReturn(0);
+        when(trainingTypeRepository.findById(1L)).thenReturn(Optional.of(mock(TrainingType.class)));
+        when(trainingRepository.save(any())).thenAnswer(i -> i.getArguments()[0]);
+
+        TrainingData data = new TrainingData(
+                "John.Doe",
+                "John.Doe1",
+                "training1",
+                1L,
+                start,
+                60
+                );
+
+        assertDoesNotThrow(() -> trainingService.createTraining(data));
     }
 
     @Test

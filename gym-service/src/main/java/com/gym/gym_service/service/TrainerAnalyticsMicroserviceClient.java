@@ -20,6 +20,7 @@ import java.util.List;
 public class TrainerAnalyticsMicroserviceClient {
 
     private final TrainerAnalyticsClient client;
+    public final String SERVICE_UNAVAILABLE = "Service {trainer-analytics-service} is not available";
 
     public TrainerAnalyticsMicroserviceClient(TrainerAnalyticsClient client) {
         this.client = client;
@@ -52,7 +53,7 @@ public class TrainerAnalyticsMicroserviceClient {
 
     public void fallbackAddHours(TrainerHoursAddRequest request, Throwable t) {
         log.warn("Fallback method: ExternalServiceUnavailable, trainer {}. Action: ADD", request.trainerUsername());
-        throw new ExternalServiceUnavailableException("Failed Add", t);
+        throw new ExternalServiceUnavailableException(SERVICE_UNAVAILABLE, t);
     }
 
     public void fallbackDeleteHours(TrainerHoursDeleteRequest request, EntityNotFoundException t) {
@@ -62,7 +63,7 @@ public class TrainerAnalyticsMicroserviceClient {
 
     public void fallbackDeleteHours(TrainerHoursDeleteRequest request, Throwable t) {
         log.warn("Fallback method: ExternalServiceUnavailable, trainer {}. Action: DELETE", request.trainerUsername());
-        throw new ExternalServiceUnavailableException("Failed Delete", t);
+        throw new ExternalServiceUnavailableException(SERVICE_UNAVAILABLE, t);
     }
 
     public List<TrainingMonthlyDurationResponse> fallbackGetHours(String username, EntityNotFoundException t) {
@@ -72,6 +73,6 @@ public class TrainerAnalyticsMicroserviceClient {
 
     public List<TrainingMonthlyDurationResponse> fallbackGetHours(String username, Throwable t) {
         log.warn("Fallback method: ExternalServiceUnavailable, trainer {}. Action: GET", username);
-        throw new ExternalServiceUnavailableException("Failed Get", t);
+        throw new ExternalServiceUnavailableException(SERVICE_UNAVAILABLE, t);
     }
 }
