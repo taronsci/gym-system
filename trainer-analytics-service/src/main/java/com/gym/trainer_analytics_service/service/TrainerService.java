@@ -44,9 +44,10 @@ public class TrainerService {
         repository.save(summary);
     }
 
-    public void deleteTrainerSummary(TrainerHoursDeleteRequest trainerHoursDeleteRequest) {
-        log.info("Deleting Trainer summary for trainer: {}", trainerHoursDeleteRequest.trainerUsername());
-        TrainerTrainingSummary summary = getByUsername(trainerHoursDeleteRequest.trainerUsername());
+    public void deleteTrainerSummary(TrainerHoursDeleteRequest trainerHoursDeleteRequest) {String trainerUsername = trainerHoursDeleteRequest.trainerUsername();
+        log.info("Deleting Trainer summary for trainer: {}", trainerUsername);
+        TrainerTrainingSummary summary = repository.findByTrainerUsername(trainerUsername)
+                .orElseThrow(() -> new IllegalStateException(String.format("Trainer with username %s not found in storage", trainerUsername)));
 
         applyPerMonth(
                 trainerHoursDeleteRequest.trainingDate(),
@@ -110,15 +111,10 @@ public class TrainerService {
         }
     }
 
-    private TrainerTrainingSummary getByUsername(String trainerUsername) {
-        log.info("Fetching Trainer with username: {}", trainerUsername);
-        return repository.findByTrainerUsername(trainerUsername)
-                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with username %s not found in storage", trainerUsername)));
-    }
-
     public List<YearDataResponse> getTrainerSummary(String trainerUsername) {
         log.info("Fetching Trainer {} Trainings summary", trainerUsername);
-        TrainerTrainingSummary sum = getByUsername(trainerUsername);
+        TrainerTrainingSummary sum = repository.findByTrainerUsername(trainerUsername)
+                .orElseThrow(() -> new EntityNotFoundException(String.format("Trainer with username %s not found in storage", trainerUsername)));
 
         log.info("Returning List<YearData> for Trainer with username = {}", trainerUsername);
         return SummaryMapper.toYearDataResponseList(sum);
