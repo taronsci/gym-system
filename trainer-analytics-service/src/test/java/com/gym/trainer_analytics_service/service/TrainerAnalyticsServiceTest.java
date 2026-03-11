@@ -22,13 +22,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class TrainerServiceTest {
+public class TrainerAnalyticsServiceTest {
 
     @Mock
     private TrainerTrainingSummaryRepository repository;
 
     @InjectMocks
-    private TrainerService trainerService;
+    private TrainerAnalyticsService trainerAnalyticsService;
 
     @Test
     void testAddTrainerSummaryNewSummaryCreatesAndSaves() {
@@ -44,7 +44,7 @@ public class TrainerServiceTest {
 
         when(repository.findByTrainerUsername(username)).thenReturn(Optional.empty());
 
-        trainerService.addTrainerSummary(addRequest);
+        trainerAnalyticsService.addTrainerSummary(addRequest);
 
         ArgumentCaptor<TrainerTrainingSummary> captor = ArgumentCaptor.forClass(TrainerTrainingSummary.class);
         verify(repository).save(captor.capture());
@@ -82,7 +82,7 @@ public class TrainerServiceTest {
         existingSummary.setTrainerUsername(username);
         when(repository.findByTrainerUsername(username)).thenReturn(Optional.of(existingSummary));
 
-        trainerService.addTrainerSummary(addRequest);
+        trainerAnalyticsService.addTrainerSummary(addRequest);
 
         verify(repository).save(existingSummary);
 
@@ -124,7 +124,7 @@ public class TrainerServiceTest {
 
         doReturn(Optional.of(summary)).when(repository).findByTrainerUsername(username);
 
-        trainerService.deleteTrainerSummary(deleteRequest);
+        trainerAnalyticsService.deleteTrainerSummary(deleteRequest);
 
         verify(repository).save(summary);
 
@@ -156,7 +156,7 @@ public class TrainerServiceTest {
 
         doReturn(Optional.of(summary)).when(repository).findByTrainerUsername(username);
 
-        trainerService.deleteTrainerSummary(deleteRequest);
+        trainerAnalyticsService.deleteTrainerSummary(deleteRequest);
 
         MonthData mayAfter = summary.getTrainingHours().get(0).getMonths().stream()
                 .filter(m -> m.getMonth() == 5).findFirst().get();
@@ -176,7 +176,7 @@ public class TrainerServiceTest {
         when(repository.findByTrainerUsername(username))
                 .thenReturn(java.util.Optional.of(mockSummary));
 
-        List<YearDataResponse> result = trainerService.getTrainerSummary(username);
+        List<YearDataResponse> result = trainerAnalyticsService.getTrainerSummary(username);
 
         verify(repository).findByTrainerUsername(username);
 
@@ -189,7 +189,7 @@ public class TrainerServiceTest {
         when(repository.findByTrainerUsername(username))
                 .thenReturn(java.util.Optional.empty());
 
-        assertThrows(EntityNotFoundException.class, () -> trainerService.getTrainerSummary(username));
+        assertThrows(EntityNotFoundException.class, () -> trainerAnalyticsService.getTrainerSummary(username));
 
         verify(repository).findByTrainerUsername(username);
     }

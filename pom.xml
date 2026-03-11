@@ -16,7 +16,7 @@
         <module>eureka-server</module>
         <module>trainer-analytics-service</module>
         <module>gym-service</module>
-<!--        <module>gym-integration-tests</module>-->
+        <module>gym-integration-tests</module>
         <module>gym-service-component-test</module>
     </modules>
 
