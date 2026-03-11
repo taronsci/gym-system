@@ -16,6 +16,8 @@
         <module>eureka-server</module>
         <module>trainer-analytics-service</module>
         <module>gym-service</module>
+<!--        <module>gym-integration-tests</module>-->
+        <module>gym-service-component-test</module>
     </modules>
 
     <properties>
@@ -25,6 +27,7 @@
         <shared.version>1.0.0-SNAPSHOT</shared.version>
         <lombok.version>1.18.42</lombok.version>
         <hibernate.types.version>2.21.1</hibernate.types.version>
+        <cucumber.version>7.15.0</cucumber.version>
     </properties>
 
     <dependencyManagement>
@@ -51,6 +54,32 @@
             </dependency>
 
             <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>gym-service</artifactId>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>trainer-analytics-service</artifactId>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>eureka-server</artifactId>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>gym-service-component-test</artifactId>
+                <scope>test</scope>
+                <type>test-jar</type>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
                 <version>${spring-boot.version}</version>
@@ -63,6 +92,28 @@
                 <artifactId>hibernate-types-60</artifactId>
                 <version>${hibernate.types.version}</version>
             </dependency>
+
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-java</artifactId>
+                <version>${cucumber.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-spring</artifactId>
+                <version>${cucumber.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-junit-platform-engine</artifactId>
+                <version>${cucumber.version}</version>
+                <scope>test</scope>
+            </dependency>
+
 
         </dependencies>
     </dependencyManagement>
