@@ -40,7 +40,7 @@ public class TrainerAnalyticsMicroserviceClient {
 
     public List<TrainingMonthlyDurationResponse> fallbackGetHours(String username, Throwable t) {
         log.warn("Fallback method: ExternalServiceUnavailable, trainer {}. Action: GET", username);
-        throw new ExternalServiceUnavailableException("Failed Get", t);
+        throw new ExternalServiceUnavailableException("Service {trainer-analytics-service} is not available", t);
     }
 
 }
