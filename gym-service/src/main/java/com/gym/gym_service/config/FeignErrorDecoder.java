@@ -1,6 +1,7 @@
 package com.gym.gym_service.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gym.gym_service.exception.InvalidCredentialsException;
 import feign.Response;
 import feign.codec.ErrorDecoder;
 import jakarta.persistence.EntityNotFoundException;
@@ -36,13 +37,16 @@ public class FeignErrorDecoder implements ErrorDecoder {
                 })
                 .orElse(ProblemDetail.forStatusAndDetail(
                         HttpStatusCode.valueOf(response.status()),
-                        "Unknown error"));
+                        "Missing or invalid API key"));
 
         String message = String.format("Downstream service: %s", msg.getDetail());
 
-        switch(msg.getStatus()){
+        switch(response.status()){
             case 404:
                 return new EntityNotFoundException(message);
+
+            case 401:
+                return new InvalidCredentialsException(message);
 
             default:
                 return defaultDecoder.decode(s, response);
