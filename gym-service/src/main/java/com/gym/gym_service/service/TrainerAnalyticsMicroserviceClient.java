@@ -5,13 +5,16 @@ import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.gym_service.eureka.TrainerAnalyticsClient;
 import com.gym.gym_service.exception.ExternalServiceUnavailableException;
+import com.gym.gym_service.exception.InvalidCredentialsException;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import io.github.resilience4j.retry.annotation.Retry;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.List;
 
@@ -49,6 +52,11 @@ public class TrainerAnalyticsMicroserviceClient {
     public List<TrainingMonthlyDurationResponse> getTrainerHours(String username) {
         log.info("Calling microservice 'trainer-analytics-service' to get training hours for trainer{}", username);
         return client.getTrainerHoursSummary(username);
+    }
+
+    public void fallbackAddHours(TrainerHoursAddRequest request, InvalidCredentialsException t) {
+        log.warn("Fallback method: InvalidCredentialsException, trainer {}. Action: ADD", request.trainerUsername());
+        throw new InvalidCredentialsException(t.getMessage());
     }
 
     public void fallbackAddHours(TrainerHoursAddRequest request, Throwable t) {
