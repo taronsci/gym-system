@@ -17,7 +17,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 @Slf4j
 @EnableJms
-@Profile("trainerAnalyticsService")
+@Profile("!component")
 @Configuration
 public class JmsConfig {
 

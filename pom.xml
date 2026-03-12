@@ -16,8 +16,9 @@
         <module>eureka-server</module>
         <module>trainer-analytics-service</module>
         <module>gym-service</module>
-        <module>gym-integration-tests</module>
-        <module>gym-service-component-test</module>
+        <module>gym-component-tests</module>
+        <module>gym-service-integration-test</module>
+        <module>analytics-integration-test</module>
     </modules>
 
     <properties>
@@ -73,7 +74,7 @@
 
             <dependency>
                 <groupId>com.gym</groupId>
-                <artifactId>gym-service-component-test</artifactId>
+                <artifactId>gym-service-integration-test</artifactId>
                 <scope>test</scope>
                 <type>test-jar</type>
                 <version>${shared.version}</version>

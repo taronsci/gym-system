@@ -30,7 +30,7 @@ import java.util.Optional;
 @RestController
 @Validated
 @Tag(name = "User Controller", description = "Manage users")
-@RequestMapping("users/")
+@RequestMapping("gym/users/")
 public class UserController {
 
     private final AuthenticationManager authManager;
