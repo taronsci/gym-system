@@ -74,6 +74,19 @@
             <scope>test</scope>
         </dependency>
 
+        <dependency>
+            <groupId>com.gym</groupId>
+            <artifactId>analytics-integration-test</artifactId>
+            <scope>test</scope>
+            <type>test-jar</type>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.vintage</groupId>
+            <artifactId>junit-vintage-engine</artifactId>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>

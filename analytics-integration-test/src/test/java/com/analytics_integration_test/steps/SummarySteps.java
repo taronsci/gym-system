@@ -7,6 +7,7 @@ import com.gym.dto.YearDataResponse;
 import com.gym.trainer_analytics_service.repository.TrainerTrainingSummaryRepository;
 import com.gym.trainer_analytics_service.service.TrainerAnalyticsService;
 import io.cucumber.java.After;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -43,8 +44,8 @@ public class SummarySteps {
     private Map<LocalDateTime, Integer> data;
     private ResponseEntity<String> response;
 
-    private final String apiKeyValue = "secretkey";
-    private final String apiKeyHeader = "X-API-KEY";
+    private String apiKeyValue;
+    private String apiKeyHeader = "X-API-KEY";
 
     @Given("trainer {string} exists in database with the following trainings:")
     public void trainerExistsInDatabaseWithRegisteredHours(String username, Map<String, Integer> fields) {
@@ -96,8 +97,7 @@ public class SummarySteps {
     @Then("The response status should be {int}")
     public void theResponseStatusShouldBe(int status) {
         Assertions.assertEquals(status, response.getStatusCode().value(),
-                "Expected HTTP status " + status + " but got " +
-                        response.getStatusCode().value());
+                String.format("Expected HTTP status %s but got %s", status, response.getStatusCode().value()));
     }
 
     @Then("the response should contain the summary")
@@ -143,5 +143,15 @@ public class SummarySteps {
     public void trainerDoesNotExistInDatabase(String username) {
         summaryRepository.findByTrainerUsername(username)
                 .ifPresent(t -> summaryRepository.delete(t));
+    }
+
+    @And("the api-key is invalid")
+    public void theApiKeyIsInvalid() {
+        apiKeyValue = "invalidKey";
+    }
+
+    @And("the api-key is valid")
+    public void theApiKeyIsValid() {
+        apiKeyValue = "secretkey";
     }
 }

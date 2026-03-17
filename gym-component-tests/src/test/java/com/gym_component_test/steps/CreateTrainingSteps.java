@@ -95,7 +95,7 @@ public class CreateTrainingSteps {
                 .pollInterval(200, TimeUnit.MILLISECONDS)
                 .until(() -> summaryRepository.findByTrainerUsername(username), Objects::nonNull);
 
-        assertTrue(optionalSummary.isPresent(), "TrainerTrainingSummary should exist for username " + username);
+        assertTrue(optionalSummary.isPresent(), String.format("TrainerTrainingSummary should exist for username %s", username));
 
         TrainerTrainingSummary summary = optionalSummary.get();
         assertEquals(username, summary.getTrainerUsername());
