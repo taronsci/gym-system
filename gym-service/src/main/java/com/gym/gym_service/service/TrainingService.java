@@ -6,6 +6,7 @@ import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.auth.TraineeAuth;
 import com.gym.gym_service.auth.TrainerAuth;
 import com.gym.gym_service.data.*;
+import com.gym.gym_service.exception.TrainingOverlapException;
 import com.gym.gym_service.repository.TrainingDAO;
 import com.gym.gym_service.mapper.TrainingMapper;
 import com.gym.gym_service.model.*;
@@ -66,6 +67,12 @@ public class TrainingService {
         Trainer trainer = trainerService.getByUsername(trainerUsername);
         Trainee trainee = traineeService.getByUsername(traineeUsername);
 
+        LocalDateTime start = trainingData.trainingDate();
+        LocalDateTime end = start.plusMinutes(trainingData.trainingDuration());
+        if (trainingRepository.countOverlappingTrainingsForTrainee(trainee.getUserId(), start, end) > 0) {
+            throw new TrainingOverlapException(String.format("Trainee %s already has a training during this time", trainee.getUsername()));
+        }
+
         Training newTraining = new Training();
 
         newTraining.setTrainee(trainee);
@@ -76,7 +83,7 @@ public class TrainingService {
                 .orElseThrow(() -> new EntityNotFoundException(String.format("Training type with id = %d doesn't exist", trainingData.trainingTypeId())));
         newTraining.setTrainingType(tp);
 
-        newTraining.setTrainingDate(trainingData.trainingDate());
+        newTraining.setTrainingDate(start);
         newTraining.setTrainingDuration(trainingData.trainingDuration());
 
         trainee.getCurrentTrainings().add(newTraining);
