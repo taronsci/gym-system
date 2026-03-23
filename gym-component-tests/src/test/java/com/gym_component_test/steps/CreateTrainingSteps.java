@@ -72,7 +72,7 @@ public class CreateTrainingSteps {
         headers.setBearerAuth(responseContext.getToken());
         HttpEntity<TrainingData> entity = new HttpEntity<>(td, headers);
 
-        String url = UriComponentsBuilder.fromPath("/gym/trainings")
+        String url = UriComponentsBuilder.fromPath("/trainings")
                 .toUriString();
 
         ResponseEntity<String> response = testRestTemplate.exchange(url, HttpMethod.POST, entity, String.class);

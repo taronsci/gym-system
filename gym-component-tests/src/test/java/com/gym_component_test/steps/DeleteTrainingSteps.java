@@ -73,7 +73,7 @@ public class DeleteTrainingSteps {
         headers.setBearerAuth(responseContext.getToken());
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        String url = UriComponentsBuilder.fromPath("/gym/trainings/{trainingUuid}")
+        String url = UriComponentsBuilder.fromPath("/trainings/{trainingUuid}")
                 .buildAndExpand(trainingContext.getTrainingUuid())
                 .toUriString();
 

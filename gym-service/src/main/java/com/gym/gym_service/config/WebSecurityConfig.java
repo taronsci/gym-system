@@ -34,7 +34,7 @@ public class WebSecurityConfig {
                 .securityMatcher("/gym/**")
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.POST, "gym/users/login", "gym/trainees", "gym/trainers").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/users/login", "/trainees", "/trainers").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

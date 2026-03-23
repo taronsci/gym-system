@@ -72,7 +72,7 @@ public class UserUpdateSteps {
         HttpEntity<TraineeData> entity = new HttpEntity<>(td, headers);
 
         String url = UriComponentsBuilder
-                .fromPath("/gym/trainees/{username}")
+                .fromPath("/trainees/{username}")
                 .buildAndExpand(username)
                 .toUriString();
 
@@ -107,7 +107,7 @@ public class UserUpdateSteps {
         HttpEntity<TrainerData> entity = new HttpEntity<>(td, headers);
 
         String url = UriComponentsBuilder
-                .fromPath("/gym/trainers/{username}")
+                .fromPath("/trainers/{username}")
                 .buildAndExpand(username)
                 .toUriString();
 

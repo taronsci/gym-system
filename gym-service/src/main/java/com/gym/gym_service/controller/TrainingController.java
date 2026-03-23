@@ -23,7 +23,7 @@ import java.util.UUID;
 @Slf4j
 @RestController
 @Validated
-@RequestMapping("gym/trainings")
+@RequestMapping("/trainings")
 public class TrainingController {
 
     private TrainingService trainingService;

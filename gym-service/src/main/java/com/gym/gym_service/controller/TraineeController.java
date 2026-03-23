@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @Slf4j
 @RestController
 @Validated
-@RequestMapping("gym/trainees")
+@RequestMapping("/trainees")
 public class TraineeController {
 
     private TraineeService traineeService;

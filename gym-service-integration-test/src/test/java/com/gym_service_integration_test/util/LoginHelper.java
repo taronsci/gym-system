@@ -25,7 +25,7 @@ public class LoginHelper {
         HttpEntity<AuthContext> request = new HttpEntity<>(responseContext.getAuthContext(), headers);
 
         ResponseEntity<String> loginResponse =
-                testRestTemplate.postForEntity("/gym/users/login", request, String.class);
+                testRestTemplate.postForEntity("/users/login", request, String.class);
 
         String authHeader = loginResponse.getHeaders().getFirst("Authorization");
 

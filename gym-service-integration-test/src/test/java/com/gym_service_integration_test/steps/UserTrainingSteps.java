@@ -80,7 +80,7 @@ public class UserTrainingSteps {
         headers.setBearerAuth(responseContext.getToken());
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        String url = UriComponentsBuilder.fromPath("/gym/trainings/trainers")
+        String url = UriComponentsBuilder.fromPath("/trainings/trainers")
                 .queryParam("username", username)
                 .toUriString();
 
@@ -95,7 +95,7 @@ public class UserTrainingSteps {
         headers.setBearerAuth(responseContext.getToken());
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        String url = UriComponentsBuilder.fromPath("/gym/trainings/trainees")
+        String url = UriComponentsBuilder.fromPath("/trainings/trainees")
                 .queryParam("username", username)
                 .toUriString();
 

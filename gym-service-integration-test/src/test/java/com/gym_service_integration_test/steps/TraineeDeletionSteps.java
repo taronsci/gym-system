@@ -28,7 +28,7 @@ public class TraineeDeletionSteps {
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
         String url = UriComponentsBuilder
-                .fromPath("/gym/trainees/{username}")
+                .fromPath("/trainees/{username}")
                 .buildAndExpand(username)
                 .toUriString();
 
