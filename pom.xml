@@ -29,6 +29,7 @@
         <lombok.version>1.18.42</lombok.version>
         <hibernate.types.version>2.21.1</hibernate.types.version>
         <cucumber.version>7.15.0</cucumber.version>
+        <maven.jar.version>3.4.1</maven.jar.version>
     </properties>
 
     <dependencyManagement>
@@ -155,6 +156,12 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot.version}</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${maven.jar.version}</version>
                 </plugin>
 
             </plugins>
