@@ -1,9 +1,13 @@
 # WCA Java Specialization 2025
 
 To start the microservices follow the steps below:
+- Start an ActiveMQ broker
 - Start Eureka discovery server: run main method of eureka-server module
 - Start trainer-analytics-service microservice: run main method of [trainer-analytics-service](trainer-analytics-service/README.md) module
 - Start the gym-service: run main method of [gym-service](gym-service/README.md) module
+
+The activeMQ web console can be accessed via the following URL  
+http://localhost:8161/admin
 
 The Eureka discovery service can be accessed via the following URL  
 http://127.0.0.1:8761  
@@ -17,8 +21,7 @@ http://127.0.0.1:8080/swagger-ui/index.html
 Refer to README.md's of [gym-service](gym-service/README.md) and [trainer-analytics-service](trainer-analytics-service/README.md) modules for more info about how to try out endpoints.  
 
 Notes on implementation:  
-- I have used Feign client to access endpoints of trainer-analytics-service microservice.  
-- Authentication is done via API-KEY
+- I have not implemented a custom dead letter queue. But in one case (which should not happen) I throw an IllegalStateException that is sent to the default DLQ.
 
 ## Getting started
 

@@ -33,7 +33,7 @@ public class TrainingService {
     private TrainingTypeRepository trainingTypeRepository;
     private TrainingRepository trainingRepository;
     private TrainingDAO trainingDAO;
-    private TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient;
+    private TrainerAnalyticsMicroserviceClient feignClient;
 
     private NumberGenerator numberGenerator;
 
@@ -42,13 +42,13 @@ public class TrainingService {
                            TrainingDAO trainingDAO,
                            TrainerService trainerService,
                            TraineeService traineeService,
-                           TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient) {
+                           TrainerAnalyticsMicroserviceClient feignClient) {
         this.traineeService = traineeService;
         this.trainerService = trainerService;
         this.trainingRepository = trainingRepository;
         this.trainingTypeRepository = trainingTypeRepository;
         this.trainingDAO = trainingDAO;
-        this.trainerAnalyticsMicroserviceClient = trainerAnalyticsMicroserviceClient;
+        this.feignClient = feignClient;
     }
 
     @Autowired
@@ -188,6 +188,6 @@ public class TrainingService {
     @TrainerAuth
     public List<TrainingMonthlyDurationResponse> getTrainerTrainingHoursSummary(String trainerUsername) {
         log.info("Fetching Trainer analytics for {}", trainerUsername);
-        return trainerAnalyticsMicroserviceClient.getTrainerHours(trainerUsername);
+        return feignClient.getTrainerHours(trainerUsername);
     }
 }

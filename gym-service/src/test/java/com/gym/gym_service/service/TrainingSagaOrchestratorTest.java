@@ -1,9 +1,10 @@
 package com.gym.gym_service.service;
 
-import com.gym.dto.TrainerHoursDeleteRequest;
 import com.gym.dto.TrainerHoursAddRequest;
+import com.gym.dto.TrainerHoursDeleteRequest;
 import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.mapper.TrainingMapper;
+import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.model.Training;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +26,7 @@ public class TrainingSagaOrchestratorTest {
     private TrainingService trainingService;
 
     @Mock
-    private TrainerAnalyticsMicroserviceClient trainerClient;
+    private TrainerAnalyticsSender trainerClient;
 
     @Mock
     private TrainingData trainingData;
@@ -51,7 +52,7 @@ public class TrainingSagaOrchestratorTest {
             assertEquals(training, result);
 
             verify(trainingService).createTraining(trainingData);
-            verify(trainerClient).addTrainerHours(request);
+            verify(trainerClient).sendTrainerHours(request);
         }
     }
 
@@ -71,7 +72,7 @@ public class TrainingSagaOrchestratorTest {
 
             doThrow(failure)
                     .when(trainerClient)
-                    .addTrainerHours(request);
+                    .sendTrainerHours(request);
 
             RuntimeException thrown = assertThrows(
                     RuntimeException.class,
@@ -98,7 +99,7 @@ public class TrainingSagaOrchestratorTest {
             trainingSagaOrchestrator.deleteTrainingSaga(trainingUuid);
 
             verify(trainingService).getTraining(trainingUuid);
-            verify(trainerClient).deleteTrainerHours(request);
+            verify(trainerClient).sendDeleteTrainerHours(request);
             verify(trainingService).deleteTraining(trainingUuid);
         }
     }
@@ -119,7 +120,7 @@ public class TrainingSagaOrchestratorTest {
 
             doThrow(failure)
                     .when(trainerClient)
-                    .deleteTrainerHours(request);
+                    .sendDeleteTrainerHours(request);
 
             RuntimeException thrown = assertThrows(
                     RuntimeException.class,

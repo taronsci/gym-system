@@ -2,6 +2,7 @@ package com.gym.gym_service.service;
 
 
 import com.gym.gym_service.data.TrainingData;
+import com.gym.gym_service.messaging.TrainerAnalyticsSender;
 import com.gym.gym_service.exception.TrainingOverlapException;
 import com.gym.gym_service.model.*;
 import com.gym.gym_service.repository.TrainingRepository;
@@ -14,7 +15,9 @@ import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -38,7 +41,7 @@ public class  TrainingServiceTest {
     private NumberGenerator numberGenerator;
 
     @Mock
-    private TrainerAnalyticsMicroserviceClient trainerAnalyticsMicroserviceClient;
+    private TrainerAnalyticsSender trainerAnalyticsSender;
 
     @InjectMocks
     private TrainingService trainingService;
@@ -214,7 +217,7 @@ public class  TrainingServiceTest {
                 () -> trainingService.deleteTraining(uuid));
 
         assertTrue(ex.getMessage().contains("Training with uuid"));
-        verifyNoInteractions(trainerAnalyticsMicroserviceClient);
+        verifyNoInteractions(trainerAnalyticsSender);
     }
 
     @Test
@@ -248,6 +251,8 @@ public class  TrainingServiceTest {
 
         assertFalse(trainer.getCurrentTrainings().contains(training));
         assertFalse(trainee.getCurrentTrainings().contains(training));
+
+        verifyNoInteractions(trainerAnalyticsSender);
 
         verify(trainingRepository).delete(training);
     }

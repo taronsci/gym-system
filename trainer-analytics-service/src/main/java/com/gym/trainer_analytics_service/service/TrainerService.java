@@ -76,7 +76,7 @@ public class TrainerService {
                         trainer,
                         yearMonth.getYear(),
                         yearMonth.getMonthValue())
-                .orElseThrow(() -> new EntityNotFoundException("Cannot delete hours for a non-existent month"));
+                .orElseThrow(() -> new IllegalStateException("Cannot delete hours for a non-existent month"));
 
         int newTotal = entry.getMinutes() - duration;
 

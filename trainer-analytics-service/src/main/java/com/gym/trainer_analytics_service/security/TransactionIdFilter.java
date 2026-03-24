@@ -15,7 +15,6 @@ import java.util.Optional;
 @Slf4j
 @Component
 public class TransactionIdFilter extends OncePerRequestFilter {
-
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
@@ -24,7 +23,7 @@ public class TransactionIdFilter extends OncePerRequestFilter {
 
         String transactionId = request.getHeader("X-Transaction-Id");
 
-        Optional.ofNullable(transactionId).ifPresent(id ->{
+        Optional.ofNullable(transactionId).ifPresent(id -> {
             log.info("Starting transaction with id={}", id);
             MDC.put("transactionId", id);
         });

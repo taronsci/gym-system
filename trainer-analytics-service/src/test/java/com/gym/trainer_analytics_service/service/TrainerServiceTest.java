@@ -1,7 +1,7 @@
 package com.gym.trainer_analytics_service.service;
 
-import com.gym.dto.TrainerHoursDeleteRequest;
 import com.gym.dto.TrainerHoursAddRequest;
+import com.gym.dto.TrainerHoursDeleteRequest;
 import com.gym.dto.TrainingMonthlyDurationResponse;
 import com.gym.trainer_analytics_service.mapper.SummaryMapper;
 import com.gym.trainer_analytics_service.model.Trainer;
@@ -161,7 +161,7 @@ public class TrainerServiceTest {
         when(trainingSummaryRepository.findByTrainerAndYearAndMonth(trainer, 2026, 1))
                 .thenReturn(Optional.empty());
 
-        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
+        IllegalStateException ex = assertThrows(IllegalStateException.class,
                 () -> trainerService.deleteTrainerSummary(request));
 
         assertTrue(ex.getMessage().contains("Cannot delete hours for a non-existent month"));

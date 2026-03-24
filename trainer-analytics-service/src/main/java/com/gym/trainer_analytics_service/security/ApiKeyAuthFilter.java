@@ -12,10 +12,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.Collections;
 
-
 @Slf4j
 public class ApiKeyAuthFilter extends OncePerRequestFilter {
-
     private final ApiKeyProperties props;
 
     public ApiKeyAuthFilter(ApiKeyProperties props) {

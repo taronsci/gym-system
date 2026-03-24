@@ -1,5 +1,6 @@
 package com.gym.trainer_analytics_service.config;
 
+
 import com.gym.trainer_analytics_service.security.ApiKeyAuthFilter;
 import com.gym.trainer_analytics_service.security.ApiKeyProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -11,10 +12,10 @@ import org.springframework.security.config.annotation.web.configurers.HeadersCon
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+
 @Configuration
 @EnableConfigurationProperties(ApiKeyProperties.class)
 public class SecurityConfig {
-
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, ApiKeyProperties props) throws Exception {
         return http

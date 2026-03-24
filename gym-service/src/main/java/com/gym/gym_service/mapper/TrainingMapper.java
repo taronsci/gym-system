@@ -1,7 +1,7 @@
 package com.gym.gym_service.mapper;
 
-import com.gym.dto.TrainerHoursDeleteRequest;
 import com.gym.dto.TrainerHoursAddRequest;
+import com.gym.dto.TrainerHoursDeleteRequest;
 import com.gym.gym_service.data.TraineeTrainingResponse;
 import com.gym.gym_service.data.TrainerTrainingResponse;
 import com.gym.gym_service.model.Trainer;
