@@ -2,12 +2,11 @@ package com.gym.trainer_analytics_service.service;
 
 import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.dto.TrainingMonthlyDurationResponse;
-import com.gym.trainer_analytics_service.mapper.SummaryMapper;
-import com.gym.trainer_analytics_service.model.Trainer;
-import com.gym.trainer_analytics_service.model.TrainingSummary;
-import com.gym.trainer_analytics_service.repository.TrainerRepository;
-import com.gym.trainer_analytics_service.repository.TrainingSummaryRepository;
+import com.gym.dto.YearDataResponse;
+import com.gym.trainer_analytics_service.model.MonthData;
+import com.gym.trainer_analytics_service.model.TrainerTrainingSummary;
+import com.gym.trainer_analytics_service.model.YearData;
+import com.gym.trainer_analytics_service.repository.TrainerTrainingSummaryRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,7 +14,7 @@ import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
@@ -26,237 +25,172 @@ import static org.mockito.Mockito.*;
 public class TrainerServiceTest {
 
     @Mock
-    private TrainerRepository trainerRepository;
-
-    @Mock
-    private TrainingSummaryRepository trainingSummaryRepository;
+    private TrainerTrainingSummaryRepository repository;
 
     @InjectMocks
     private TrainerService trainerService;
 
-    @Captor
-    private ArgumentCaptor<Trainer> trainerCaptor;
-
-    @Captor
-    private ArgumentCaptor<TrainingSummary> summaryCaptor;
-
     @Test
-    void testAddTrainerSummaryExistingTrainerExistingSummaryUpdatesSummary() {
-        String trainerUsername = "John.Doe";
-        TrainerHoursAddRequest request = new TrainerHoursAddRequest(
-                trainerUsername,
+    void testAddTrainerSummaryNewSummaryCreatesAndSaves() {
+        String username = "John.Doe";
+        TrainerHoursAddRequest addRequest = new TrainerHoursAddRequest(
+                username,
                 "John",
                 "Doe",
                 true,
-                LocalDateTime.of(2026, 1, 10, 10, 0),
-                60
-        );
-
-        Trainer existingTrainer = new Trainer();
-        existingTrainer.setTrainerUsername(trainerUsername);
-
-        when(trainerRepository.findByTrainerUsername(trainerUsername))
-                .thenReturn(Optional.of(existingTrainer));
-        when(trainingSummaryRepository.addMinutesToExistingTrainer(existingTrainer, 2026, 1, 60))
-                .thenReturn(1);
-
-        trainerService.addTrainerSummary(request);
-
-        verify(trainerRepository, never()).save(any());
-        verify(trainingSummaryRepository).addMinutesToExistingTrainer(existingTrainer, 2026, 1, 60);
-        verify(trainingSummaryRepository, never()).save(any());
-    }
-
-    @Test
-    void testAddTrainerSummaryExistingTrainerNoExistingSummaryCreatesSummary() {
-        String trainerUsername = "John.Doe";
-        TrainerHoursAddRequest request = new TrainerHoursAddRequest(
-                trainerUsername,
-                "John",
-                "Doe",
-                true,
-                LocalDateTime.of(2026, 1, 10, 10, 0),
-                60
-        );
-
-        Trainer existingTrainer = new Trainer();
-        existingTrainer.setTrainerUsername(trainerUsername);
-
-        when(trainerRepository.findByTrainerUsername(trainerUsername))
-                .thenReturn(Optional.of(existingTrainer));
-        when(trainingSummaryRepository.addMinutesToExistingTrainer(existingTrainer, 2026, 1, 60))
-                .thenReturn(0);
-
-        trainerService.addTrainerSummary(request);
-
-        verify(trainerRepository, never()).save(any());
-        verify(trainingSummaryRepository).addMinutesToExistingTrainer(existingTrainer, 2026, 1, 60);
-        verify(trainingSummaryRepository).save(any());
-    }
-
-    @Test
-    void testAddTrainerSummaryNewTrainerCreatesTrainerAndSummary() {
-        String trainerUsername = "John.Doe";
-        TrainerHoursAddRequest request = new TrainerHoursAddRequest(
-                trainerUsername,
-                "John",
-                "Doe",
-                true,
-                LocalDateTime.of(2026, 2, 10, 10, 0),
+                LocalDateTime.of(2026, 5, 31, 23, 30),
                 90
         );
 
-        Trainer newTrainer = new Trainer();
-        newTrainer.setTrainerUsername(trainerUsername);
+        when(repository.findByTrainerUsername(username)).thenReturn(Optional.empty());
 
-        when(trainerRepository.findByTrainerUsername(trainerUsername))
-                .thenReturn(Optional.empty());
-        when(trainerRepository.save(any(Trainer.class)))
-                .thenReturn(newTrainer);
-        when(trainingSummaryRepository.addMinutesToExistingTrainer(newTrainer, 2026, 2, 90))
-                .thenReturn(0);
+        trainerService.addTrainerSummary(addRequest);
 
-        trainerService.addTrainerSummary(request);
+        ArgumentCaptor<TrainerTrainingSummary> captor = ArgumentCaptor.forClass(TrainerTrainingSummary.class);
+        verify(repository).save(captor.capture());
 
-        verify(trainerRepository).save(trainerCaptor.capture());
-        assertEquals(trainerUsername, trainerCaptor.getValue().getTrainerUsername());
+        TrainerTrainingSummary saved = captor.getValue();
+        assertEquals(username, saved.getTrainerUsername());
 
-        verify(trainingSummaryRepository).addMinutesToExistingTrainer(newTrainer, 2026, 2, 90);
-        verify(trainingSummaryRepository).save(any());
+        assertEquals(1, saved.getTrainingHours().size());
+        YearMonth may = YearMonth.of(2026, 5);
+        YearMonth jun = YearMonth.of(2026, 6);
+
+        int mayMinutes = saved.getTrainingHours().get(0).getMonths().stream()
+                .filter(m -> m.getMonth() == may.getMonthValue())
+                .findFirst().get().getMinutes();
+        int junMinutes = saved.getTrainingHours().get(0).getMonths().stream()
+                .filter(m -> m.getMonth() == jun.getMonthValue())
+                .findFirst().get().getMinutes();
+
+        assertEquals(30, mayMinutes);
+        assertEquals(60, junMinutes);
     }
 
     @Test
-    void testDeleteTrainerSummaryTrainerNotFoundThrowsEntityNotFound() {
-        String trainerUsername = "John.Doe";
-        TrainerHoursDeleteRequest request = new TrainerHoursDeleteRequest(
-                trainerUsername,
-                LocalDateTime.of(2026, 1, 31, 10, 0),
-                60
+    void testAddTrainerSummaryExistingSummaryUpdatesExisting() {
+        String username = "John.Doe";
+        TrainerHoursAddRequest addRequest = new TrainerHoursAddRequest(
+                username,
+                "John",
+                "Doe",
+                true,
+                LocalDateTime.of(2026, 5, 31, 23, 30),
+                90
         );
+        TrainerTrainingSummary existingSummary = new TrainerTrainingSummary();
+        existingSummary.setTrainerUsername(username);
+        when(repository.findByTrainerUsername(username)).thenReturn(Optional.of(existingSummary));
 
-        Trainer trainer = new Trainer();
-        trainer.setTrainerUsername(trainerUsername);
+        trainerService.addTrainerSummary(addRequest);
 
-        when(trainerRepository.findByTrainerUsername(trainerUsername)).thenReturn(Optional.empty());
+        verify(repository).save(existingSummary);
 
-        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
-                () -> trainerService.deleteTrainerSummary(request));
+        YearMonth may = YearMonth.of(2026, 5);
+        YearMonth jun = YearMonth.of(2026, 6);
 
-        assertTrue(ex.getMessage().contains("Trainer with username John.Doe not found"));
+        int mayMinutes = existingSummary.getTrainingHours().get(0).getMonths().stream()
+                .filter(m -> m.getMonth() == may.getMonthValue())
+                .findFirst().get().getMinutes();
+        int junMinutes = existingSummary.getTrainingHours().get(0).getMonths().stream()
+                .filter(m -> m.getMonth() == jun.getMonthValue())
+                .findFirst().get().getMinutes();
+
+        assertEquals(30, mayMinutes);
+        assertEquals(60, junMinutes);
     }
 
     @Test
-    void testDeleteTrainerSummarySummaryNotFoundThrowsEntityNotFound() {
-        String trainerUsername = "John.Doe";
-        TrainerHoursDeleteRequest request = new TrainerHoursDeleteRequest(
-                trainerUsername,
-                LocalDateTime.of(2026, 1, 31, 10, 0),
-                60
+    void testDeleteTrainerSummaryRemovesMinutesCorrectly() {
+        String username = "John.Doe";
+        TrainerHoursDeleteRequest deleteRequest = new TrainerHoursDeleteRequest(
+                username,
+                LocalDateTime.of(2026, 5, 31, 23, 30),
+                90
         );
+        TrainerTrainingSummary summary = new TrainerTrainingSummary();
+        summary.setTrainerUsername(username);
 
-        Trainer trainer = new Trainer();
-        trainer.setTrainerUsername(trainerUsername);
+        YearData yearData = new YearData();
+        yearData.setYear(2026);
 
-        when(trainerRepository.findByTrainerUsername(trainerUsername)).thenReturn(Optional.of(trainer));
-        when(trainingSummaryRepository.findByTrainerAndYearAndMonth(trainer, 2026, 1))
-                .thenReturn(Optional.empty());
+        MonthData may = new MonthData(); may.setMonth(5); may.setMinutes(30);
+        MonthData jun = new MonthData(); jun.setMonth(6); jun.setMinutes(60);
 
-        IllegalStateException ex = assertThrows(IllegalStateException.class,
-                () -> trainerService.deleteTrainerSummary(request));
+        yearData.getMonths().add(may);
+        yearData.getMonths().add(jun);
 
-        assertTrue(ex.getMessage().contains("Cannot delete hours for a non-existent month"));
+        summary.getTrainingHours().add(yearData);
+
+        doReturn(Optional.of(summary)).when(repository).findByTrainerUsername(username);
+
+        trainerService.deleteTrainerSummary(deleteRequest);
+
+        verify(repository).save(summary);
+
+        assertTrue(summary.getTrainingHours().get(0).getMonths().isEmpty());
     }
 
     @Test
-    void testDeleteTrainerSummarySuccessfullyReducesMinutes() {
-        String trainerUsername = "John.Doe";
-        TrainerHoursDeleteRequest request = new TrainerHoursDeleteRequest(
-                trainerUsername,
-                LocalDateTime.of(2026, 1, 31, 10, 0),
-                30
+    void testDeleteTrainerSummaryPartialMinutesRemovesOnlyCorrectly() {
+        String username = "John.Doe";
+        TrainerHoursDeleteRequest deleteRequest = new TrainerHoursDeleteRequest(
+                username,
+                LocalDateTime.of(2026, 5, 31, 23, 30),
+                90
         );
+        TrainerTrainingSummary summary = new TrainerTrainingSummary();
+        summary.setTrainerUsername(username);
 
-        Trainer trainer = new Trainer();
-        trainer.setTrainerUsername(trainerUsername);
+        YearData yearData = new YearData();
+        yearData.setYear(2026);
 
-        TrainingSummary summary = new TrainingSummary();
-        summary.setMinutes(60);
+        MonthData may = new MonthData(); may.setMonth(5); may.setMinutes(60);
+        MonthData jun = new MonthData(); jun.setMonth(6); jun.setMinutes(120);
 
-        when(trainerRepository.findByTrainerUsername(trainerUsername)).thenReturn(Optional.of(trainer));
-        when(trainingSummaryRepository.findByTrainerAndYearAndMonth(trainer, 2026, 1))
-                .thenReturn(Optional.of(summary));
+        yearData.getMonths().add(may);
+        yearData.getMonths().add(jun);
 
-        trainerService.deleteTrainerSummary(request);
+        summary.getTrainingHours().add(yearData);
 
-        verify(trainingSummaryRepository).save(summaryCaptor.capture());
-        assertEquals(30, summaryCaptor.getValue().getMinutes());
+
+        doReturn(Optional.of(summary)).when(repository).findByTrainerUsername(username);
+
+        trainerService.deleteTrainerSummary(deleteRequest);
+
+        MonthData mayAfter = summary.getTrainingHours().get(0).getMonths().stream()
+                .filter(m -> m.getMonth() == 5).findFirst().get();
+        MonthData junAfter = summary.getTrainingHours().get(0).getMonths().stream()
+                .filter(m -> m.getMonth() == 6).findFirst().get();
+
+        assertEquals(30, mayAfter.getMinutes());
+        assertEquals(60, junAfter.getMinutes());
     }
 
     @Test
-    void testGetTrainerSummaryTrainerNotFoundThrowsEntityNotFound() {
-        String trainerUsername = "John.Doe";
-        when(trainerRepository.findByTrainerUsername(trainerUsername)).thenReturn(Optional.empty());
+    void testGetTrainerSummaryReturnsMappedList() {
+        String username = "John.Doe";
+        TrainerTrainingSummary mockSummary= new TrainerTrainingSummary();
+        mockSummary.setTrainerUsername(username);
 
-        EntityNotFoundException ex = assertThrows(EntityNotFoundException.class,
-                () -> trainerService.getTrainerSummary(trainerUsername));
+        when(repository.findByTrainerUsername(username))
+                .thenReturn(java.util.Optional.of(mockSummary));
 
-        assertTrue(ex.getMessage().contains("Trainer with username John.Doe not found"));
+        List<YearDataResponse> result = trainerService.getTrainerSummary(username);
+
+        verify(repository).findByTrainerUsername(username);
+
+        assertNotNull(result);
     }
 
     @Test
-    void testGetTrainerSummaryTrainerFoundNoSummariesReturnsEmptyList() {
-        String trainerUsername = "John.Doe";
-        Trainer trainer = new Trainer();
-        trainer.setTrainerUsername(trainerUsername);
+    void testGetTrainerSummaryNoSummaryThrowsException() {
+        String username = "John.Doe";
+        when(repository.findByTrainerUsername(username))
+                .thenReturn(java.util.Optional.empty());
 
-        when(trainerRepository.findByTrainerUsername(trainerUsername))
-                .thenReturn(Optional.of(trainer));
-        when(trainingSummaryRepository.findByTrainer(trainer))
-                .thenReturn(new ArrayList<>());
+        assertThrows(EntityNotFoundException.class, () -> trainerService.getTrainerSummary(username));
 
-        try (MockedStatic<SummaryMapper> mockedMapper = mockStatic(SummaryMapper.class)) {
-            mockedMapper.when(() -> SummaryMapper.toTrainingMonthlyDurationList(anyList()))
-                    .thenReturn(List.of());
-
-            List<TrainingMonthlyDurationResponse> result =
-                    trainerService.getTrainerSummary(trainerUsername);
-
-            assertNotNull(result);
-            assertTrue(result.isEmpty());
-        }
-    }
-
-    @Test
-    void testGetTrainerSummaryTrainerFoundWithSummariesReturnsMappedList() {
-        String trainerUsername = "John.Doe";
-        Trainer trainer = new Trainer();
-        trainer.setTrainerUsername(trainerUsername);
-
-        TrainingSummary summary = new TrainingSummary();
-        summary.setMinutes(60);
-
-        List<TrainingSummary> summaries = List.of(summary);
-
-        when(trainerRepository.findByTrainerUsername(trainerUsername))
-                .thenReturn(Optional.of(trainer));
-        when(trainingSummaryRepository.findByTrainer(trainer))
-                .thenReturn(summaries);
-
-        TrainingMonthlyDurationResponse mappedResponse = new TrainingMonthlyDurationResponse(2026, 1, 60);
-        try (MockedStatic<SummaryMapper> mockedMapper = mockStatic(SummaryMapper.class)) {
-            mockedMapper.when(() -> SummaryMapper.toTrainingMonthlyDurationList(summaries))
-                    .thenReturn(List.of(mappedResponse));
-
-            List<TrainingMonthlyDurationResponse> result =
-                    trainerService.getTrainerSummary(trainerUsername);
-
-            assertNotNull(result);
-            assertEquals(1, result.size());
-
-            TrainingMonthlyDurationResponse resp = result.get(0);
-            assertEquals(2026, resp.year());
-            assertEquals(1, resp.month());
-            assertEquals(60, resp.durationMinutes());
-        }
+        verify(repository).findByTrainerUsername(username);
     }
 }

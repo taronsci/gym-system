@@ -1,6 +1,7 @@
 package com.gym.gym_service.controller;
 
-import com.gym.dto.TrainingMonthlyDurationResponse;
+
+import com.gym.dto.YearDataResponse;
 import com.gym.gym_service.data.TrainingData;
 import com.gym.gym_service.data.*;
 import com.gym.gym_service.model.Training;
@@ -136,9 +137,9 @@ public class TrainingController {
             @ApiResponse(responseCode = "404", description = "Trainer not found. The trainer may not exist in this service or in a downstream service."),
             @ApiResponse(responseCode = "409", description = "Training analytics receival failed due to downstream service unavailability")
     })
-    public List<TrainingMonthlyDurationResponse> getTrainerTrainingSummary(@PathVariable String username) {
+    public List<YearDataResponse> getTrainerTrainingSummary(@PathVariable String username) {
         log.info("Incoming request: GET /trainings/trainers/{username}/summary");
-        List<TrainingMonthlyDurationResponse> resp = trainingService.getTrainerTrainingHoursSummary(username);
+        List<YearDataResponse> resp = trainingService.getTrainerTrainingHoursSummary(username);
 
         log.info("Response: 200 OK – returned trainer={} summary list", username);
         return resp;

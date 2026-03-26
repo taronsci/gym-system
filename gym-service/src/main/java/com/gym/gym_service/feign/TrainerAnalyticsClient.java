@@ -1,6 +1,6 @@
 package com.gym.gym_service.feign;
 
-import com.gym.dto.TrainingMonthlyDurationResponse;
+import com.gym.dto.YearDataResponse;
 import com.gym.gym_service.config.TrainerFeignConfig;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,5 +14,5 @@ import java.util.List;
 )
 public interface TrainerAnalyticsClient {
     @GetMapping("/trainers/training-summary/{username}")
-    List<TrainingMonthlyDurationResponse> getTrainerHoursSummary(@PathVariable String username);
+    List<YearDataResponse> getTrainerHoursSummary(@PathVariable String username);
 }
