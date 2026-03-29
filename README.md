@@ -1,6 +1,22 @@
 # WCA Java Specialization 2025
 
-To start the microservices follow the steps below:
+To start the microservices via docker do the following:
+``` bash
+
+# build modules and create JARs
+# if you want to skip tests, add -DskipTests flag
+mvn clean package
+
+# build docker images and start containers
+# you may have to use: docker-compose command
+docker compose up -d --build
+
+# verify that all services are running
+docker ps
+```
+
+
+To start the microservices follow the steps below (skip this if you are starting via Docker):
 - Start an ActiveMQ broker
 - Start Eureka discovery server: run main method of eureka-server module
 - Start trainer-analytics-service microservice: run main method of [trainer-analytics-service](trainer-analytics-service/README.md) module
