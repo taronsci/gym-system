@@ -19,6 +19,6 @@ import org.springframework.test.context.ActiveProfiles;
         LoginHelper.class
 })
 @Transactional
-@ActiveProfiles("integration")
+@ActiveProfiles("test")
 public class CucumberSpringConfig {
 }
