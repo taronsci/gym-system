@@ -18,11 +18,11 @@ import java.util.function.BiConsumer;
 
 @Service
 @Slf4j
-public class TrainerService {
+public class TrainerAnalyticsService {
 
     private TrainerTrainingSummaryRepository repository;
 
-    public TrainerService(TrainerTrainingSummaryRepository repository) {
+    public TrainerAnalyticsService(TrainerTrainingSummaryRepository repository) {
         this.repository = repository;
     }
 

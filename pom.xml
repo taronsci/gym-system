@@ -16,6 +16,10 @@
         <module>eureka-server</module>
         <module>trainer-analytics-service</module>
         <module>gym-service</module>
+        <module>gym-component-tests</module>
+        <module>gym-service-integration-test</module>
+        <module>analytics-integration-test</module>
+        <module>shared-gym-service-test</module>
     </modules>
 
     <properties>
@@ -25,6 +29,9 @@
         <shared.version>1.0.0-SNAPSHOT</shared.version>
         <lombok.version>1.18.42</lombok.version>
         <hibernate.types.version>2.21.1</hibernate.types.version>
+        <cucumber.version>7.15.0</cucumber.version>
+        <maven.jar.version>3.4.1</maven.jar.version>
+        <maven.surefire.version>3.2.5</maven.surefire.version>
     </properties>
 
     <dependencyManagement>
@@ -51,6 +58,48 @@
             </dependency>
 
             <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>shared-gym-service-test</artifactId>
+                <version>${shared.version}</version>
+                <scope>test</scope>
+                <classifier>tests</classifier>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>gym-service</artifactId>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>trainer-analytics-service</artifactId>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>eureka-server</artifactId>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>gym-service-integration-test</artifactId>
+                <scope>test</scope>
+                <classifier>tests</classifier>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>com.gym</groupId>
+                <artifactId>analytics-integration-test</artifactId>
+                <scope>test</scope>
+                <classifier>tests</classifier>
+                <version>${shared.version}</version>
+            </dependency>
+
+            <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
                 <version>${spring-boot.version}</version>
@@ -63,6 +112,28 @@
                 <artifactId>hibernate-types-60</artifactId>
                 <version>${hibernate.types.version}</version>
             </dependency>
+
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-java</artifactId>
+                <version>${cucumber.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-spring</artifactId>
+                <version>${cucumber.version}</version>
+                <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>io.cucumber</groupId>
+                <artifactId>cucumber-junit-platform-engine</artifactId>
+                <version>${cucumber.version}</version>
+                <scope>test</scope>
+            </dependency>
+
 
         </dependencies>
     </dependencyManagement>
@@ -95,6 +166,24 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot.version}</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${maven.jar.version}</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven.surefire.version}</version>
+                </plugin>
+
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>${maven.surefire.version}</version>
                 </plugin>
 
             </plugins>

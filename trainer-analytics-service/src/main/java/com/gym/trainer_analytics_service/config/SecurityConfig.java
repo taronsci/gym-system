@@ -16,9 +16,10 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableConfigurationProperties(ApiKeyProperties.class)
 public class SecurityConfig {
-    @Bean
+    @Bean("trainerFilter")
     public SecurityFilterChain securityFilterChain(HttpSecurity http, ApiKeyProperties props) throws Exception {
         return http
+                .securityMatcher("/trainers/training-summary/**")
                 .csrf(AbstractHttpConfigurer::disable)
                 .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
                 .authorizeHttpRequests(auth -> auth

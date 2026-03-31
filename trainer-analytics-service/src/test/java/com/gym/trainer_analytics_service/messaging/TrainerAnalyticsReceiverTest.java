@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.gym.dto.TrainerHoursAddRequest;
 import com.gym.dto.TrainerHoursDeleteRequest;
-import com.gym.trainer_analytics_service.service.TrainerService;
+import com.gym.trainer_analytics_service.service.TrainerAnalyticsService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @ExtendWith(MockitoExtension.class)
 public class TrainerAnalyticsReceiverTest {
     @Mock
-    private TrainerService trainerService;
+    private TrainerAnalyticsService trainerAnalyticsService;
 
     @InjectMocks
     private TrainerAnalyticsReceiver receiver;
@@ -38,7 +38,7 @@ public class TrainerAnalyticsReceiverTest {
 
         receiver.receiveMessage(message);
 
-        verify(trainerService, times(1)).addTrainerSummary(addRequest);
+        verify(trainerAnalyticsService, times(1)).addTrainerSummary(addRequest);
     }
 
     @Test
@@ -53,7 +53,7 @@ public class TrainerAnalyticsReceiverTest {
 
         receiver.receiveMessage(message);
 
-        verify(trainerService, times(1)).deleteTrainerSummary(deleteRequest);
+        verify(trainerAnalyticsService, times(1)).deleteTrainerSummary(deleteRequest);
     }
 
     @Test
@@ -66,14 +66,14 @@ public class TrainerAnalyticsReceiverTest {
         Message<TrainerHoursDeleteRequest> message = mock(Message.class);
         when(message.getPayload()).thenReturn(deleteRequest);
         doThrow(new IllegalStateException("Test exception"))
-                .when(trainerService).deleteTrainerSummary(deleteRequest);
+                .when(trainerAnalyticsService).deleteTrainerSummary(deleteRequest);
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> {
             receiver.receiveMessage(message);
         });
 
         assertEquals("Test exception", exception.getMessage());
-        verify(trainerService, times(1)).deleteTrainerSummary(deleteRequest);
+        verify(trainerAnalyticsService, times(1)).deleteTrainerSummary(deleteRequest);
     }
 
 }

@@ -2,7 +2,7 @@ package com.gym.trainer_analytics_service.messaging;
 
 import com.gym.dto.*;
 import com.gym.trainer_analytics_service.aop.AddTransactionId;
-import com.gym.trainer_analytics_service.service.TrainerService;
+import com.gym.trainer_analytics_service.service.TrainerAnalyticsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jms.annotation.JmsListener;
 import org.springframework.messaging.Message;
@@ -15,10 +15,10 @@ import java.lang.IllegalStateException;
 @Service
 public class TrainerAnalyticsReceiver {
 
-    private final TrainerService trainerService;
+    private final TrainerAnalyticsService trainerAnalyticsService;
 
-    public TrainerAnalyticsReceiver(TrainerService trainerService) {
-        this.trainerService = trainerService;
+    public TrainerAnalyticsReceiver(TrainerAnalyticsService trainerAnalyticsService) {
+        this.trainerAnalyticsService = trainerAnalyticsService;
     }
 
     @JmsListener(destination = "${activemq.trainer.analytics.queue}")
@@ -29,12 +29,12 @@ public class TrainerAnalyticsReceiver {
         Object payload = message.getPayload();
 
         if (payload instanceof TrainerHoursAddRequest addRequest) {
-            trainerService.addTrainerSummary(addRequest);
+            trainerAnalyticsService.addTrainerSummary(addRequest);
             log.info("Processed message: trainer hours added");
 
         } else if (payload instanceof TrainerHoursDeleteRequest deleteRequest) {
             try {
-                trainerService.deleteTrainerSummary(deleteRequest);
+                trainerAnalyticsService.deleteTrainerSummary(deleteRequest);
                 log.info("Processed message: trainer hours deleted");
             } catch (IllegalStateException e) {
                 log.info("Processed message: Illegal state");
