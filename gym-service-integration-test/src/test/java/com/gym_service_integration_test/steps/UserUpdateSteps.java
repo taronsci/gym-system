@@ -2,13 +2,13 @@ package com.gym_service_integration_test.steps;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gym_service_integration_test.util.ResponseContext;
 import com.gym.gym_service.data.*;
 import com.gym.gym_service.model.Specialization;
 import com.gym.gym_service.model.Trainee;
 import com.gym.gym_service.model.Trainer;
 import com.gym.gym_service.repository.TraineeRepository;
 import com.gym.gym_service.repository.TrainerRepository;
+import com.shared_test.util.GymResponseContext;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UserUpdateSteps {
 
     @Autowired
-    private ResponseContext responseContext;
+    private GymResponseContext gymResponseContext;
 
     @Autowired
     private TestRestTemplate testRestTemplate;
@@ -44,7 +44,7 @@ public class UserUpdateSteps {
     @When("I update trainee {string} with:")
     public void updateTrainee(String username, Map<String, String> fields) {
         HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(responseContext.getToken());
+        headers.setBearerAuth(gymResponseContext.getToken());
 
         Trainee tr = traineeRepository.findByUsername(username).get();
 
@@ -78,13 +78,13 @@ public class UserUpdateSteps {
 
         ResponseEntity<String> response = testRestTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
 
-        responseContext.setResponse(response);
+        gymResponseContext.setResponse(response);
     }
 
     @When("I update trainer {string} with:")
     public void updateTrainer(String username, Map<String, String> fields) {
         HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(responseContext.getToken());
+        headers.setBearerAuth(gymResponseContext.getToken());
 
         Trainer tr = trainerRepository.findByUsername(username).get();
 
@@ -113,15 +113,15 @@ public class UserUpdateSteps {
 
         ResponseEntity<String> response = testRestTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
 
-        responseContext.setResponse(response);
+        gymResponseContext.setResponse(response);
     }
 
     @Then("the trainee profile response contains:")
     public void checkTraineeFields(Map<String, String> fields) throws JsonProcessingException {
-        assertNotNull(responseContext.getResponse().getBody());
+        assertNotNull(gymResponseContext.getResponse().getBody());
 
         TraineeProfileResponse resp = mapper.readValue(
-                responseContext.getResponse().getBody(),
+                gymResponseContext.getResponse().getBody(),
                 TraineeProfileResponse.class
         );
 
@@ -132,10 +132,10 @@ public class UserUpdateSteps {
 
     @Then("the trainer profile response contains:")
     public void checkTrainerFields(Map<String, String> fields) throws JsonProcessingException {
-        assertNotNull(responseContext.getResponse().getBody());
+        assertNotNull(gymResponseContext.getResponse().getBody());
 
         TrainerProfileResponse resp = mapper.readValue(
-                responseContext.getResponse().getBody(),
+                gymResponseContext.getResponse().getBody(),
                 TrainerProfileResponse.class
         );
 

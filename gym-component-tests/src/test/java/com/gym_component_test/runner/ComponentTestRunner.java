@@ -11,8 +11,8 @@ import static io.cucumber.junit.platform.engine.Constants.PLUGIN_PROPERTY_NAME;
 @SelectClasspathResource("features/component")
 @ConfigurationParameter(
         key = GLUE_PROPERTY_NAME,
-        value = "com.gym_component_test, com.gym_service_integration_test.steps, com.analytics_integration_test.steps"
+        value = "com.gym_component_test, com.shared_test"
 )
 @ConfigurationParameter(key = PLUGIN_PROPERTY_NAME, value = "pretty")
-public class CucumberComponentTest {
+public class ComponentTestRunner {
 }

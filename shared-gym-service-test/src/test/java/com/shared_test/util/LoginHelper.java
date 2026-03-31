@@ -1,4 +1,4 @@
-package com.gym_service_integration_test.util;
+package com.shared_test.util;
 
 import com.gym.gym_service.auth.AuthContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,13 +7,10 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Component;
 
-@Component
 public class LoginHelper {
-
     @Autowired
-    private ResponseContext responseContext;
+    private GymResponseContext gymResponseContext;
 
     @Autowired
     private TestRestTemplate testRestTemplate;
@@ -22,7 +19,7 @@ public class LoginHelper {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
 
-        HttpEntity<AuthContext> request = new HttpEntity<>(responseContext.getAuthContext(), headers);
+        HttpEntity<AuthContext> request = new HttpEntity<>(gymResponseContext.getAuthContext(), headers);
 
         ResponseEntity<String> loginResponse =
                 testRestTemplate.postForEntity("/users/login", request, String.class);
@@ -31,7 +28,7 @@ public class LoginHelper {
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring("Bearer ".length());
-            responseContext.setToken(token);
+            gymResponseContext.setToken(token);
         }
 
         return loginResponse;
