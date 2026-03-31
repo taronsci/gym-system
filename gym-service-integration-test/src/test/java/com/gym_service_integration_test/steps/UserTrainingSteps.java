@@ -2,7 +2,6 @@ package com.gym_service_integration_test.steps;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gym_service_integration_test.util.ResponseContext;
 import com.gym.gym_service.data.*;
 import com.gym.gym_service.model.*;
 import com.gym.gym_service.repository.TraineeRepository;
@@ -12,6 +11,7 @@ import com.gym.gym_service.repository.TrainingTypeRepository;
 import com.gym.gym_service.service.TraineeService;
 import com.gym.gym_service.service.TrainerService;
 import com.gym.gym_service.service.TrainingService;
+import com.shared_test.util.GymResponseContext;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -55,7 +55,7 @@ public class UserTrainingSteps {
     private TrainingTypeRepository trainingTypeRepository;
 
     @Autowired
-    private ResponseContext responseContext;
+    private GymResponseContext gymResponseContext;
 
 
     @Given("a training exists between trainer {string} and trainee {string}")
@@ -77,7 +77,7 @@ public class UserTrainingSteps {
     @When("I request trainings for trainer {string}")
     public void clientRequestsTrainerTrainings(String username) {
         HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(responseContext.getToken());
+        headers.setBearerAuth(gymResponseContext.getToken());
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
         String url = UriComponentsBuilder.fromPath("/trainings/trainers")
@@ -86,13 +86,13 @@ public class UserTrainingSteps {
 
         ResponseEntity<String> response = testRestTemplate.exchange(url, HttpMethod.GET, entity, String.class);
 
-        responseContext.setResponse(response);
+        gymResponseContext.setResponse(response);
     }
 
     @When("I request trainings for trainee {string}")
     public void clientRequestsTraineeTrainings(String username) {
         HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth(responseContext.getToken());
+        headers.setBearerAuth(gymResponseContext.getToken());
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
         String url = UriComponentsBuilder.fromPath("/trainings/trainees")
@@ -100,15 +100,15 @@ public class UserTrainingSteps {
                 .toUriString();
 
         ResponseEntity<String> response = testRestTemplate.exchange(url, HttpMethod.GET, entity, String.class);
-        responseContext.setResponse(response);
+        gymResponseContext.setResponse(response);
     }
 
     @Then("the trainings list should contain the training with trainee {string}")
     public void trainerTrainingsList(String traineeUsername) throws JsonProcessingException {
-        assertNotNull(responseContext.getResponse().getBody());
+        assertNotNull(gymResponseContext.getResponse().getBody());
 
         TrainerTrainingResponse[] resp = mapper.readValue(
-                responseContext.getResponse().getBody(),
+                gymResponseContext.getResponse().getBody(),
                 TrainerTrainingResponse[].class
         );
 
@@ -121,10 +121,10 @@ public class UserTrainingSteps {
 
     @Then("the trainings list should contain the training with trainer {string}")
     public void traineeTrainingsList(String trainerUsername) throws JsonProcessingException {
-        assertNotNull(responseContext.getResponse().getBody());
+        assertNotNull(gymResponseContext.getResponse().getBody());
 
         TraineeTrainingResponse[] resp = mapper.readValue(
-                responseContext.getResponse().getBody(),
+                gymResponseContext.getResponse().getBody(),
                 TraineeTrainingResponse[].class
         );
 

@@ -1,7 +1,6 @@
-package com.gym_service_integration_test.steps;
+package com.shared_test.steps;
 
 import com.gym.gym_service.auth.AuthContext;
-import com.gym_service_integration_test.util.ResponseContext;
 import com.gym.gym_service.data.TraineeData;
 import com.gym.gym_service.data.TrainerData;
 import com.gym.gym_service.data.UserData;
@@ -14,7 +13,8 @@ import com.gym.gym_service.repository.TrainerRepository;
 import com.gym.gym_service.repository.TrainingTypeRepository;
 import com.gym.gym_service.service.TraineeService;
 import com.gym.gym_service.service.TrainerService;
-import com.gym_service_integration_test.util.LoginHelper;
+import com.shared_test.util.LoginHelper;
+import com.shared_test.util.GymResponseContext;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import lombok.Getter;
@@ -22,20 +22,22 @@ import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.ResponseEntity;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Slf4j
 @Getter
-public class SharedResponseSteps {
+public class SharedSteps {
 
     @Autowired
     private TestRestTemplate testRestTemplate;
 
     @Autowired
-    private ResponseContext responseContext;
+    private GymResponseContext gymResponseContext;
 
     @Autowired
     private TraineeRepository traineeRepository;
@@ -53,13 +55,13 @@ public class SharedResponseSteps {
     private TrainerService trainerService;
 
     @Autowired
-    LoginHelper loginHelper;
+    private LoginHelper loginHelper;
 
     @Then("the response status should be {int}")
     public void verifyStatus(int status) {
-        Assertions.assertEquals(status, responseContext.getResponse().getStatusCode().value(),
+        Assertions.assertEquals(status, gymResponseContext.getResponse().getStatusCode().value(),
                 "Expected HTTP status " + status + " but got " +
-                        responseContext.getResponse().getStatusCode().value());
+                        gymResponseContext.getResponse().getStatusCode().value());
     }
 
     @Given("a trainee with username {string} exists")
@@ -76,7 +78,7 @@ public class SharedResponseSteps {
         );
 
         AuthContext auth = traineeService.createTrainee(td);
-        responseContext.setAuthContext(auth);
+        gymResponseContext.setAuthContext(auth);
     }
 
     @Given("a trainer with username {string} exists")
@@ -99,7 +101,7 @@ public class SharedResponseSteps {
         );
 
         AuthContext auth = trainerService.createTrainer(td);
-        responseContext.setAuthContext(auth);
+        gymResponseContext.setAuthContext(auth);
     }
 
     @Given("the user {string} is authenticated")
@@ -109,7 +111,7 @@ public class SharedResponseSteps {
 
     @Given("the user {string} is not authenticated")
     public void isNotAuthenticated(String username) {
-        responseContext.setToken(null);
+        gymResponseContext.setToken(null);
     }
 
     @Given("a trainer with username {string} does not exist")
@@ -124,4 +126,10 @@ public class SharedResponseSteps {
         t.ifPresent(trainer -> traineeRepository.delete(trainer));
     }
 
+    @Then("the response should have no body")
+    public void responseShouldHaveNoBody() {
+        ResponseEntity<String> response = gymResponseContext.getResponse();
+        assertTrue(response.getBody() == null || response.getBody().isEmpty(),
+                "Expected no body for 204 response");
+    }
 }

@@ -1,4 +1,4 @@
-package com.analytics_integration_test.runner;
+package com.gym_service_integration_test.runner;
 
 import org.junit.platform.suite.api.ConfigurationParameter;
 import org.junit.platform.suite.api.SelectClasspathResource;
@@ -10,7 +10,7 @@ import static io.cucumber.junit.platform.engine.Constants.GLUE_PROPERTY_NAME;
 @SelectClasspathResource("features")
 @ConfigurationParameter(
         key = GLUE_PROPERTY_NAME,
-        value = "com.analytics_integration_test"
+        value = "com.gym_service_integration_test, com.shared_test"
 )
-public class CucumberTest {
+public class IntegrationTestRunner {
 }

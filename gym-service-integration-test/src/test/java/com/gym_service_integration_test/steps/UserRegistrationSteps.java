@@ -3,7 +3,6 @@ package com.gym_service_integration_test.steps;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.gym.gym_service.auth.AuthContext;
-import com.gym_service_integration_test.util.ResponseContext;
 import com.gym.gym_service.data.TraineeData;
 import com.gym.gym_service.data.UserData;
 import com.gym.gym_service.model.Specialization;
@@ -11,6 +10,7 @@ import com.gym.gym_service.model.TrainingType;
 import com.gym.gym_service.repository.TraineeRepository;
 import com.gym.gym_service.repository.TrainerRepository;
 import com.gym.gym_service.repository.TrainingTypeRepository;
+import com.shared_test.util.GymResponseContext;
 import io.cucumber.java.en.*;
 import com.gym.gym_service.data.TrainerData;
 import jakarta.transaction.Transactional;
@@ -45,7 +45,7 @@ public class UserRegistrationSteps {
     private TrainingTypeRepository trainingTypeRepository;
 
     @Autowired
-    private ResponseContext responseContext;
+    private GymResponseContext gymResponseContext;
 
     private Object registrationRequest;
 
@@ -86,13 +86,13 @@ public class UserRegistrationSteps {
         HttpEntity<Object> request = new HttpEntity<>(registrationRequest, headers);
 
         ResponseEntity<String> response = testRestTemplate.postForEntity(url, request, String.class);
-        responseContext.setResponse(response);
+        gymResponseContext.setResponse(response);
     }
 
     @Then("the response contains a username and password")
     public void responseContainsUsername() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
-        AuthContext auth = mapper.readValue(responseContext.getResponse().getBody(), AuthContext.class);
+        AuthContext auth = mapper.readValue(gymResponseContext.getResponse().getBody(), AuthContext.class);
         assertNotNull(auth.username());
         assertNotNull(auth.password());
     }
@@ -125,7 +125,7 @@ public class UserRegistrationSteps {
     @Then("the response contains validation error for {string}")
     public void responseContainsValidationError(String field) throws Exception {
         List<String> errors = mapper.readValue(
-                responseContext.getResponse().getBody(),
+                gymResponseContext.getResponse().getBody(),
                 new TypeReference<List<String>>() {
                 }
         );
