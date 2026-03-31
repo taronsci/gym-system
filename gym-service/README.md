@@ -16,14 +16,14 @@ Start tomcat by running the following executable from tomcat's bin folder:
 ./catalina.sh start
 
 The service API's can be accessed via the following URL
-http://127.0.0.1:8080/spring-core-0.0.1-SNAPSHOT/swagger-ui/index.html
+http://127.0.0.1:8080/spring-core-0.0.1-SNAPSHOT/gym/swagger-ui/index.html
 
 To stop tomcat run:  
 ./catalina.sh stop
 
 2. run the main method
 
-Access API's via http://127.0.0.1:8080/swagger-ui/index.html
+Access API's via http://127.0.0.1:8080/gym/swagger-ui/index.html
 
 How to test login/logout functionality:
 1. Register as a Trainee/Trainer to get password
@@ -32,11 +32,11 @@ How to test login/logout functionality:
 4. Click the logout button to remove the token. 
 
 Metrics:
-- If packaged to .war http://127.0.0.1:8080/spring-core-0.0.1-SNAPSHOT/actuator/prometheus  
-- If main method http://localhost:8080/actuator/prometheus 
+- If packaged to .war http://127.0.0.1:8080/spring-core-0.0.1-SNAPSHOT/gym/actuator/prometheus  
+- If main method http://localhost:8080/gym/actuator/prometheus 
 
 Health:
-- If packaged to .war http://127.0.0.1:8080/spring-core-0.0.1-SNAPSHOT/actuator/health
-- If main method http://localhost:8080/actuator/health 
+- If packaged to .war http://127.0.0.1:8080/spring-core-0.0.1-SNAPSHOT/gym/actuator/health
+- If main method http://localhost:8080/gym/actuator/health 
 
 Refer to the [parent README.md](../README.md) for more information
