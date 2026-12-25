@@ -1,6 +1,63 @@
 # WCA Java Specialization 2025
 
+To start the microservices via docker do the following:
+``` bash
 
+# build modules and create JARs
+# if you want to skip tests, add -DskipTests flag
+mvn clean package
+
+# build docker images and start containers
+# you may have to use: docker-compose command
+docker compose up -d --build
+
+# verify that all services are running
+docker ps
+```
+
+
+To start the microservices follow the steps below (skip this if you are starting via Docker):
+- Start an ActiveMQ broker
+- Start Eureka discovery server: run main method of eureka-server module
+- Start trainer-analytics-service microservice: run main method of [trainer-analytics-service](trainer-analytics-service/README.md) module
+- Start the gym-service: run main method of [gym-service](gym-service/README.md) module
+
+The activeMQ web console can be accessed via the following URL  
+http://localhost:8161/admin
+
+The Eureka discovery service can be accessed via the following URL  
+http://127.0.0.1:8761  
+
+The database(mongoDB) that the trainer-analytics-service microservice uses is run on the following connection  
+mongodb://test:test@localhost:27017/trainerDatabase
+The name of the database is trainerDatabase, collection is named trainerTrainingSummary (default, from document class)
+
+The service API's can be accessed via the following URL  
+http://127.0.0.1:8080/gym/swagger-ui/index.html  
+
+Refer to README.md's of [gym-service](gym-service/README.md) and [trainer-analytics-service](trainer-analytics-service/README.md) modules for more info about how to try out endpoints.  
+
+## Integration/component tests
+I am not using test containers, so make sure you are running the required services (PostgresSQL, MongoDB, ActiveMQ).
+
+To run integration/component tests please first run:
+``` bash
+
+mvn clean install
+```
+Then run the tests with the following commands:
+``` bash
+
+# for integration tests
+mvn clean verify -P integration-tests  
+
+# for component tests
+mvn clean verify -P component-tests
+```
+
+
+Notes on implementation:  
+- I have not implemented a custom dead letter queue. But in one case (which should not happen) I throw an IllegalStateException that is sent to the default DLQ.
 
 ## Getting started
 

@@ -1,0 +1,18 @@
+package com.gym.gym_service.data;
+
+import com.gym.gym_service.model.Specialization;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+
+public record TrainerData(
+        @Schema(description = "User account information")
+        @NotNull(message = "User data must be provided")
+        @Valid
+        UserData userData,
+
+        @Schema(description = "Specialization of the Trainer", example = "GENERAL")
+        @NotNull(message = "Specialization must be specified")
+        Specialization specialization
+) {
+}
